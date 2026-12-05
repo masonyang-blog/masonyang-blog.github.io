@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script>
+        if (window.location.hostname === "masonyang-blog.github.io") {
+            const gtagScript = document.createElement("script");
+            gtagScript.async = true;
+            gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-4RKTYWVLXN";
+            document.head.appendChild(gtagScript);
+
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            gtag("js", new Date());
+            gtag("config", "G-4RKTYWVLXN");
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/brand/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/brand/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+
+    <title>什麼是代幣化美債與鏈上無風險利率？RWA 結算架構、合規 SPV 與流動性溢價</title>
+    <meta name="description"
+        content="什麼是代幣化美債與鏈上無風險利率？代幣化美債是透過合規特殊目的載體（SPV）或代幣化貨幣市場基金，將短期美國國債的收益權與淨值映射至區塊鏈帳本的 RWA 金融基礎設施，為鏈上 DeFi 生態建立可即時結算的無風險利率基準與高品質抵押品。">
+    <meta name="keywords" content="代幣化美債, Tokenized Treasuries, RWA, 無風險利率, BUIDL, USDY, OUSD, 美債, 穩定幣">
+    <meta name="category" content="crypto">
+    <meta name="topic" content="topic-crypto-web3">
+    <link rel="canonical" href="https://masonyang-blog.github.io/knowledge/tokenized-treasuries.html">
+
+    <!-- Theme Core (Must be first to prevent FOUC) -->
+    <script src="../assets/js/core/core-theme.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#15202e' }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="../assets/css/custom-tokens.css">
+    <link rel="stylesheet" href="../assets/css/custom-typography.css">
+    <link rel="stylesheet" href="../assets/css/custom-layout.css">
+    <link rel="stylesheet" href="../assets/css/custom-components.css">
+    <link rel="stylesheet" href="../assets/css/custom-article.css">
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        h2[id],
+        h3[id],
+        section[id] {
+            scroll-margin-top: 6rem;
+        }
+
+        .toc-sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .toc-sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .toc-sidebar::-webkit-scrollbar-thumb {
+            background: #e2e8f0;
+            border-radius: 2px;
+        }
+    </style>
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://masonyang-blog.github.io/knowledge/tokenized-treasuries.html#article",
+      "isPartOf": {
+        "@id": "https://masonyang-blog.github.io/#website"
+      },
+      "author": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "publisher": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "headline": "什麼是代幣化美債與鏈上無風險利率？RWA 結算架構、合規 SPV 與流動性溢價",
+      "description": "什麼是代幣化美債與鏈上無風險利率？代幣化美債是透過合規特殊目的載體（SPV）或代幣化貨幣市場基金，將短期美國國債的收益權與淨值映射至區塊鏈帳本的 RWA 金融基礎設施，為鏈上 DeFi 生態建立可即時結算的無風險利率基準與高品質抵押品。",
+      "datePublished": "2026-11-29",
+      "dateModified": "2026-11-29",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://masonyang-blog.github.io/knowledge/tokenized-treasuries.html"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "United States Treasury security",
+          "sameAs": "https://www.wikidata.org/wiki/Q1193638"
+        }
+      ],
+      "mentions": [
+        {
+          "@type": "Thing",
+          "name": "Tokenization (data security)",
+          "sameAs": "https://www.wikidata.org/wiki/Q7813537"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://masonyang-blog.github.io/knowledge/tokenized-treasuries.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "什麼是代幣化美債？它與傳統無息穩定幣有何本質差異？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "傳統穩定幣（如早期 USDT/USDC）由發行商持有美債卻獨享利息收益，持幣人獲得 0% 利率；代幣化美債則將短期國債與附買回協議（Repo）的利息直接穿透分配給鏈上代幣持有人，實現 24/7 原子結算與可程式化生息。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "代幣化美債如何重塑 DeFi 借貸與衍生品保證金市場？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "代幣化美債將美聯儲基準利率引入鏈上作為無風險定價錨，迫使 DeFi 借貸協議利率高於或對齊美債殖利率；同時在機構級衍生品交易所中，生息美債代幣正逐步取代無息美元成為兼具資本效率與生息收益的頂級抵押品。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://masonyang-blog.github.io/#author",
+      "name": "Mason Yang",
+      "url": "https://masonyang-blog.github.io/about.html",
+      "jobTitle": "Investment Researcher",
+      "description": "專注於總體經濟、股市分析與 Web3 領域的研究者。",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://masonyang-blog.github.io/logo.png"
+      },
+      "sameAs": [
+        "https://x.com/MasonYang16"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://masonyang-blog.github.io/#website",
+      "url": "https://masonyang-blog.github.io",
+      "name": "Mason Yang Blog",
+      "publisher": {
+        "@id": "https://masonyang-blog.github.io/#organization"
+      }
+    },
+    {
+      "@type": "DefinedTerm",
+      "@id": "https://masonyang-blog.github.io/knowledge/tokenized-treasuries.html#defined-term",
+      "name": "代幣化美債與鏈上無風險利率",
+      "alternateName": "Tokenized U.S. Treasuries & On-Chain Risk-Free Rate",
+      "description": "代幣化美債是透過合規 SPV 與託管銀行將美國短期國債份額上鏈的 RWA 資產類別，使鏈上資金得享主權無風險利息並進行全天候原子化結算與抵押。",
+      "termCode": "tokenized-treasuries",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html#glossary",
+        "name": "Mason Yang Blog 投資與加密知識庫",
+        "url": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+      },
+      "sameAs": "https://www.wikidata.org/wiki/Q1193638"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://masonyang-blog.github.io/knowledge/tokenized-treasuries.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首頁",
+          "item": "https://masonyang-blog.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "知識百科",
+          "item": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "代幣化美債與鏈上無風險利率 (Tokenized Treasuries & RWA)",
+          "item": "https://masonyang-blog.github.io/knowledge/tokenized-treasuries.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+
+<body class="theme-bg-body text-slate-800 dark:bg-slate-900 dark:text-slate-200" data-knowledge-id="tokenized-treasuries">
+
+    <!-- Scroll Progress Bar -->
+    <div id="scroll-progress-container" class="fixed top-0 left-0 w-full h-0.5 bg-transparent z-[60]">
+        <div id="scroll-progress-bar" class="h-full bg-blue-500 w-full origin-left scale-x-0 transition-transform duration-150 ease-out"></div>
+    </div>
+
+    <!-- Header Host -->
+    <div id="header-host"></div>
+
+    <!-- MAIN: Three-Column Layout -->
+    <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex flex-col lg:flex-row gap-8">
+
+            <!-- LEFT SIDEBAR: Desktop TOC -->
+            <aside class="hidden lg:block w-56 xl:w-60 shrink-0">
+                <div class="toc-sidebar sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+                    <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 px-1">
+                        目錄導覽</p>
+                    <div id="toc-desktop-host"></div>
+                    <button id="back-to-top-sidebar"
+                        class="mt-8 hidden w-full text-left text-xs text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors px-1 py-1 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+                        </svg>
+                        回到頂部
+                    </button>
+                </div>
+            </aside>
+
+            <!-- CENTER: Article Content -->
+            <div class="flex-1 min-w-0">
+
+                <!-- Breadcrumb -->
+                <nav aria-label="Breadcrumb" class="flex text-sm text-slate-500 dark:text-slate-400 mb-6">
+<ol class="flex items-center space-x-1.5 flex-wrap">
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../index.html">首頁</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../apps/topic-knowledge/topic-knowledge.html">知識百科</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li aria-current="page" class="font-medium text-slate-900 dark:text-slate-100 truncate max-w-[180px]">代幣化美債與鏈上無風險利率 (Tokenized Treasuries &amp; RWA)</li>
+</ol>
+</nav>
+
+                <!-- Hero Header Card & GEO Key Facts Card -->
+                <header id="article-hero"
+                    class="theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-10 mb-6">
+                    <div class="flex flex-wrap items-center gap-2.5 mb-5">
+                        <span
+                            class="px-2.5 py-1 bg-violet-100 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300 rounded-full text-xs font-bold uppercase tracking-wide">
+                            ASSETS
+                        </span>
+                        <span
+                            class="px-2.5 py-1 bg-slate-100 dark:bg-slate-700/70 text-slate-700 dark:text-slate-200 rounded-full text-xs font-semibold">
+                            難度：中級
+                        </span>
+                        <span class="text-sm text-slate-500 dark:text-slate-400">
+                            最後更新：<time datetime="2026-11-29">2026-11-29</time>
+                        </span>
+                        <span class="text-slate-300 dark:text-slate-600" aria-hidden="true">·</span>
+                        <span class="text-sm text-slate-500 dark:text-slate-400">
+                            閱讀時間：約 6 分鐘
+                        </span>
+                    </div>
+                    <h1
+                        class="text-2xl md:text-3xl xl:text-4xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight leading-tight mb-4 font-noto">
+                        代幣化美債與鏈上無風險利率 (Tokenized Treasuries &amp; RWA)
+                    </h1>
+                    <p class="text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                        在 GENIUS Act 等穩定幣與數位資產合規框架逐步落地的背景下，代幣化美國國債（Tokenized Treasuries）已成為現實世界資產（RWA）上鏈的核心橋樑。它不僅將美聯儲的無風險利率直接導入區塊鏈，更在機構抵押品結算中實現了生息與即時流動性的統一。
+                    </p>
+
+                    <!-- GEO Key Facts Card -->
+                    <section id="key-facts" aria-label="核心定義與參數快查卡"
+                        class="rounded-xl border border-violet-200/80 dark:border-violet-800/60 bg-violet-50/50 dark:bg-slate-900/60 p-5">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h2 class="text-xs font-bold uppercase tracking-widest text-violet-700 dark:text-violet-300">
+                                GEO 核心定義與參數快查 (Key Facts)
+                            </h2>
+                            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">tokenized-treasuries</span>
+                        </div>
+                        <dl class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-sm">
+                            <div class="md:col-span-2 rounded-lg bg-white/80 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 p-3.5">
+                                <dt class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">一句話定義 (Definition)</dt>
+                                <dd class="text-slate-800 dark:text-slate-100 leading-relaxed font-medium">代幣化美債是透過合規特殊目的載體（SPV）或代幣化貨幣市場基金，將短期美國國債與隔夜逆回購收益權映射為區塊鏈代幣的 RWA 核心資產，為鏈上金融提供可即時原子結算的無風險利率基準。</dd>
+                            </div>
+                            <div class="rounded-lg bg-white/80 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 p-3.5">
+                                <dt class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">核心公式 / 判讀閾值</dt>
+                                <dd class="text-slate-800 dark:text-slate-100 font-mono text-xs md:text-sm leading-relaxed">鏈上真實利差 = DeFi 原生借貸利率 − 代幣化美債淨殖利率；關鍵指標：破產隔離 SPV、T+0 USDC 贖回池深度與託管審計頻率</dd>
+                            </div>
+                            <div class="rounded-lg bg-white/80 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 p-3.5">
+                                <dt class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">主要應用情境 (Use Case)</dt>
+                                <dd class="text-slate-800 dark:text-slate-100 leading-relaxed">DAO 與機構金庫現金管理、生息衍生品保證金抵押、DeFi 與傳統貨幣市場套利</dd>
+                            </div>
+                        </dl>
+                    </section>
+                </header>
+
+                <!-- Mobile TOC Target -->
+                <div id="toc-mobile-target" class="lg:hidden mb-6"></div>
+
+                <!-- Article Body Card -->
+                <article
+                    class="article-body theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-10 prose prose-slate dark:prose-invert max-w-none prose-lg leading-relaxed prose-headings:font-bold prose-h2:text-3xl prose-h2:mt-16 prose-h2:mb-10 prose-h3:text-xl prose-h3:mt-12 prose-h3:mb-6 prose-a:text-blue-600 dark:prose-a:text-blue-400 prose-blockquote:border-blue-500 prose-blockquote:bg-blue-50 dark:prose-blockquote:bg-blue-900/20 prose-blockquote:rounded-r-lg prose-blockquote:not-italic">
+
+                    <!-- 1. Why it Matters -->
+                    <section class="mb-12">
+                        <h2 id="importance" class="not-prose indicator-h2">
+                            <span class="number-circle">1</span>
+                            <span class="title-main">為什麼這個知識很重要？</span>
+                        </h2>
+                        <p>過去加密貨幣市場在熊市面臨嚴重的資金外流，主因是鏈上缺乏與傳統高利率環境接軌的合規避風港，且傳統穩定幣將美債利息全數留歸發行商。代幣化美債徹底改變了這個結構：它讓鏈上資金無需出金回到銀行體系，即可直接持有具美國主權信用的短債收益，同時還能作為 DeFi 與中心化交易所的生息抵押品。</p>
+                        <div
+                            class="not-prose theme-bg-body dark:bg-slate-900/50 border border-violet-200 dark:border-violet-800/50 p-6 rounded-xl">
+                            <h4 class="font-bold text-slate-800 dark:text-slate-200 mb-2">核心價值</h4>
+                            <p class="text-slate-600 dark:text-slate-400 text-sm">
+                                代幣化美債打通了華爾街貨幣市場與區塊鏈原子結算之間的「最後一哩路」，使美債利率正式成為鏈上資本定價的無風險基準線。
+                            </p>
+                        </div>
+                    </section>
+
+                    <!-- 2. Impact on Yield/Risk -->
+                    <section class="mb-12">
+                        <h2 id="impact" class="not-prose indicator-h2">
+                            <span class="number-circle">2</span>
+                            <span class="title-main">對投資收益與風險的影響</span>
+                        </h2>
+                        <div class="not-prose grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                            <div
+                                class="theme-bg-body dark:bg-slate-800/70 p-6 rounded-2xl border border-emerald-200/80 dark:border-emerald-800/60 flex flex-col h-full">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <div
+                                        class="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shrink-0"
+                                        aria-hidden="true">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                                        </svg>
+                                    </div>
+                                    <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100">收益影響 (Yield)</h3>
+                                </div>
+                                <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed flex-grow">
+                                    機構與大額持有者可在鏈上金庫待機期間獲取接近聯邦基金利率的穩定生息，並可透過抵押代幣化美債借出穩定幣執行期現套利或槓桿增強策略，大幅提升閒置美元的資本效率。
+                                </p>
+                            </div>
+                            <div
+                                class="theme-bg-body dark:bg-slate-800/70 p-6 rounded-2xl border border-rose-200/80 dark:border-rose-800/60 flex flex-col h-full">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <div
+                                        class="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-300 flex items-center justify-center shrink-0"
+                                        aria-hidden="true">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                                        </svg>
+                                    </div>
+                                    <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100">風險影響 (Risk)</h3>
+                                </div>
+                                <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed flex-grow">
+                                    核心風險在於「鏈下法律與流動性錯配」：雖然底層為無風險國債，但若 SPV 未實現破產隔離、託管銀行違約，或在週末傳統債市休市時遭遇大額贖回，鏈上即時兌付池（如 USDC 備付金）仍可能出現暫時性折價。
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 3. 5W1H Analysis -->
+                    <section class="mb-12">
+                        <h2 id="5w1h" class="not-prose indicator-h2">
+                            <span class="number-circle">3</span>
+                            <span class="title-main">深入解析：5W1H 模型</span>
+                        </h2>
+                        <div
+                            class="responsive-card-table not-prose overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mt-6">
+                            <table class="w-full min-w-[540px] text-left border-collapse theme-bg-card dark:bg-slate-800">
+                                <tbody class="text-sm">
+                                    <tr
+                                        class="border-b border-slate-100 dark:border-slate-700 group hover:theme-bg-body dark:hover:bg-slate-700/50 transition-colors">
+                                        <td
+                                            class="py-4 px-6 w-32 whitespace-nowrap font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider bg-slate-50/50 dark:bg-slate-800/50">
+                                            Who / What</td>
+                                        <td class="py-4 px-6 text-slate-800 dark:text-slate-300"><strong>主體與定義：</strong>
+                                            由傳統資管巨頭（如 BlackRock BUIDL、Franklin Templeton）與合規鏈上協議（如 Ondo、Sky Protocol）發行，服務合格投資人、DAO 金庫與金融機構。</td>
+                                    </tr>
+                                    <tr
+                                        class="border-b border-slate-100 dark:border-slate-700 group hover:theme-bg-body dark:hover:bg-slate-700/50 transition-colors">
+                                        <td
+                                            class="py-4 px-6 w-32 font-bold text-slate-500 uppercase tracking-wider bg-slate-50/50 dark:bg-slate-800/50">
+                                            When</td>
+                                        <td class="py-4 px-6 text-slate-800 dark:text-slate-300"><strong>發生時機：</strong>
+                                            於聯準會維持高基準利率、穩定幣監管法案明確化（如 GENIUS Act），以及機構尋求 24/7 跨時區結算效率時加速擴張。</td>
+                                    </tr>
+                                    <tr
+                                        class="border-b border-slate-100 dark:border-slate-700 group hover:theme-bg-body dark:hover:bg-slate-700/50 transition-colors">
+                                        <td
+                                            class="py-4 px-6 w-32 font-bold text-slate-500 uppercase tracking-wider bg-slate-50/50 dark:bg-slate-800/50">
+                                            Where</td>
+                                        <td class="py-4 px-6 text-slate-800 dark:text-slate-300"><strong>發生場域：</strong>
+                                            橫跨以太坊、Base、Solana 等公鏈結算層，以及美國註冊投資公司（1940 Act 基金）或開曼破產隔離 SPV 架構。</td>
+                                    </tr>
+                                    <tr
+                                        class="border-b border-slate-100 dark:border-slate-700 group hover:theme-bg-body dark:hover:bg-slate-700/50 transition-colors">
+                                        <td
+                                            class="py-4 px-6 w-32 font-bold text-slate-500 uppercase tracking-wider bg-slate-50/50 dark:bg-slate-800/50">
+                                            Why</td>
+                                        <td class="py-4 px-6 text-slate-800 dark:text-slate-300"><strong>根本原因：</strong>
+                                            傳統國債交割受限於 T+1 與銀行營業時間且難以即時可程式化分割；區塊鏈提供了全天候可組合性與即時清算能力。</td>
+                                    </tr>
+                                    <tr class="group hover:theme-bg-body dark:hover:bg-slate-700/50 transition-colors">
+                                        <td
+                                            class="py-4 px-6 w-32 font-bold text-slate-500 uppercase tracking-wider bg-slate-50/50 dark:bg-slate-800/50">
+                                            How</td>
+                                        <td class="py-4 px-6 text-slate-800 dark:text-slate-300"><strong>運作機制：</strong>
+                                            託管機構在鏈下買入短期美國國庫券（T-Bills），透過預言機每日同步淨值（NAV）或以 Rebase 增發代幣形式發放每日利息，並搭配鏈上 USDC 即時贖回池維持流動性。</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- 4. Mental Model / Association -->
+                    <section class="mb-12">
+                        <h2 id="association" class="not-prose indicator-h2">
+                            <span class="number-circle">4</span>
+                            <span class="title-main">聯想與市場連動</span>
+                        </h2>
+                        <p>當你看到「代幣化美債總鎖倉量（TVL）快速攀升或 DeFi 利率低於美債殖利率」時，你的大腦應該立即建立以下的神經連結：</p>
+                        <div class="not-prose space-y-6 mt-8">
+                            <div class="theme-bg-body dark:bg-slate-900/40 border border-indigo-200 dark:border-indigo-800/50 p-5 rounded-xl">
+                                <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-2 flex items-center gap-2.5">
+                                    <span class="w-3 h-3 rounded-full bg-indigo-500 inline-block shrink-0"></span>
+                                    <span>訊號觸發 (Trigger)</span>
+                                </h3>
+                                <p class="text-slate-600 dark:text-slate-400 text-sm">
+                                    聯準會基準利率與鏈上穩定幣借貸利率出現顯著正利差，或主流交易所開放代幣化美債作為永續合約與現貨保證金。</p>
+                            </div>
+                            <div class="theme-bg-body dark:bg-slate-900/40 border border-indigo-200 dark:border-indigo-800/50 p-5 rounded-xl">
+                                <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-2 flex items-center gap-2.5">
+                                    <span class="w-3 h-3 rounded-full bg-indigo-300 dark:bg-indigo-600 inline-block shrink-0"></span>
+                                    <span>市場反應 (Reaction)</span>
+                                </h3>
+                                <p class="text-slate-600 dark:text-slate-400 text-sm">
+                                    DAO 金庫與機構資金大規模將無息穩定幣轉入代幣化美債（如 BUIDL、USDY），同時傳統無息穩定幣被迫讓利或整合 RWA 收益層以防範市占流失。</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 5. Actionable Advice -->
+                    <section class="mb-12">
+                        <h2 id="action" class="not-prose indicator-h2">
+                            <span class="number-circle">5</span>
+                            <span class="title-main">建議行動指南</span>
+                        </h2>
+                        <div class="not-prose grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+                            <div
+                                class="p-5 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-100 dark:border-blue-800/50">
+                                <span class="block text-xs font-bold text-blue-600 dark:text-blue-400 uppercase mb-2">觀察
+                                    (Observe)</span>
+                                <p class="text-sm font-medium text-slate-800 dark:text-slate-200">檢視發行方的法律實體架構（1940 Act 基金或開曼 SPV）、底層託管銀行信用評級與鏈上儲備證明（PoR）更新頻率。</p>
+                            </div>
+                            <div
+                                class="p-5 bg-amber-50 dark:bg-amber-900/20 rounded-xl border border-amber-100 dark:border-amber-800/50">
+                                <span
+                                    class="block text-xs font-bold text-amber-600 dark:text-amber-400 uppercase mb-2">判斷
+                                    (Judge)</span>
+                                <p class="text-sm font-medium text-slate-800 dark:text-slate-200">區分「許可制白名單代幣（僅限 KYC 機構）」與「無許可二級封裝代幣」，並評估即時贖回池在極端擠兌下的覆蓋率。</p>
+                            </div>
+                            <div
+                                class="p-5 bg-emerald-50 dark:bg-emerald-900/20 rounded-xl border border-emerald-100 dark:border-emerald-800/50">
+                                <span
+                                    class="block text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase mb-2">執行
+                                    (Execute)</span>
+                                <p class="text-sm font-medium text-slate-800 dark:text-slate-200">將長期停泊的鏈上美元儲備配置於具備獨立審計與破產隔離的頭部代幣化美債，避免將資金暴露於收益來源不透明的高息合成美元。</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 6. Semantic Context -->
+                    <section class="mb-12">
+                        <h2 id="semantic-context" class="not-prose indicator-h2">
+                            <span class="number-circle">6</span>
+                            <span class="title-main">知識實體關聯圖 (Semantic Context)</span>
+                        </h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">
+                            探索「代幣化美債與鏈上無風險利率」與站內其他核心宏觀、估值與風險指標的拓撲連動關係（雙擊節點可直接跳轉對應知識詞條）：
+                        </p>
+                        <div id="knowledge-graph-container"
+                            class="not-prose w-full min-h-[380px] rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-slate-50/50 dark:bg-slate-900/50 mt-4">
+                        </div>
+                    </section>
+
+                    <!-- Knowledge Hub CTA -->
+                    <div class="not-prose mt-8 pt-6 border-t border-slate-100 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400">
+                        <p class="mt-4">
+                            想系統性探索更多投資與加密核心詞條？前往
+                            <a href="../apps/topic-knowledge/topic-knowledge.html"
+                                class="text-violet-600 dark:text-violet-400 font-bold hover:underline">知識庫總覽 (Knowledge Hub)</a>
+                            查閱完整圖譜與分類索引。
+                        </p>
+                    </div>
+
+                    <!-- Footer Disclaimer -->
+                    <div
+                        class="not-prose mt-12 pt-8 border-t border-slate-100 dark:border-slate-700 text-xs text-slate-400 dark:text-slate-500">
+                        <p class="font-bold text-slate-700 dark:text-slate-300 mb-1">免責聲明 (Disclaimer)</p>
+                        <p>本頁面資訊僅供教育與研究參考用途，不構成任何財務或投資建議。金融與加密資產具高度波動性，請審慎評估自身風險承受度。</p>
+                    </div>
+
+                </article>
+
+                <!-- Related Articles & Research Backlinks (Mobile / Tablet Bottom) -->
+                <section aria-label="實戰研報與延伸閱讀"
+                    class="mt-8 lg:hidden theme-bg-card dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-5">
+                    <div class="mb-3">
+                        <h2 class="text-sm font-bold uppercase tracking-widest text-slate-700 dark:text-slate-200">
+                            實戰研報與延伸閱讀
+                        </h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                            引用本詞條之站內深度研報與關聯概念反查
+                        </p>
+                    </div>
+                    <div id="related-articles-container"></div>
+                </section>
+
+            </div>
+
+            <!-- RIGHT SIDEBAR: Article Info Panel -->
+            <aside class="hidden lg:block w-56 xl:w-60 shrink-0">
+                <div class="sticky top-24 space-y-4">
+
+                    <!-- A. Article Meta Card -->
+                    <div
+                        class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+                            <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                                知識資訊</p>
+                        </div>
+                        <dl class="divide-y divide-slate-100 dark:divide-slate-700">
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-xs text-slate-500 dark:text-slate-400">更新日期</dt>
+                                <dd class="text-xs font-medium text-slate-800 dark:text-slate-200">2026-11-29</dd>
+                            </div>
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-xs text-slate-500 dark:text-slate-400">領域分類</dt>
+                                <dd class="text-xs font-medium text-slate-800 dark:text-slate-200">資產分類</dd>
+                            </div>
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-xs text-slate-500 dark:text-slate-400">詞條難度</dt>
+                                <dd class="text-xs font-medium text-slate-800 dark:text-slate-200">中級</dd>
+                            </div>
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-xs text-slate-500 dark:text-slate-400">閱讀時間</dt>
+                                <dd class="text-xs font-medium text-slate-800 dark:text-slate-200">約 6 分鐘</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <!-- B. Key Findings Card -->
+                    <div
+                        class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+                            <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                                核心重點</p>
+                        </div>
+                        <ul class="divide-y divide-slate-50 dark:divide-slate-700/50">
+                            <li class="px-4 py-3 flex items-start gap-2">
+                                <span class="w-1.5 h-1.5 bg-violet-500 rounded-full mt-1.5 shrink-0"></span>
+                                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">將短期美國國債收益直接穿透分配給鏈上持有人，成為 DeFi 無風險利率基準。</p>
+                            </li>
+                            <li class="px-4 py-3 flex items-start gap-2">
+                                <span class="w-1.5 h-1.5 bg-violet-500 rounded-full mt-1.5 shrink-0"></span>
+                                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">在機構衍生品與融資市場中取代無息穩定幣，兼具生息與抵押品資本效率。</p>
+                            </li>
+                            <li class="px-4 py-3 flex items-start gap-2">
+                                <span class="w-1.5 h-1.5 bg-violet-500 rounded-full mt-1.5 shrink-0"></span>
+                                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">評估關鍵在於 SPV 破產隔離強度、託管審計與週末鏈上即時贖回池深度。</p>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- C. Related Articles & Research Backlinks (Desktop sidebar) -->
+                    <div id="related-articles-sidebar"
+                        class="theme-bg-card dark:bg-slate-800 rounded-xl border border-violet-200/70 dark:border-violet-800/50 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700 bg-violet-50/40 dark:bg-violet-950/20">
+                            <p class="text-xs font-bold uppercase tracking-widest text-violet-700 dark:text-violet-300">
+                                實戰研報與延伸閱讀</p>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                                引用本詞條之深度研報反查</p>
+                        </div>
+                        <div id="related-knowledge-sidebar-host"></div>
+                    </div>
+
+                    <!-- E. Topic Track Series Navigator (Desktop sidebar) -->
+                    <div
+                        class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between">
+                            <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                                專題賽道</p>
+                            <span class="text-[10px] font-bold text-blue-500 bg-blue-50 dark:bg-blue-900/40 px-1.5 py-0.5 rounded">連載中</span>
+                        </div>
+                        <div id="track-navigator-container" data-managed="append-only"></div>
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer Host -->
+    <div id="footer-host"></div>
+
+    <!-- Back to Top Button -->
+    <button id="back-to-top"
+        class="fixed bottom-8 right-8 z-50 bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-full shadow-lg transition-all duration-300 translate-y-20 opacity-0 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+        aria-label="回到頂部">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18">
+            </path>
+        </svg>
+    </button>
+
+    <!-- Scripts -->
+    <script src="../assets/js/core/core-header.js"></script>
+    <script src="../assets/js/core/core-footer.js"></script>
+    <script src="../assets/js/core/core-taxonomy.js"></script>
+    <script src="../assets/js/data/core-articles-data.js"></script>
+    <script src="../assets/js/data/core-articles-repository.js"></script>
+    <script src="../assets/js/data/app-knowledge-data.js"></script>
+    <script src="../assets/js/ui/ui-toc-responsive.js"></script>
+    <script src="../assets/js/ui/ui-toc-desktop.js"></script>
+    <script src="../assets/js/widgets/widget-track-navigator.js"></script>
+    <script src="../assets/js/widgets/widget-knowledge-graph.js"></script>
+    <script src="../assets/js/widgets/algo-article-recommender.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles-styles.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles.js"></script>
+    <script src="../assets/js/components/smart-math-renderer.js"></script>
+    <script src="../assets/js/widgets/widget-knowledge-tooltip.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            new HeaderComponent().setHomeUrl('../index.html').init();
+            new FooterComponent().init();
+
+            if (typeof ArticleTOC !== 'undefined') { new ArticleTOC().init(); }
+            if (window.ResponsiveTocComponent) { new ResponsiveTocComponent().init(); }
+
+            // ── Topic Track Navigator ───────────────────────────
+            if (window.TrackNavigatorComponent) {
+                new TrackNavigatorComponent().init();
+            }
+
+            const progressBar = document.getElementById('scroll-progress-bar');
+            const bttBtn = document.getElementById('back-to-top');
+            const bttSidebarBtn = document.getElementById('back-to-top-sidebar');
+
+            let _scrollRafPending = false;
+            window.addEventListener('scroll', () => {
+                if (_scrollRafPending) return;
+                _scrollRafPending = true;
+                window.requestAnimationFrame(() => {
+                    _scrollRafPending = false;
+                    const winScroll = document.documentElement.scrollTop;
+                    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    if (progressBar) { progressBar.style.transform = `scaleX(${height > 0 ? Math.min(1, Math.max(0, winScroll / height)) : 0})`; }
+
+                    const isScrolled = winScroll > 500;
+                    if (bttBtn) {
+                        bttBtn.classList.toggle('translate-y-20', !isScrolled);
+                        bttBtn.classList.toggle('opacity-0', !isScrolled);
+                        bttBtn.classList.toggle('translate-y-0', isScrolled);
+                        bttBtn.classList.toggle('opacity-100', isScrolled);
+                    }
+                    if (bttSidebarBtn) { bttSidebarBtn.classList.toggle('hidden', !isScrolled); }
+                });
+            }, { passive: true });
+
+            [bttBtn, bttSidebarBtn].forEach(btn => {
+                if (btn) btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+            });
+
+            const knowledgeId = document.body.dataset.knowledgeId;
+            if (knowledgeId && window.KnowledgeGraphComponent) {
+                new KnowledgeGraphComponent()
+                    .setContainerId('knowledge-graph-container')
+                    .setHighlightId(knowledgeId)
+                    .setHeight('380px')
+                    .init();
+            }
+
+            if (knowledgeId && window.RelatedArticlesComponent) {
+                const repo = window.CoreKnowledgeRepository;
+                const item = repo ? repo.getById(knowledgeId) : null;
+                const entityName = item ? item.title : '';
+
+                if (entityName) {
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-knowledge-sidebar-host')
+                        .setEntityName(entityName)
+                        .setLayout('list')
+                        .setLimit(5)
+                        .setShowHeader(false)
+                        .init();
+
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-articles-container')
+                        .setEntityName(entityName)
+                        .setLayout('grid')
+                        .setLimit(3)
+                        .setShowHeader(true)
+                        .init();
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>
