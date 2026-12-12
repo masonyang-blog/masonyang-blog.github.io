@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script>
+        if (window.location.hostname === "masonyang-blog.github.io") {
+            const gtagScript = document.createElement("script");
+            gtagScript.async = true;
+            gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-4RKTYWVLXN";
+            document.head.appendChild(gtagScript);
+
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            gtag("js", new Date());
+            gtag("config", "G-4RKTYWVLXN");
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/brand/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/brand/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+
+    <title>比特幣黃金比率 (BTC/Gold Ratio)？跨資產估值錨點與避險切換解析</title>
+    <meta property="og:title" content="比特幣黃金比率 (BTC/Gold Ratio)？跨資產估值錨點與避險切換解析">
+    <meta name="twitter:title" content="比特幣黃金比率 (BTC/Gold Ratio)？跨資產估值錨點與避險切換解析">
+    <meta name="description"
+        content="比特幣黃金比率 (BTC/Gold Ratio) 衡量 1 枚比特幣可兌換的實體黃金盎司數，是剝離美元名目通膨噪音後，觀察數位硬資產與主權實體儲備資產相對估值與流動性輪動的核心指標。">
+    <meta property="og:description"
+        content="比特幣黃金比率 (BTC/Gold Ratio) 衡量 1 枚比特幣可兌換的實體黃金盎司數，是剝離美元名目通膨噪音後，觀察數位硬資產與主權實體儲備資產相對估值與流動性輪動的核心指標。">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://masonyang-blog.github.io/knowledge/btc-gold-ratio.html">
+    <meta name="keywords"
+        content="比特幣黃金比率, BTC/Gold Ratio, 黃金對標, 數位黃金, 跨資產估值, 相關性反轉, 硬資產輪動, gold">
+    <meta name="category" content="knowledge">
+    <meta name="topic" content="topic-macro">
+    <meta name="tags" content="gold, btc, macro-economy">
+    <link rel="canonical" href="https://masonyang-blog.github.io/knowledge/btc-gold-ratio.html">
+
+    <!-- Theme Core (Must be first to prevent FOUC) -->
+    <script src="../assets/js/core/core-theme.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#15202e' }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+
+    <!-- Custom Styles (Zero-Build Relative Paths) -->
+    <link rel="stylesheet" href="../assets/css/custom-tokens.css">
+    <link rel="stylesheet" href="../assets/css/custom-typography.css">
+    <link rel="stylesheet" href="../assets/css/custom-layout.css">
+    <link rel="stylesheet" href="../assets/css/custom-components.css">
+    <link rel="stylesheet" href="../assets/css/custom-article.css">
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        html { scroll-behavior: smooth; }
+        h2[id], h3[id], section[id] { scroll-margin-top: 6rem; }
+        .toc-sidebar::-webkit-scrollbar { width: 4px; }
+        .toc-sidebar::-webkit-scrollbar-track { background: transparent; }
+        .toc-sidebar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 2px; }
+
+        body[data-domain="finance"] {
+            --domain-badge-bg: #dbeafe;
+            --domain-badge-fg: #1d4ed8;
+            --domain-card-bg: rgba(239, 246, 255, 0.7);
+            --domain-card-border: rgba(147, 197, 253, 0.85);
+            --domain-accent-text: #1d4ed8;
+            --domain-ymyl-bg: #f8fafc;
+            --domain-ymyl-border: #e2e8f0;
+            --domain-ymyl-fg: #475569;
+        }
+        html.dark body[data-domain="finance"] {
+            --domain-badge-bg: rgba(30, 58, 138, 0.45);
+            --domain-badge-fg: #93c5fd;
+            --domain-card-bg: rgba(15, 23, 42, 0.7);
+            --domain-card-border: rgba(30, 64, 175, 0.65);
+            --domain-accent-text: #60a5fa;
+            --domain-ymyl-bg: rgba(15, 23, 42, 0.55);
+            --domain-ymyl-border: #334155;
+            --domain-ymyl-fg: #94a3b8;
+        }
+        .domain-pill { background-color: var(--domain-badge-bg); color: var(--domain-badge-fg); }
+        .bluf-card { background-color: var(--domain-card-bg); border-color: var(--domain-card-border); }
+        .domain-accent-label { color: var(--domain-accent-text); }
+        .ymyl-banner { background-color: var(--domain-ymyl-bg); border-color: var(--domain-ymyl-border); color: var(--domain-ymyl-fg); }
+    </style>
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "TechArticle",
+        "DefinedTerm"
+      ],
+      "@id": "https://masonyang-blog.github.io/knowledge/btc-gold-ratio.html#article",
+      "isPartOf": {
+        "@id": "https://masonyang-blog.github.io/#website"
+      },
+      "author": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "publisher": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "headline": "比特幣黃金比率 (BTC/Gold Ratio)",
+      "name": "比特幣黃金比率",
+      "alternateName": "BTC/Gold Ratio",
+      "termCode": "btc-gold-ratio",
+      "description": "比特幣黃金比率 (BTC/Gold Ratio) 衡量 1 枚比特幣可兌換的實體黃金盎司數，是剝離美元名目通膨噪音後，觀察數位硬資產與主權實體儲備資產相對估值與流動性輪動的核心指標。",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html#glossary",
+        "name": "Mason Yang Blog 跨領域知識百科",
+        "url": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+      },
+      "datePublished": "2026-12-09",
+      "dateModified": "2026-12-09",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://masonyang-blog.github.io/knowledge/btc-gold-ratio.html"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Gold as an investment"
+        }
+      ],
+      "mentions": [
+        {
+          "@type": "Thing",
+          "name": "Bitcoin"
+        },
+        {
+          "@type": "Thing",
+          "name": "Store of value"
+        },
+        {
+          "@type": "Thing",
+          "name": "Asset allocation"
+        }
+      ],
+      "citation": [
+        {
+          "@type": "CreativeWork",
+          "name": "World Gold Council — Goldhub Research & Central Bank Reserves",
+          "url": "https://www.gold.org/goldhub"
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "FRED — ICE BofA & Real Yield Benchmarks",
+          "url": "https://fred.stlouisfed.org/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://masonyang-blog.github.io/knowledge/btc-gold-ratio.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "為何要用比特幣黃金比率 (BTC/Gold Ratio) 而非單看美元計價？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "當美元發生結構性購買力稀釋或 M2 擴張時，黃金與比特幣的名目美元價格可能同步上漲，掩蓋兩者之間的強弱分化。以黃金為分母定價，能剝離法幣貶值噪音，精準反映全球資金正在偏好「低波動主權實體錨（黃金）」還是「高貝塔流動性海綿（比特幣）」。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "比特幣黃金比率快速回落代表什麼宏觀訊號？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "比率大幅回落（例如從 18.87 盎司降至 16.20 盎司）通常代表市場進入實質利率飆升、地緣避險升溫或 ETF 風險偏好收縮期，主權央行與保守資金優先流向無交易對手風險的實體黃金，而高貝塔的數位資產承受較大估值壓縮。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "比特幣黃金比率與數位黃金對標法 (TAM Allocation) 有何關係？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "數位黃金對標法估算比特幣相對於約 14 至 16 兆美元黃金總市值的長期滲透率 ω，而比特幣黃金比率則是該滲透率在即時市場中的「單價鏡像」：當比率創高且維持穩定時，意味著機構資產負債表對數位價值儲存的相對認可度提升。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://masonyang-blog.github.io/#author",
+      "name": "Mason Yang",
+      "url": "https://masonyang-blog.github.io/about.html",
+      "jobTitle": "Independent Researcher",
+      "description": "專注於總體經濟、硬資產定價與跨領域資本結構的研究者。",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://masonyang-blog.github.io/logo.png"
+      },
+      "sameAs": [
+        "https://x.com/MasonYang16"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://masonyang-blog.github.io/#website",
+      "url": "https://masonyang-blog.github.io",
+      "name": "Mason Yang Blog"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://masonyang-blog.github.io/knowledge/btc-gold-ratio.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首頁",
+          "item": "https://masonyang-blog.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "知識百科",
+          "item": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "比特幣黃金比率 (BTC/Gold Ratio)",
+          "item": "https://masonyang-blog.github.io/knowledge/btc-gold-ratio.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+
+<body class="theme-bg-body text-slate-800 dark:bg-slate-900 dark:text-slate-200"
+    data-knowledge-id="btc-gold-ratio"
+    data-domain="finance">
+
+    <!-- Scroll Progress Bar -->
+    <div id="scroll-progress-container" class="fixed top-0 left-0 w-full h-0.5 bg-transparent z-[60]">
+        <div id="scroll-progress-bar"
+            class="h-full bg-blue-500 w-full origin-left scale-x-0 transition-transform duration-150 ease-out"></div>
+    </div>
+
+    <!-- Header Host (Closed Shadow DOM Single Nav) -->
+    <div id="header-host"></div>
+
+    <!-- MAIN -->
+    <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+            <!-- CENTER COLUMN -->
+            <div class="flex-1 min-w-0 lg:order-2">
+
+                <!-- ── 區塊 1：麵包屑與領域屬性列 ── -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <nav aria-label="Breadcrumb" class="flex text-sm text-slate-500 dark:text-slate-400 mb-6">
+<ol class="flex items-center space-x-1.5 flex-wrap">
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../index.html">首頁</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../apps/topic-knowledge/topic-knowledge.html">知識百科</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li aria-current="page" class="font-medium text-slate-900 dark:text-slate-100 truncate max-w-[180px]">比特幣黃金比率 (BTC/Gold Ratio)</li>
+</ol>
+</nav>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="domain-pill px-2.5 py-1 rounded-full text-xs font-bold tracking-wide">
+                            宏觀硬資產 / 估值對標
+                        </span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">
+                            最後更新：<time datetime="2026-12-09">2026-12-09</time>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- ── 區塊 2-4：Hero Header Card + BLUF + YMYL ── -->
+                <header id="article-hero"
+                    class="theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-10 mb-6">
+                    <h1 class="text-2xl sm:text-3xl xl:text-4xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight leading-tight mb-3 font-noto">
+                        比特幣黃金比率 (BTC/Gold Ratio)
+                    </h1>
+                    <p class="text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                        解析以實體黃金盎司計價的比特幣相對估值指標，如何在剝離法幣通膨雜訊後，精準定位「主權實體錨」與「數位流動性海綿」的資本輪動拐點。
+                    </p>
+
+                    <section id="key-facts" aria-label="核心定義與量化指標快查卡"
+                        class="bluf-card rounded-2xl border p-5 sm:p-6 mb-4 shadow-sm">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h2 class="domain-accent-label text-xs font-bold uppercase tracking-widest">
+                                核心定義 (Answer-First / BLUF)
+                            </h2>
+                            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">btc-gold-ratio</span>
+                        </div>
+                        <p class="text-sm sm:text-base text-slate-900 dark:text-slate-100 leading-relaxed font-medium mb-4">
+                            比特幣黃金比率（BTC/Gold Ratio = P<sub>BTC</sub> / P<sub>Gold</sub>）衡量 1 枚比特幣可兌換的實體黃金盎司數。它將兩種無主權違約風險的硬資產置於同一標尺下，反映市場資金在「主權防禦（黃金）」與「流動性彈性（比特幣）」之間的相對風險偏好切換。
+                        </p>
+
+                        <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">實證觀測區間</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">16.20–18.87 oz/BTC</dd>
+                            </div>
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">黃金總市值對標 (TAM)</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">~$14T–$16T USD</dd>
+                            </div>
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">90 日相關性動態範圍</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">−0.88 至 +0.59</dd>
+                            </div>
+                        </dl>
+                    </section>
+
+                    <aside id="ymyl-scope-banner" aria-label="研究範疇與免責提示"
+                        class="ymyl-banner rounded-xl border px-4 py-2.5 text-xs leading-relaxed mt-4 mb-0 flex items-start gap-2">
+                        <span class="font-bold shrink-0">範疇聲明</span>
+                        <p class="m-0">本文為跨資產估值模型與總體經濟研究筆記，僅供教育與研究參考，非個別標的買賣或投資建議。</p>
+                    </aside>
+                </header>
+
+                <!-- Mobile TOC -->
+                <details class="lg:hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 px-4 py-3 mb-6">
+                    <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center justify-between select-none">
+                        <span>頁面目錄 (Table of Contents)</span>
+                        <span class="text-slate-400 text-[11px] font-normal">展開 / 收合</span>
+                    </summary>
+                    <div id="toc-mobile-target" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 text-sm"></div>
+                </details>
+
+                <!-- Article Body -->
+                <article class="article-body theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-9 prose prose-slate dark:prose-invert max-w-none prose-base sm:prose-lg leading-relaxed prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-5 prose-h3:text-lg prose-h3:mt-7 prose-h3:mb-3 prose-a:text-blue-600 dark:prose-a:text-blue-400">
+
+                    <section class="mb-10">
+                        <h2 id="mechanism" class="not-prose indicator-h2">
+                            <span class="number-circle">1</span>
+                            <span class="title-main">比率的底層經濟意義：剝離法幣通膨的純粹定價尺</span>
+                        </h2>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-6 mb-3">
+                            為何美元計價會掩蓋硬資產之間的結構性分化？
+                        </h3>
+                        <p>
+                            在法幣購買力持續稀釋的週期中，單獨觀察比特幣或黃金的美元名目價格容易產生「萬物齊漲」的錯覺。透過計算 <code>Ratio = P<sub>BTC</sub> / P<sub>Gold</sub></code>，法幣分母被數學消去，直接呈現兩大無信用違約風險資產之間的相對強弱：
+                        </p>
+                        <ol>
+                            <li><strong>分子驅動（流動性彈性）</strong>：比特幣透過現貨 ETF 與衍生品市場深度嵌入美元融資體系，對全球廣義貨幣（M2）邊際擴張與機構風險預算極度敏感。</li>
+                            <li><strong>分母驅動（主權防禦剛性）</strong>：實體黃金由各國央行儲備重構與零對手方風險需求託底，在地緣衝突與高實質利率環境下展現較強的下檔韌性。</li>
+                            <li><strong>比率方向判讀</strong>：當比率上升，代表資本從防禦型儲備流向高貝塔數位價值儲存；當比率回撤（如 2026 年初 <code>18.87 oz</code> 回落至 11 月的 <code>16.20 oz</code>），則顯示避險需求與實質利率引力壓過數位資產的流動性溢價。</li>
+                        </ol>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-8 mb-3">
+                            不同宏觀象限下的比率與相關性對照
+                        </h3>
+                        <div class="responsive-table-wrapper not-prose my-6">
+                            <table class="not-prose min-w-full text-sm border-collapse border border-slate-200 dark:border-slate-700">
+                                <thead>
+                                    <tr class="bg-slate-50 dark:bg-slate-900/60">
+                                        <th class="border border-slate-200 dark:border-slate-700 px-4 py-2.5 text-left font-bold">宏觀週期象限</th>
+                                        <th class="border border-slate-200 dark:border-slate-700 px-4 py-2.5 text-left font-bold">BTC/Gold 比率趨勢</th>
+                                        <th class="border border-slate-200 dark:border-slate-700 px-4 py-2.5 text-left font-bold">90 日相關性特徵</th>
+                                        <th class="border border-slate-200 dark:border-slate-700 px-4 py-2.5 text-left font-bold">主導買盤結構</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="border border-slate-200 dark:border-slate-700 px-4 py-2.5 font-medium">溫和流動性擴張（G5 M2 增長）</td>
+                                        <td class="border border-slate-200 dark:border-slate-700 px-4 py-2.5">擴張上行</td>
+                                        <td class="border border-slate-200 dark:border-slate-700 px-4 py-2.5">低正相關或輕微負相關</td>
+                                        <td class="border border-slate-200 dark:border-slate-700 px-4 py-2.5">ETF 淨流入 + 風險平價加倉</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="border border-slate-200 dark:border-slate-700 px-4 py-2.5 font-medium">地緣避險與央行去美元化</td>
+                                        <td class="border border-slate-200 dark:border-slate-700 px-4 py-2.5">承壓回落</td>
+                                        <td class="border border-slate-200 dark:border-slate-700 px-4 py-2.5">背離分化（可低至 −0.88）</td>
+                                        <td class="border border-slate-200 dark:border-slate-700 px-4 py-2.5">主權央行實體買盤託底黃金</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="border border-slate-200 dark:border-slate-700 px-4 py-2.5 font-medium">急性緊縮與一級市場抽資</td>
+                                        <td class="border border-slate-200 dark:border-slate-700 px-4 py-2.5">劇烈下修</td>
+                                        <td class="border border-slate-200 dark:border-slate-700 px-4 py-2.5">同步共振（飆升至 +0.59～+1）</td>
+                                        <td class="border border-slate-200 dark:border-slate-700 px-4 py-2.5">機構 VaR 去槓桿與美元回補</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <section class="mb-10">
+                        <h2 id="why-it-matters" class="not-prose indicator-h2">
+                            <span class="number-circle">2</span>
+                            <span class="title-main">實戰配置中的動態再平衡與風險控制</span>
+                        </h2>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-6 mb-3">
+                            如何搭配數位黃金對標法 (TAM Allocation) 評估滲透率？
+                        </h3>
+                        <p>
+                            在機構估值模型 <a href="../knowledge/knl-sov-tam.html">數位黃金對標法</a> 中，<code>P = (TAM<sub>gold</sub> × ω) / S<sub>max</sub></code> 以靜態滲透率推算比特幣長期目標價；而 <code>BTC/Gold Ratio</code> 則是追蹤該滲透率演進的即時儀表板。當比率長期低於週期均值且 10 年期 <a href="../knowledge/tips-real-yield.html">TIPS 實質殖利率</a> 出現見頂回落跡象時，往往預示槓鈴組合中「高彈性部位」的風險回報比正在改善。
+                        </p>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-6 mb-3">
+                            比率單日暴跌時的槓鈴防呆紀律
+                        </h3>
+                        <p>
+                            必須警惕的是，比率下跌不總是買入比特幣的訊號。若伴隨跨資產相關性同步躍升至正高檔，往往意味著美元融資體系遭遇一級市場抽資或 <a href="../knowledge/gold-liquidity-selloff.html">黃金流動性錯殺</a> 前兆，此時應先保留短債與現金緩衝，待相關性重新脫鉤後再行再平衡。
+                        </p>
+                    </section>
+
+                    <!-- ── 區塊 6：FAQ ── -->
+                    <section id="faq-section" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80" aria-labelledby="faq-section-heading">
+                        <h2 id="faq-section-heading" class="indicator-h2 mb-4">
+                            <span class="number-circle">3</span>
+                            <span class="title-main">常見誤區與紅隊檢核 (FAQ)</span>
+                        </h2>
+                        <div class="space-y-3">
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors" open>
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">為何要用比特幣黃金比率 (BTC/Gold Ratio) 而非單看美元計價？</span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    當美元發生結構性購買力稀釋或 M2 擴張時，黃金與比特幣的名目美元價格可能同步上漲，掩蓋兩者之間的強弱分化。以黃金為分母定價，能剝離法幣貶值噪音，精準反映全球資金正在偏好「低波動主權實體錨（黃金）」還是「高貝塔流動性海綿（比特幣）」。
+                                </div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors">
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">比特幣黃金比率快速回落代表什麼宏觀訊號？</span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    比率大幅回落（例如從 18.87 盎司降至 16.20 盎司）通常代表市場進入實質利率飆升、地緣避險升溫或 ETF 風險偏好收縮期，主權央行與保守資金優先流向無交易對手風險的實體黃金，而高貝塔的數位資產承受較大估值壓縮。
+                                </div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors">
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">比特幣黃金比率與數位黃金對標法 (TAM Allocation) 有何關係？</span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    數位黃金對標法估算比特幣相對於約 14 至 16 兆美元黃金總市值的長期滲透率 ω，而比特幣黃金比率則是該滲透率在即時市場中的「單價鏡像」：當比率創高且維持穩定時，意味著機構資產負債表對數位價值儲存的相對認可度提升。
+                                </div>
+                            </details>
+                        </div>
+                    </section>
+
+                    <!-- ── 區塊 7：站內深度研報與關聯詞條 ── -->
+                    <section id="hub-spoke-links" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="hub-spoke-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            站內深度研報與關聯詞條
+                        </h2>
+
+                        <div class="grid grid-cols-1 gap-3 mb-5">
+                            <a href="../post/gold-btc-macro-hedge-framework.html"
+                                class="block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+                                    深度研報母文 (Spoke)
+                                </span>
+                                <span class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 block">
+                                    黃金與比特幣跨資產宏觀避險框架：實體儲備錨與數位流動性海綿如何分工？ →
+                                </span>
+                            </a>
+                            <a href="../post/crypto-btc-01-valuation-models.html"
+                                class="block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+                                    估值模型對標 (Spoke)
+                                </span>
+                                <span class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 block">
+                                    比特幣估值模型：從數位黃金到網路效應的多元維度分析 →
+                                </span>
+                            </a>
+                        </div>
+
+                        <div class="mb-5">
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                                關聯知識詞條
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <a href="../knowledge/knl-sov-tam.html" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    數位黃金對標法 (SoV TAM)
+                                </a>
+                                <a href="../knowledge/gold-hedge.html" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    黃金避險 (Gold Hedge)
+                                </a>
+                                <a href="../knowledge/tips-real-yield.html" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    TIPS 實質殖利率 (Real Yield)
+                                </a>
+                                <a href="../apps/topic-knowledge/topic-knowledge.html" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold domain-accent-label hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    返回知識百科總覽 →
+                                </a>
+                            </div>
+                        </div>
+
+                        <div id="related-articles-container" class="lg:hidden mt-4"></div>
+                    </section>
+
+                    <!-- ── 區塊 8：權威文獻出處與作者 E-E-A-T 卡 ── -->
+                    <section id="citations-author" class="not-prose pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="citations-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            權威文獻出處與作者資訊
+                        </h2>
+
+                        <div class="mb-6">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                                參考文獻與一手資料來源 (References)
+                            </h3>
+                            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                                <li>
+                                    World Gold Council —
+                                    <a href="https://www.gold.org/goldhub" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline">
+                                        Goldhub Research &amp; Central Bank Gold Reserves Data
+                                    </a>
+                                </li>
+                                <li>
+                                    Federal Reserve Economic Data (FRED) —
+                                    <a href="https://fred.stlouisfed.org/" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline">
+                                        Monetary Aggregates &amp; Real Yield Benchmarks
+                                    </a>
+                                </li>
+                            </ol>
+                        </div>
+
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <p class="text-sm font-bold text-slate-900 dark:text-slate-100 m-0">
+                                    作者：<a href="../about.html" class="hover:underline">Mason Yang</a>
+                                </p>
+                                <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 mb-0">
+                                    專注於總體經濟、硬資產估值框架與跨市場流動性傳導研究。
+                                </p>
+                            </div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                                <span>修訂紀錄：</span><time datetime="2026-12-09">2026-12-09</time>
+                            </div>
+                        </div>
+                    </section>
+
+                </article>
+            </div>
+
+            <!-- LEFT STICKY SIDEBAR -->
+            <aside class="hidden lg:block w-56 xl:w-60 shrink-0 lg:order-1">
+                <div class="toc-sidebar sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+                    <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 px-1">
+                        目錄導覽
+                    </p>
+                    <div id="toc-desktop-host" class="text-sm"></div>
+                    <button id="back-to-top-sidebar"
+                        class="mt-8 hidden w-full text-left text-xs text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors px-1 py-1 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+                        </svg>
+                        回到頂部
+                    </button>
+                </div>
+            </aside>
+
+            <!-- RIGHT STICKY SIDEBAR -->
+            <aside class="hidden lg:block w-72 xl:w-80 shrink-0 lg:order-3">
+                <div class="sticky top-24 space-y-5">
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+                            <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">實體資訊卡</p>
+                        </div>
+                        <dl class="divide-y divide-slate-100 dark:divide-slate-700 text-xs">
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">領域標籤</dt>
+                                <dd class="font-medium text-slate-800 dark:text-slate-200">宏觀硬資產</dd>
+                            </div>
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">關鍵數值</dt>
+                                <dd class="font-mono font-medium text-slate-800 dark:text-slate-200">16.20–18.87 oz/BTC</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-4 space-y-3">
+                        <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">閱讀母文 CTA</p>
+                        <a href="../post/gold-btc-macro-hedge-framework.html"
+                            class="block w-full text-center px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors">
+                            前往深度研報母文 →
+                        </a>
+                        <div id="related-knowledge-sidebar-host" class="pt-2 border-t border-slate-100 dark:border-slate-700"></div>
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <div id="footer-host"></div>
+
+    <button id="back-to-top"
+        class="fixed bottom-8 right-8 z-50 bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-full shadow-lg transition-all duration-300 translate-y-20 opacity-0 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+        aria-label="回到頂部">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+        </svg>
+    </button>
+
+    <!-- Scripts -->
+    <script src="../assets/js/core/core-header.js"></script>
+    <script src="../assets/js/core/core-footer.js"></script>
+    <script src="../assets/js/core/core-taxonomy.js"></script>
+    <script src="../assets/js/data/core-articles-data.js"></script>
+    <script src="../assets/js/data/core-articles-repository.js"></script>
+    <script src="../assets/js/data/app-knowledge-data.js"></script>
+    <script src="../assets/js/ui/ui-toc-responsive.js"></script>
+    <script src="../assets/js/ui/ui-toc-desktop.js"></script>
+    <script src="../assets/js/widgets/algo-article-recommender.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles-styles.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles.js"></script>
+    <script src="../assets/js/components/smart-math-renderer.js"></script>
+    <script src="../assets/js/widgets/widget-knowledge-tooltip.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            new HeaderComponent().setHomeUrl('../index.html').init();
+            new FooterComponent().init();
+
+            if (typeof ArticleTOC !== 'undefined') { new ArticleTOC().init(); }
+            if (window.ResponsiveTocComponent) { new ResponsiveTocComponent().init(); }
+
+            const progressBar = document.getElementById('scroll-progress-bar');
+            const bttBtn = document.getElementById('back-to-top');
+            const bttSidebarBtn = document.getElementById('back-to-top-sidebar');
+
+            let _scrollRafPending = false;
+            window.addEventListener('scroll', () => {
+                if (_scrollRafPending) return;
+                _scrollRafPending = true;
+                window.requestAnimationFrame(() => {
+                    _scrollRafPending = false;
+                    const winScroll = document.documentElement.scrollTop;
+                    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    if (progressBar) {
+                        progressBar.style.transform = `scaleX(${height > 0 ? Math.min(1, Math.max(0, winScroll / height)) : 0})`;
+                    }
+                    const isScrolled = winScroll > 500;
+                    if (bttBtn) {
+                        bttBtn.classList.toggle('translate-y-20', !isScrolled);
+                        bttBtn.classList.toggle('opacity-0', !isScrolled);
+                        bttBtn.classList.toggle('translate-y-0', isScrolled);
+                        bttBtn.classList.toggle('opacity-100', isScrolled);
+                    }
+                    if (bttSidebarBtn) {
+                        bttSidebarBtn.classList.toggle('hidden', !isScrolled);
+                    }
+                });
+            }, { passive: true });
+
+            [bttBtn, bttSidebarBtn].forEach(btn => {
+                if (btn) btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+            });
+
+            const knowledgeId = document.body.dataset.knowledgeId;
+            if (knowledgeId && window.RelatedArticlesComponent) {
+                const repo = window.CoreKnowledgeRepository;
+                const item = repo ? repo.getById(knowledgeId) : null;
+                const entityName = item ? item.title : '';
+
+                if (entityName) {
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-knowledge-sidebar-host')
+                        .setEntityName(entityName)
+                        .setLayout('list')
+                        .setLimit(5)
+                        .setShowHeader(false)
+                        .init();
+
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-articles-container')
+                        .setEntityName(entityName)
+                        .setLayout('grid')
+                        .setLimit(3)
+                        .setShowHeader(true)
+                        .init();
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

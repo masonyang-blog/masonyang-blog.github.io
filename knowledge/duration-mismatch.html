@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script>
+        if (window.location.hostname === "masonyang-blog.github.io") {
+            const gtagScript = document.createElement("script");
+            gtagScript.async = true;
+            gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-4RKTYWVLXN";
+            document.head.appendChild(gtagScript);
+
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            gtag("js", new Date());
+            gtag("config", "G-4RKTYWVLXN");
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/brand/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/brand/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+
+    <title>什麼是資產負債存續期錯配 (Duration Mismatch)？資本與合約錯配</title>
+    <meta property="og:title" content="什麼是資產負債存續期錯配 (Duration Mismatch)？資本與合約錯配">
+    <meta name="twitter:title" content="什麼是資產負債存續期錯配 (Duration Mismatch)？資本與合約錯配">
+    <meta name="description"
+        content="資產負債存續期錯配 (Duration Mismatch) 指企業以數十年折舊期的重資產資本開支，承接附帶短期提前退出條款的客戶合約，一旦客戶退租便爆發沉沒資本懸崖與自由現金流危機。">
+    <meta property="og:description"
+        content="資產負債存續期錯配 (Duration Mismatch) 指企業以數十年折舊期的重資產資本開支，承接附帶短期提前退出條款的客戶合約，一旦客戶退租便爆發沉沒資本懸崖與自由現金流危機。">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://masonyang-blog.github.io/knowledge/duration-mismatch.html">
+    <meta name="keywords" content="存續期錯配, Duration Mismatch, 沉沒資本開支, Stranded Capex, AI 算力基建, 90 天退出條款, 知識百科">
+    <meta name="category" content="knowledge">
+    <meta name="topic" content="topic-ai">
+    <meta name="tags" content="compute-infra, valuation-risk, us-stocks">
+    <link rel="canonical" href="https://masonyang-blog.github.io/knowledge/duration-mismatch.html">
+
+    <!-- Theme Core (Must be first to prevent FOUC) -->
+    <script src="../assets/js/core/core-theme.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#15202e' }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+
+    <!-- Custom Styles (Zero-Build Relative Paths) -->
+    <link rel="stylesheet" href="../assets/css/custom-tokens.css">
+    <link rel="stylesheet" href="../assets/css/custom-typography.css">
+    <link rel="stylesheet" href="../assets/css/custom-layout.css">
+    <link rel="stylesheet" href="../assets/css/custom-components.css">
+    <link rel="stylesheet" href="../assets/css/custom-article.css">
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        h2[id],
+        h3[id],
+        section[id] {
+            scroll-margin-top: 6rem;
+        }
+
+        .toc-sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .toc-sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .toc-sidebar::-webkit-scrollbar-thumb {
+            background: #e2e8f0;
+            border-radius: 2px;
+        }
+
+        body[data-domain="finance"] {
+            --domain-badge-bg: #dbeafe;
+            --domain-badge-fg: #1d4ed8;
+            --domain-card-bg: rgba(239, 246, 255, 0.7);
+            --domain-card-border: rgba(147, 197, 253, 0.85);
+            --domain-accent-text: #1d4ed8;
+            --domain-ymyl-bg: #f8fafc;
+            --domain-ymyl-border: #e2e8f0;
+            --domain-ymyl-fg: #475569;
+        }
+
+        html.dark body[data-domain="finance"] {
+            --domain-badge-bg: rgba(30, 58, 138, 0.45);
+            --domain-badge-fg: #93c5fd;
+            --domain-card-bg: rgba(15, 23, 42, 0.7);
+            --domain-card-border: rgba(30, 64, 175, 0.65);
+            --domain-accent-text: #60a5fa;
+            --domain-ymyl-bg: rgba(15, 23, 42, 0.55);
+            --domain-ymyl-border: #334155;
+            --domain-ymyl-fg: #94a3b8;
+        }
+
+        .domain-pill {
+            background-color: var(--domain-badge-bg);
+            color: var(--domain-badge-fg);
+        }
+
+        .bluf-card {
+            background-color: var(--domain-card-bg);
+            border-color: var(--domain-card-border);
+        }
+
+        .domain-accent-label {
+            color: var(--domain-accent-text);
+        }
+
+        .ymyl-banner {
+            background-color: var(--domain-ymyl-bg);
+            border-color: var(--domain-ymyl-border);
+            color: var(--domain-ymyl-fg);
+        }
+    </style>
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "TechArticle",
+        "DefinedTerm"
+      ],
+      "@id": "https://masonyang-blog.github.io/knowledge/duration-mismatch.html#article",
+      "isPartOf": {
+        "@id": "https://masonyang-blog.github.io/#website"
+      },
+      "author": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "publisher": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "headline": "資產負債存續期錯配 (Duration Mismatch)",
+      "name": "資產負債存續期錯配",
+      "alternateName": "Asset-Liability Duration Mismatch",
+      "termCode": "duration-mismatch",
+      "description": "資產負債存續期錯配 (Duration Mismatch) 指企業以數十年折舊期的重資產資本開支，承接附帶短期提前退出條款的客戶合約，一旦客戶退租便爆發沉沒資本懸崖與自由現金流危機。",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html#glossary",
+        "name": "Mason Yang Blog 跨領域知識百科",
+        "url": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+      },
+      "datePublished": "2026-12-09",
+      "dateModified": "2026-12-09",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://masonyang-blog.github.io/knowledge/duration-mismatch.html"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Duration gap",
+          "sameAs": "https://en.wikipedia.org/wiki/Duration_gap"
+        }
+      ],
+      "mentions": [
+        {
+          "@type": "Thing",
+          "name": "Capital expenditure"
+        }
+      ],
+      "citation": [
+        {
+          "@type": "ScholarlyArticle",
+          "name": "SEC Form 10-Q Risk Factors: Customer Concentration &amp; Contract Termination Rights",
+          "url": "https://www.sec.gov/edgar/searchedgar/companysearch"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://masonyang-blog.github.io/knowledge/duration-mismatch.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "產業算力基建中的存續期錯配與銀行業的借短放長有何差異？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "銀行業錯配主要體現在利率曲線倒掛或存款擠兌的流動性風險；而 AI 資料中心基建的存續期錯配是「長週期剛性 Capex（5 至 15 年折舊）」對上「可提前終止的算力租約（如 90 天退出權）」，一旦大客戶轉移至自研晶片或替代雲端，固定折舊費用無法同步縮減，將直接擊穿營業利潤。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "實務上應追蹤哪些財報指標來量化存續期錯配風險？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "核心指標包含單一客戶佔總營收比例（如超過 30% 的集中度警示）、資本開支對鎖定年化經常性收入比（Capex / Contracted ARR），以及應收與預付合約負債（Remaining Performance Obligations, RPO）的加權平均剩餘年限。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://masonyang-blog.github.io/#author",
+      "name": "Mason Yang",
+      "url": "https://masonyang-blog.github.io/about.html",
+      "jobTitle": "Independent Researcher",
+      "description": "專注於總體經濟、半導體產業鏈與認知神經科學的跨領域研究者。",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://masonyang-blog.github.io/logo.png"
+      },
+      "sameAs": [
+        "https://x.com/MasonYang16"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://masonyang-blog.github.io/#website",
+      "url": "https://masonyang-blog.github.io",
+      "name": "Mason Yang Blog"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://masonyang-blog.github.io/knowledge/duration-mismatch.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首頁",
+          "item": "https://masonyang-blog.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "知識百科",
+          "item": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "資產負債存續期錯配 (Duration Mismatch)",
+          "item": "https://masonyang-blog.github.io/knowledge/duration-mismatch.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+
+<body class="theme-bg-body text-slate-800 dark:bg-slate-900 dark:text-slate-200"
+    data-knowledge-id="duration-mismatch"
+    data-domain="finance">
+
+    <!-- Scroll Progress Bar -->
+    <div id="scroll-progress-container" class="fixed top-0 left-0 w-full h-0.5 bg-transparent z-[60]">
+        <div id="scroll-progress-bar"
+            class="h-full bg-blue-500 w-full origin-left scale-x-0 transition-transform duration-150 ease-out"></div>
+    </div>
+
+    <div id="header-host"></div>
+
+    <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+            <div class="flex-1 min-w-0 lg:order-2">
+
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <nav aria-label="Breadcrumb" class="flex text-sm text-slate-500 dark:text-slate-400 mb-6">
+<ol class="flex items-center space-x-1.5 flex-wrap">
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../index.html">首頁</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../apps/topic-knowledge/topic-knowledge.html">知識百科</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li aria-current="page" class="font-medium text-slate-900 dark:text-slate-100 truncate max-w-[180px]">資產負債存續期錯配 (Duration Mismatch)</li>
+</ol>
+</nav>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="domain-pill px-2.5 py-1 rounded-full text-xs font-bold tracking-wide">
+                            AI 算力與法證財報
+                        </span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">
+                            最後更新：<time datetime="2026-12-09">2026-12-09</time>
+                        </span>
+                    </div>
+                </div>
+
+                <header id="article-hero"
+                    class="theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-10 mb-6">
+                    <h1
+                        class="text-2xl sm:text-3xl xl:text-4xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight leading-tight mb-3 font-noto">
+                        資產負債存續期錯配 (Duration Mismatch)
+                    </h1>
+                    <p class="text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                        揭開高成長算力基建背後的隱形定時炸彈：當數百億美元重資產折舊撞上可隨時退出的短期客戶合約。
+                    </p>
+
+                <section id="key-facts" aria-label="核心定義與量化指標快查卡"
+                    class="bluf-card rounded-2xl border p-5 sm:p-6 mb-4 shadow-sm">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <h2 class="domain-accent-label text-xs font-bold uppercase tracking-widest">
+                            核心定義 (Answer-First / BLUF)
+                        </h2>
+                        <span class="text-xs font-mono text-slate-500 dark:text-slate-400">duration-mismatch</span>
+                    </div>
+                    <p class="text-sm sm:text-base text-slate-900 dark:text-slate-100 leading-relaxed font-medium mb-4">
+                        資產負債存續期錯配（Duration Mismatch）是指企業將資金鎖定於回收期長達數年的專有固定資產（如大型 AI 算力叢集與電網基建），但其對應的營收合約卻附帶短期提前終止權（如 90 天退出條款），造成資本回收週期與現金流鎖定期嚴重失衡的結構風險。
+                    </p>
+
+                    <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                            <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">資產折舊週期</dt>
+                            <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">5 – 15 年剛性攤銷</dd>
+                        </div>
+                        <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                            <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">高風險合約條款</dt>
+                            <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">90 天提前退出權</dd>
+                        </div>
+                        <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                            <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">失衡警戒指標</dt>
+                            <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">Capex / ARR &gt; 3.0x</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <aside id="ymyl-scope-banner" aria-label="研究範疇與免責提示"
+                    class="ymyl-banner rounded-xl border px-4 py-2.5 text-xs leading-relaxed mt-4 mb-0 flex items-start gap-2">
+                    <span class="font-bold shrink-0">研究範疇</span>
+                    <p class="m-0">本文為產業機制與財務指標研究筆記，非個別標的買賣建議。</p>
+                </aside>
+                </header>
+
+                <details class="lg:hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 px-4 py-3 mb-6">
+                    <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center justify-between select-none">
+                        <span>頁面目錄 (Table of Contents)</span>
+                        <span class="text-slate-400 text-[11px] font-normal">展開 / 收合</span>
+                    </summary>
+                    <div id="toc-mobile-target" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 text-sm"></div>
+                </details>
+
+                <article
+                    class="article-body theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-9 prose prose-slate dark:prose-invert max-w-none prose-base sm:prose-lg leading-relaxed prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-5 prose-h3:text-lg prose-h3:mt-7 prose-h3:mb-3 prose-a:text-blue-600 dark:prose-a:text-blue-400">
+
+                    <section class="mb-10">
+                        <h2 id="mechanism" class="not-prose indicator-h2">
+                            <span class="number-circle">1</span>
+                            <span class="title-main">存續期錯配如何發生？底層因果鏈與狀態對照</span>
+                        </h2>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-6 mb-3">
+                            從重資產前置投入到「沉沒資本開支懸崖」的傳導鏈
+                        </h3>
+                        <p>在 AI 算力基建與大型基礎設施產業中，存續期錯配通常經由以下三階段放大為財務衝擊：</p>
+                        <ol>
+                            <li><strong>步驟一（重資產前置與單一客戶依賴）</strong>：基建商為搶佔名牌算力規模，單季投入數百億美元資本開支建置 GW 級電力與液冷叢集，但初期營收高度集中於單一或少數大客戶（例如佔總營收 30% 以上）。</li>
+                            <li><strong>步驟二（不對稱的合約退出權）</strong>：為爭取指標性大客戶簽約，基建商在合約中讓步，允許客戶在特定觀察期後行使 90 天提前終止權（90-day exit right）或無罰金縮減用量。</li>
+                            <li><strong>步驟三（產能利用率驟降與折舊剛性）</strong>：一旦客戶自研 ASIC（如 AWS Trainium 或 Google TPU）產能開出並縮減外部租賃，數百億美元設備的剛性折舊攤銷仍須按季認列，直接引爆自由現金流赤字與資產減損懸崖（Stranded Capex Cliff）。</li>
+                        </ol>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-8 mb-3">
+                            健康合約結構與存續期錯配的關鍵差異判讀
+                        </h3>
+                        <div class="not-prose overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mt-6">
+                            <table class="w-full min-w-[540px] text-left border-collapse theme-bg-card dark:bg-slate-800 text-sm">
+                                <thead class="bg-slate-50 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-700 text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                                    <tr>
+                                        <th class="py-3.5 px-4 font-bold">評估維度</th>
+                                        <th class="py-3.5 px-4 font-bold">存續期匹配 (Take-or-Pay)</th>
+                                        <th class="py-3.5 px-4 font-bold">存續期嚴重錯配 (Mismatch)</th>
+                                        <th class="py-3.5 px-4 font-bold">對財務報表之影響</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">合約鎖定期限</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">3 – 5 年不可取消照付不議</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">附帶 90 天提前退出條款</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">剩餘履約義務 (RPO) 能見度驟降</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">Capex / OCF 比率</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">低於 1.2 倍，內生現金可覆蓋</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">超過 3.0 倍，高度依賴外部融資</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">現金緩衝加速消耗並推升舉債壓力</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">客戶集中度緩衝</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">單一客戶佔比低於 15%</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">單一客戶佔比逾 30%</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">單一客戶流失即引發季度營收斷崖</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <section class="mb-10">
+                        <h2 id="why-it-matters" class="not-prose indicator-h2">
+                            <span class="number-circle">2</span>
+                            <span class="title-main">實戰中如何提早觀測與做出決策應對？</span>
+                        </h2>
+                        <div class="not-prose grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    如何從數據或訊號提早觀測與驗證？
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    法證閱讀 Form 10-Q 的「Customer Concentration」與「Commitments and Contingencies」附註，計算年化 Capex 與已鎖定經常性收入的比值（Capex-to-Contracted ARR），並追蹤大客戶是否取消提前終止權。
+                                </p>
+                            </div>
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    這對實戰決策與風控有什麼實質影響？
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    唯有當企業成功透過外部多元客戶將單一客戶佔比稀釋至 25% 以下，且 Capex 指引開始收斂使自由現金流轉正時，才能解除沉沒資本懸崖警報；否則應維持倉位上限或配置保護性賣權。
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="faq-section" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80"
+                        aria-labelledby="faq-section-heading">
+                        <h2 id="faq-section-heading" class="indicator-h2 mb-4">
+                            <span class="number-circle">3</span>
+                            <span class="title-main">常見誤區與紅隊檢核 (FAQ)</span>
+                        </h2>
+                        <div class="space-y-3">
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors" open>
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">產業算力基建中的存續期錯配與銀行業的借短放長有何差異？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    銀行業錯配主要體現在利率曲線倒掛或存款擠兌的流動性風險；而 AI 資料中心基建的存續期錯配是「長週期剛性 Capex（5 至 15 年折舊）」對上「可提前終止的算力租約（如 90 天退出權）」，一旦大客戶轉移至自研晶片或替代雲端，固定折舊費用無法同步縮減，將直接擊穿營業利潤。
+                                </div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors">
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">實務上應追蹤哪些財報指標來量化存續期錯配風險？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    核心指標包含單一客戶佔總營收比例（如超過 30% 的集中度警示）、資本開支對鎖定年化經常性收入比（Capex / Contracted ARR），以及應收與預付合約負債（Remaining Performance Obligations, RPO）的加權平均剩餘年限。
+                                </div>
+                            </details>
+                        </div>
+                    </section>
+
+                    <section id="hub-spoke-links" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="hub-spoke-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            站內深度研報與關聯詞條
+                        </h2>
+
+                        <div class="grid grid-cols-1 gap-3 mb-5">
+                            <a href="../project/spacex.html"
+                                class="block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+                                    深度研報延伸 (Spoke)
+                                </span>
+                                <span class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 block">
+                                    SpaceX (SPCX) 深度研報：Customer B 90 天退出條款與 Q4 資本開支懸崖實證拆解 →
+                                </span>
+                            </a>
+                        </div>
+
+                        <div class="mb-5">
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                                關聯知識詞條
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <a href="../knowledge/ai-capex-cycle.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    AI 算力資本週期
+                                </a>
+                                <a href="../knowledge/capacity-crowding-out.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    產能排擠效應
+                                </a>
+                                <a href="../knowledge/sotp-valuation.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    分部加總估值法
+                                </a>
+                                <a href="../apps/topic-knowledge/topic-knowledge.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold domain-accent-label hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    返回知識百科總覽 →
+                                </a>
+                            </div>
+                        </div>
+
+                        <div id="related-articles-container" class="lg:hidden mt-4"></div>
+                    </section>
+
+                    <section id="citations-author" class="not-prose pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="citations-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            權威文獻出處與作者資訊
+                        </h2>
+
+                        <div class="mb-6">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                                參考文獻與一手資料來源 (References)
+                            </h3>
+                            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                                <li>
+                                    U.S. SEC EDGAR —
+                                    <a href="https://www.sec.gov/edgar/searchedgar/companysearch" target="_blank" rel="noopener noreferrer"
+                                        class="text-blue-600 dark:text-blue-400 hover:underline">
+                                        Form 10-Q Customer Concentration &amp; Commitments Disclosures
+                                    </a>
+                                </li>
+                            </ol>
+                        </div>
+
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <p class="text-sm font-bold text-slate-900 dark:text-slate-100 m-0">
+                                    作者：<a href="../about.html" class="hover:underline">Mason Yang</a>
+                                </p>
+                                <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 mb-0">
+                                    專注於總體經濟、AI 半導體供應鏈與高壓工作者認知科學研究。
+                                </p>
+                            </div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                                <span>修訂紀錄：</span><time datetime="2026-12-09">2026-12-09</time>
+                            </div>
+                        </div>
+                    </section>
+
+                </article>
+            </div>
+
+            <aside class="hidden lg:block w-56 xl:w-60 shrink-0 lg:order-1">
+                <div class="toc-sidebar sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+                    <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 px-1">
+                        目錄導覽
+                    </p>
+                    <div id="toc-desktop-host" class="text-sm"></div>
+                    <button id="back-to-top-sidebar"
+                        class="mt-8 hidden w-full text-left text-xs text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors px-1 py-1 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+                        </svg>
+                        回到頂部
+                    </button>
+                </div>
+            </aside>
+
+            <aside class="hidden lg:block w-72 xl:w-80 shrink-0 lg:order-3">
+                <div class="sticky top-24 space-y-5">
+
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+                            <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                                實體資訊卡
+                            </p>
+                        </div>
+                        <dl class="divide-y divide-slate-100 dark:divide-slate-700 text-xs">
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">領域標籤</dt>
+                                <dd class="font-medium text-slate-800 dark:text-slate-200">法證財報審計</dd>
+                            </div>
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">關鍵數值</dt>
+                                <dd class="font-mono font-medium text-slate-800 dark:text-slate-200">Capex/OCF &gt; 3.0x</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-4 space-y-3">
+                        <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                            閱讀母文 CTA
+                        </p>
+                        <a href="../project/spacex.html"
+                            class="block w-full text-center px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors">
+                            前往 SpaceX 深度研報 →
+                        </a>
+                        <div id="related-knowledge-sidebar-host" class="pt-2 border-t border-slate-100 dark:border-slate-700"></div>
+                    </div>
+
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <div id="footer-host"></div>
+
+    <button id="back-to-top"
+        class="fixed bottom-8 right-8 z-50 bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-full shadow-lg transition-all duration-300 translate-y-20 opacity-0 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+        aria-label="回到頂部">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+        </svg>
+    </button>
+
+    <script src="../assets/js/core/core-header.js"></script>
+    <script src="../assets/js/core/core-footer.js"></script>
+    <script src="../assets/js/core/core-taxonomy.js"></script>
+    <script src="../assets/js/data/core-articles-data.js"></script>
+    <script src="../assets/js/data/core-articles-repository.js"></script>
+    <script src="../assets/js/data/app-knowledge-data.js"></script>
+    <script src="../assets/js/ui/ui-toc-responsive.js"></script>
+    <script src="../assets/js/ui/ui-toc-desktop.js"></script>
+    <script src="../assets/js/widgets/algo-article-recommender.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles-styles.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles.js"></script>
+    <script src="../assets/js/components/smart-math-renderer.js"></script>
+    <script src="../assets/js/widgets/widget-knowledge-tooltip.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            new HeaderComponent().setHomeUrl('../index.html').init();
+            new FooterComponent().init();
+
+            if (typeof ArticleTOC !== 'undefined') { new ArticleTOC().init(); }
+            if (window.ResponsiveTocComponent) { new ResponsiveTocComponent().init(); }
+
+            const progressBar = document.getElementById('scroll-progress-bar');
+            const bttBtn = document.getElementById('back-to-top');
+            const bttSidebarBtn = document.getElementById('back-to-top-sidebar');
+
+            let _scrollRafPending = false;
+            window.addEventListener('scroll', () => {
+                if (_scrollRafPending) return;
+                _scrollRafPending = true;
+                window.requestAnimationFrame(() => {
+                    _scrollRafPending = false;
+                    const winScroll = document.documentElement.scrollTop;
+                    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    if (progressBar) {
+                        progressBar.style.transform = `scaleX(${height > 0 ? Math.min(1, Math.max(0, winScroll / height)) : 0})`;
+                    }
+                    const isScrolled = winScroll > 500;
+                    if (bttBtn) {
+                        bttBtn.classList.toggle('translate-y-20', !isScrolled);
+                        bttBtn.classList.toggle('opacity-0', !isScrolled);
+                        bttBtn.classList.toggle('translate-y-0', isScrolled);
+                        bttBtn.classList.toggle('opacity-100', isScrolled);
+                    }
+                    if (bttSidebarBtn) {
+                        bttSidebarBtn.classList.toggle('hidden', !isScrolled);
+                    }
+                });
+            }, { passive: true });
+
+            [bttBtn, bttSidebarBtn].forEach(btn => {
+                if (btn) btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+            });
+
+            const knowledgeId = document.body.dataset.knowledgeId;
+            if (knowledgeId && window.RelatedArticlesComponent) {
+                const repo = window.CoreKnowledgeRepository;
+                const item = repo ? repo.getById(knowledgeId) : null;
+                const entityName = item ? item.title : '';
+
+                if (entityName) {
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-knowledge-sidebar-host')
+                        .setEntityName(entityName)
+                        .setLayout('list')
+                        .setLimit(5)
+                        .setShowHeader(false)
+                        .init();
+
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-articles-container')
+                        .setEntityName(entityName)
+                        .setLayout('grid')
+                        .setLimit(3)
+                        .setShowHeader(true)
+                        .init();
+                }
+            }
+        });
+    </script>
+
+</body>
+
+</html>

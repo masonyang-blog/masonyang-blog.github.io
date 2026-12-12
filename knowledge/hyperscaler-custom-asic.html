@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script>
+        if (window.location.hostname === "masonyang-blog.github.io") {
+            const gtagScript = document.createElement("script");
+            gtagScript.async = true;
+            gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-4RKTYWVLXN";
+            document.head.appendChild(gtagScript);
+
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            gtag("js", new Date());
+            gtag("config", "G-4RKTYWVLXN");
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/brand/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/brand/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+    <!--
+        ==========================================================================
+        [SEO & AEO] L2 ATOMIC KNOWLEDGE TEMPLATE (雙受眾 8 區塊黃金模板)
+        ==========================================================================
+    -->
+    <title>什麼是超大規模自研 AI ASIC (Hyperscaler Custom ASIC)？TPU 與推論成本解析</title>
+    <meta property="og:title" content="什麼是超大規模自研 AI ASIC (Hyperscaler Custom ASIC)？TPU 與推論成本解析"/>
+    <meta property="og:description" content="超大規模自研 AI ASIC 是雲端巨頭（Google TPU、AWS Trainium、Microsoft Maia）為擺脫通用 GPU 高昂毛利稅而專為矩陣運算與推論訂製的特定應用積體電路，透過精簡通用渲染邏輯將每 Token 推論成本壓低 30% 至 67%，並重塑雲端營業利益率與外部算力租賃定價權。"/>
+    <meta property="og:type" content="article"/>
+    <meta property="og:url" content="https://masonyang-blog.github.io/knowledge/hyperscaler-custom-asic.html"/>
+    <meta name="twitter:title" content="什麼是超大規模自研 AI ASIC (Hyperscaler Custom ASIC)？TPU 與推論成本解析"/>
+    <meta name="description"
+        content="超大規模自研 AI ASIC 是雲端巨頭（Google TPU、AWS Trainium、Microsoft Maia）為擺脫通用 GPU 高昂毛利稅而專為矩陣運算與推論訂製的特定應用積體電路，透過精簡通用渲染邏輯將每 Token 推論成本壓低 30% 至 67%，並重塑雲端營業利益率與外部算力租賃定價權。">
+    <meta name="keywords" content="超大規模自研 ASIC, Hyperscaler Custom ASIC, Google TPU, AWS Trainium, Microsoft Maia, 推論成本通縮, googl, compute-infra, 知識百科">
+    <meta name="category" content="knowledge">
+    <meta name="topic" content="topic-ai">
+    <meta name="tags" content="googl, compute-infra, valuation-risk">
+    <link rel="canonical" href="https://masonyang-blog.github.io/knowledge/hyperscaler-custom-asic.html">
+
+    <!-- Theme Core (Must be first to prevent FOUC) -->
+    <script src="../assets/js/core/core-theme.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#15202e' }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+
+    <!-- Custom Styles (Zero-Build Relative Paths) -->
+    <link rel="stylesheet" href="../assets/css/custom-tokens.css">
+    <link rel="stylesheet" href="../assets/css/custom-typography.css">
+    <link rel="stylesheet" href="../assets/css/custom-layout.css">
+    <link rel="stylesheet" href="../assets/css/custom-components.css">
+    <link rel="stylesheet" href="../assets/css/custom-article.css">
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        h2[id],
+        h3[id],
+        section[id] {
+            scroll-margin-top: 6rem;
+        }
+
+        .toc-sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .toc-sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .toc-sidebar::-webkit-scrollbar-thumb {
+            background: #e2e8f0;
+            border-radius: 2px;
+        }
+
+        /* Domain Theme Tokens: finance */
+        body[data-domain="finance"] {
+            --domain-badge-bg: #dbeafe;
+            --domain-badge-fg: #1d4ed8;
+            --domain-card-bg: rgba(239, 246, 255, 0.7);
+            --domain-card-border: rgba(147, 197, 253, 0.85);
+            --domain-accent-text: #1d4ed8;
+            --domain-ymyl-bg: #f8fafc;
+            --domain-ymyl-border: #e2e8f0;
+            --domain-ymyl-fg: #475569;
+        }
+
+        html.dark body[data-domain="finance"] {
+            --domain-badge-bg: rgba(30, 58, 138, 0.45);
+            --domain-badge-fg: #93c5fd;
+            --domain-card-bg: rgba(15, 23, 42, 0.7);
+            --domain-card-border: rgba(30, 64, 175, 0.65);
+            --domain-accent-text: #60a5fa;
+            --domain-ymyl-bg: rgba(15, 23, 42, 0.55);
+            --domain-ymyl-border: #334155;
+            --domain-ymyl-fg: #94a3b8;
+        }
+
+        .domain-pill {
+            background-color: var(--domain-badge-bg);
+            color: var(--domain-badge-fg);
+        }
+
+        .bluf-card {
+            background-color: var(--domain-card-bg);
+            border-color: var(--domain-card-border);
+        }
+
+        .domain-accent-label {
+            color: var(--domain-accent-text);
+        }
+
+        .ymyl-banner {
+            background-color: var(--domain-ymyl-bg);
+            border-color: var(--domain-ymyl-border);
+            color: var(--domain-ymyl-fg);
+        }
+    </style>
+
+    <!--
+        ==========================================================================
+        [AI SCHEMA] JSON-LD
+        ==========================================================================
+    -->
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "TechArticle",
+        "DefinedTerm"
+      ],
+      "@id": "https://masonyang-blog.github.io/knowledge/hyperscaler-custom-asic.html#article",
+      "isPartOf": {
+        "@id": "https://masonyang-blog.github.io/#website"
+      },
+      "author": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "publisher": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "headline": "超大規模自研 AI ASIC (Hyperscaler Custom ASIC)",
+      "name": "超大規模自研 AI ASIC",
+      "alternateName": "Hyperscaler Custom ASIC",
+      "termCode": "hyperscaler-custom-asic",
+      "description": "超大規模自研 AI ASIC 是雲端巨頭（Google TPU、AWS Trainium、Microsoft Maia）為擺脫通用 GPU 高昂毛利稅而專為矩陣運算與推論訂製的特定應用積體電路，透過精簡通用邏輯將每 Token 推論成本壓低 30% 至 67%，並重塑雲端營業利益率與外部算力租賃定價權。",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html#glossary",
+        "name": "Mason Yang Blog 跨領域知識百科",
+        "url": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+      },
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://masonyang-blog.github.io/knowledge/hyperscaler-custom-asic.html"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "特定應用積體電路 (Application-Specific Integrated Circuit)",
+          "sameAs": "https://en.wikipedia.org/wiki/Application-specific_integrated_circuit"
+        },
+        {
+          "@type": "Thing",
+          "name": "Tensor Processing Unit (TPU)",
+          "sameAs": "https://en.wikipedia.org/wiki/Tensor_Processing_Unit"
+        }
+      ],
+      "mentions": [
+        {
+          "@type": "Thing",
+          "name": "Alphabet Inc. (GOOGL)",
+          "sameAs": "https://abc.xyz/investor/"
+        },
+        {
+          "@type": "Thing",
+          "name": "推論經濟學與算力 TCO 模型 (Inference Economics)"
+        },
+        {
+          "@type": "Thing",
+          "name": "HBM 與 TSMC CoWoS 先進封裝產能"
+        }
+      ],
+      "citation": [
+        {
+          "@type": "Article",
+          "name": "[UGC] 9 檔美股評級 × 超配 RBLX/U 與低配 ADBE — Mason Yang Blog",
+          "url": "https://masonyang-blog.github.io/news/20261004-ai-ugc-equity-research.html"
+        },
+        {
+          "@type": "Article",
+          "name": "[ORCL] Google 溢出效應 × 6,380 億 RPO 與降評 — Mason Yang Blog",
+          "url": "https://masonyang-blog.github.io/news/20260723-google-oracle-spillover.html"
+        },
+        {
+          "@type": "Article",
+          "name": "[POWER] AI 算力物理學 × 160 週變壓器與 70% 死線 — Mason Yang Blog",
+          "url": "https://masonyang-blog.github.io/news/20260906-ai-compute-asset-pricing-power-physics.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://masonyang-blog.github.io/knowledge/hyperscaler-custom-asic.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "超大規模自研 AI ASIC 與通用 GPU（如 NVIDIA H100/B200）有何本質差異？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "通用 GPU 依賴 CUDA 軟體生態與高度通用架構，擅長探索性前沿預訓練及頻繁變更的算子實驗，但買方須承擔硬體供應商高毛利溢價；自研 ASIC（如 Google TPU v5e/v7、AWS Trainium 2/3）則剝離冗餘指令排程，專注固定計算圖與高併發推理解碼，透過 JAX/XLA 或 Neuron SDK 編譯優化換取每 Token 推論成本降低 30% 至 67% 的結構性 TCO 優勢。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "實務上應追蹤哪些財報與供應鏈指標來驗證自研 ASIC 的商業化拐點？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "核心追蹤三大指標：（1）雲端巨頭部門營業利益率擴張斜率（如 Google Cloud 2026 Q2 營業利益率由 20.7% 躍升至 35.6% 且首次認列 TPU 系統外部銷售營收）；（2）第三方 GPU 算力雲的大客戶續約率與過渡性租約縮減速度（對比對外部客戶依賴高達 62% 的 Neocloud 折價壓力）；（3）台積電先進製程與 CoWoS 先進封裝在 GPU 與客製化 ASIC 之間的產能配額分配。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://masonyang-blog.github.io/#author",
+      "name": "Mason Yang",
+      "url": "https://masonyang-blog.github.io/about.html",
+      "jobTitle": "Independent Researcher",
+      "description": "專注於總體經濟、半導體產業鏈與認知神經科學的跨領域研究者。",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://masonyang-blog.github.io/logo.png"
+      },
+      "sameAs": [
+        "https://x.com/MasonYang16"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://masonyang-blog.github.io/#website",
+      "url": "https://masonyang-blog.github.io",
+      "name": "Mason Yang Blog"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://masonyang-blog.github.io/knowledge/hyperscaler-custom-asic.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首頁",
+          "item": "https://masonyang-blog.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "知識百科",
+          "item": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "超大規模自研 AI ASIC (Hyperscaler Custom ASIC)",
+          "item": "https://masonyang-blog.github.io/knowledge/hyperscaler-custom-asic.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+
+<body class="theme-bg-body text-slate-800 dark:bg-slate-900 dark:text-slate-200"
+    data-knowledge-id="hyperscaler-custom-asic"
+    data-domain="finance">
+
+    <!-- Scroll Progress Bar -->
+    <div id="scroll-progress-container" class="fixed top-0 left-0 w-full h-0.5 bg-transparent z-[60]">
+        <div id="scroll-progress-bar"
+            class="h-full bg-blue-500 w-full origin-left scale-x-0 transition-transform duration-150 ease-out"></div>
+    </div>
+
+    <!-- Header Host (Closed Shadow DOM Single Nav) -->
+    <div id="header-host"></div>
+
+    <!-- MAIN: Three-Column Layout -->
+    <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+            <!-- CENTER COLUMN: 8-Block Golden Flow -->
+            <div class="flex-1 min-w-0 lg:order-2">
+
+                <!-- 區塊 1：麵包屑與領域屬性列 -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <nav aria-label="Breadcrumb" class="flex text-sm text-slate-500 dark:text-slate-400 mb-6">
+<ol class="flex items-center space-x-1.5 flex-wrap">
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../index.html">首頁</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../apps/topic-knowledge/topic-knowledge.html">知識百科</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li aria-current="page" class="font-medium text-slate-900 dark:text-slate-100 truncate max-w-[180px]">超大規模自研 AI ASIC (Hyperscaler Custom ASIC)</li>
+</ol>
+</nav>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="domain-pill px-2.5 py-1 rounded-full text-xs font-bold tracking-wide">
+                            AI 半導體 / 雲端經濟學
+                        </span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">
+                            最後更新：<time datetime="2026-12-12">2026-12-12</time>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 區塊 2-4：Hero Header Card + BLUF + YMYL -->
+                <header id="article-hero"
+                    class="theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-10 mb-6">
+                    <h1
+                        class="text-2xl sm:text-3xl xl:text-4xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight leading-tight mb-3 font-noto">
+                        超大規模自研 AI ASIC (Hyperscaler Custom ASIC)
+                    </h1>
+                    <p class="text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                        從 Google TPU v7 到 AWS Trainium：拆解雲端巨頭擺脫 GPU 毛利稅、實現每 Token 推論成本通縮並擠壓純租賃算力雲的底層矽基經濟學。
+                    </p>
+
+                <!-- 區塊 3：首屏核心定義卡 (Answer-First / BLUF Box + 3 量化指標條) -->
+                <section id="key-facts" aria-label="核心定義與量化指標快查卡"
+                    class="bluf-card rounded-2xl border p-5 sm:p-6 mb-4 shadow-sm">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <h2 class="domain-accent-label text-xs font-bold uppercase tracking-widest">
+                            核心定義 (Answer-First / BLUF)
+                        </h2>
+                        <span class="text-xs font-mono text-slate-500 dark:text-slate-400">hyperscaler-custom-asic</span>
+                    </div>
+                    <p class="text-sm sm:text-base text-slate-900 dark:text-slate-100 leading-relaxed font-medium mb-4">
+                        超大規模自研 AI ASIC 是指雲端巨頭（Google TPU、AWS Trainium、Microsoft Maia）為規避外部通用 GPU 高毛利溢價，針對自有模型訓練與大規模推理解碼訂製的專用積體電路，透過專用矩陣架構將每 Token 推論成本壓低 30% 至 67%，並將算力利潤截留在自有雲端與 AI 生態系內部。
+                    </p>
+
+                    <!-- 3 關鍵量化錨點 -->
+                    <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                            <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">單位 Token 推論成本降幅</dt>
+                            <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">-30% 至 -67%（對比 GPU）</dd>
+                        </div>
+                        <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                            <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">Google Cloud 營業利益率</dt>
+                            <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">20.7% → 35.6%（TPU 變現）</dd>
+                        </div>
+                        <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                            <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">自研年化推論成本通縮</dt>
+                            <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">每年下降 30% 至 50%</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <!-- 區塊 4：YMYL 定位與免責提示條 -->
+                <aside id="ymyl-scope-banner" aria-label="研究範疇與免責提示"
+                    class="ymyl-banner rounded-xl border px-4 py-2.5 text-xs leading-relaxed mt-4 mb-0 flex items-start gap-2">
+                    <span class="font-bold shrink-0">研究範疇聲明</span>
+                    <p class="m-0">本文為半導體產業機制與雲端資本效率研究筆記，非個別標的買賣建議。</p>
+                </aside>
+                </header>
+
+                <!-- Mobile TOC -->
+                <details class="lg:hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 px-4 py-3 mb-6">
+                    <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center justify-between select-none">
+                        <span>頁面目錄 (Table of Contents)</span>
+                        <span class="text-slate-400 text-[11px] font-normal">展開 / 收合</span>
+                    </summary>
+                    <div id="toc-mobile-target" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 text-sm"></div>
+                </details>
+
+                <!-- Article Body Card -->
+                <article
+                    class="article-body theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-9 prose prose-slate dark:prose-invert max-w-none prose-base sm:prose-lg leading-relaxed prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-5 prose-h3:text-lg prose-h3:mt-7 prose-h3:mb-3 prose-a:text-blue-600 dark:prose-a:text-blue-400">
+
+                    <!-- 區塊 5：核心機制拆解與結構化對照表 -->
+                    <section class="mb-10">
+                        <h2 id="mechanism" class="not-prose indicator-h2">
+                            <span class="number-circle">1</span>
+                            <span class="title-main">自研 ASIC 經濟學如何發生？底層因果鏈與晶片世代對照</span>
+                        </h2>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-6 mb-3">
+                            底層因果鏈如何一步步傳導與放大？
+                        </h3>
+                        <p>超大規模雲端服務商（Hyperscalers）推進自研矽晶並非單純的技術炫技，而是在每年數千億美元 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="ai-capex-cycle" href="../knowledge/ai-capex-cycle.html" title="AI 算力資本週期">AI 資本支出</a> 吞噬自由現金流下的必然財務自救與垂直整合演進：</p>
+                        <ol>
+                            <li><strong>步驟一（資本開支反噬觸發去溢價動機）</strong>：當四大雲端巨頭合計年度資本支出突破 7,100 億至 7,300 億美元（Alphabet 單季 CapEx 達 449 億美元使自由現金流短暫轉負 59 億美元），持續向單一外部 GPU 供應商支付高昂軟硬體溢價稅將直接拖累雲端投報率（ROI）。</li>
+                            <li><strong>步驟二（專用架構裁剪壓縮推論邊際成本）</strong>：隨著 AI 工作負載從探索性預訓練轉向穩定結構的商業化推理解碼，Google（TPU v5e / v7）、Amazon（Trainium 2 / 3）與 Microsoft（Maia 100 / 200）移除通用圖形處理器冗餘的圖形渲染與繁複排程邏輯，使單位 Token <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="inference-economics" href="../knowledge/inference-economics.html" title="推論經濟學與算力 TCO 模型">推論 TCO</a> 相較 NVIDIA H100/B200 下降 <strong>30% 至 67%</strong>。</li>
+                            <li><strong>步驟三（內外雙輪變現與第三方雲租賃擠壓）</strong>：具備全棧能力的巨頭（如 Alphabet 結合 TPU 與 Gemini / YouTube Shorts 生成與廣告變現）一方面鎖定內部毛利護城河並開始對外銷售 TPU 算力系統，另一方面逐步減少對外部租賃雲（Neocloud）的過渡性算力採購，倒逼缺乏自研晶片的高槓桿雲商承受<a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="duration-mismatch" href="../knowledge/duration-mismatch.html" title="算力租約存續期錯配">存續期錯配</a>與資產減損風險。</li>
+                        </ol>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-8 mb-3">
+                            通用 GPU 與三大超大規模自研 ASIC 關鍵差異如何判讀？
+                        </h3>
+                        <div class="not-prose overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mt-6">
+                            <table class="w-full min-w-[600px] text-left border-collapse theme-bg-card dark:bg-slate-800 text-sm">
+                                <thead class="bg-slate-50 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-700 text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                                    <tr>
+                                        <th class="py-3.5 px-4 font-bold">比較維度</th>
+                                        <th class="py-3.5 px-4 font-bold">NVIDIA H100 / B200 (通用 GPU)</th>
+                                        <th class="py-3.5 px-4 font-bold">Google TPU v5e / v7 (自研 ASIC)</th>
+                                        <th class="py-3.5 px-4 font-bold">AWS Trainium 2 / 3 (自研 ASIC)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">核心工作負載定位</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">前沿模型探索預訓練、複雜多模態與 MoE</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">Gemini 全棧訓練、超長文本推理解碼與外部算力輸出</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">萬億參數超大規模叢集訓練（如 Anthropic 合作）</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">單位 Token 交付成本 / TCO</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">產業基準線（含高昂外部供應商毛利溢價）</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">TCO 降低 <strong>40% 至 55%</strong>（推論最高可降 67%）</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">TCO 降低 <strong>30% 至 45%</strong></td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">軟體生態與遷移門檻</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">CUDA 生態主導，開箱即用遷移成本最低</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">深度綁定 JAX / XLA 編譯棧，對外部客戶具調校門檻</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">仰賴 AWS Neuron SDK 優化與框架適配</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">晶圓與封裝上游歸屬</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">台積電先進製程 + CoWoS 先進封裝 + HBM</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">台積電 3nm/2nm + CoWoS（搭配設計服務合作）</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">台積電先進製程 + CoWoS 產能配額競爭</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- 區塊 6：實戰與決策意義 -->
+                    <section class="mb-10">
+                        <h2 id="why-it-matters" class="not-prose indicator-h2">
+                            <span class="number-circle">2</span>
+                            <span class="title-main">實戰中如何提早觀測與做出決策應對？</span>
+                        </h2>
+                        <div class="not-prose grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    如何從數據或訊號提早觀測與驗證？
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    追蹤三大實證訊號：（1）<strong>雲端部門營業利益率擴張拐點</strong>：例如 Alphabet 2026 Q2 的 Google Cloud 營收年增 82% 至 247.68 億美元，營業利益率由 20.7% 大幅跳升至 35.6%，且首度對外認列 TPU 系統銷售營收；（2）<strong>過渡性外部租賃佔比變化</strong>：檢視巨頭法說會是否縮減外部 GPU 過渡容量；（3）<strong>上游代工結構</strong>：無論 GPU 或自研 ASIC 勝出，訂單皆匯聚於 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="hbm-wafer-cowos-bottleneck" href="../knowledge/hbm-wafer-cowos-bottleneck.html" title="HBM 晶圓吞噬與封裝瓶頸">台積電 N3/N2 與 CoWoS 產能</a> 分配。
+                                </p>
+                            </div>
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    這對實戰決策與風控有什麼實質影響？
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    自研 ASIC 改變了雲端賽道「誰來承擔資本重擔與估值折價」的定價規則。具備「底層自研晶片 + 頂層模型 + 自有現金牛分發入口」的 Alphabet（GOOGL）可在內部形成算力通縮與估值對沖（如 Anthropic IPO 情境中作多自研全棧生態）；反觀欠缺自研矽晶護城河、須靠舉債採購通用 GPU 擴張的雲端廠商（如面臨 S&amp;P 降評至 BBB- 的 Oracle 與歷史單一客戶佔比高達 62% 的 Neocloud），更容易因大客戶自建 ASIC 替代而觸發自由現金流赤字與續約折價。
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 區塊 7：常見誤區與紅隊檢核 (FAQ) -->
+                    <section id="faq-section" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80"
+                        aria-labelledby="faq-section-heading">
+                        <h2 id="faq-section-heading" class="indicator-h2 mb-4">
+                            <span class="number-circle">3</span>
+                            <span class="title-main">常見誤區與紅隊檢核 (FAQ)</span>
+                        </h2>
+                        <div class="space-y-3">
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors" open>
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">超大規模自研 AI ASIC 與通用 GPU（如 NVIDIA H100/B200）有何本質差異？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    通用 GPU 依賴 CUDA 軟體生態與高度通用架構，擅長探索性前沿預訓練及頻繁變更的算子實驗，但買方須承擔硬體供應商高毛利溢價；自研 ASIC（如 Google TPU v5e/v7、AWS Trainium 2/3）則剝離冗餘指令排程，專注固定計算圖與高併發推理解碼，透過 JAX/XLA 或 Neuron SDK 編譯優化換取每 Token 推論成本降低 30% 至 67% 的結構性 TCO 優勢。
+                                </div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors">
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">實務上應追蹤哪些財報與供應鏈指標來驗證自研 ASIC 的商業化拐點？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    核心追蹤三大指標：（1）雲端巨頭部門營業利益率擴張斜率（如 Google Cloud 2026 Q2 營業利益率由 20.7% 躍升至 35.6% 且首次認列 TPU 系統外部銷售營收）；（2）第三方 GPU 算力雲的大客戶續約率與過渡性租約縮減速度（對比對外部客戶依賴高達 62% 的 Neocloud 折價壓力）；（3）台積電先進製程與 CoWoS 先進封裝在 GPU 與客製化 ASIC 之間的產能配額分配。
+                                </div>
+                            </details>
+                        </div>
+                    </section>
+
+                    <!-- 區塊 7：站內知識圖譜與深度閱讀橋樑 -->
+                    <section id="hub-spoke-links" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="hub-spoke-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            站內深度研報與關聯詞條
+                        </h2>
+
+                        <!-- 主推母文與深度切片研報卡 -->
+                        <div class="grid grid-cols-1 gap-3 mb-5">
+                            <a href="../news/20261004-ai-ugc-equity-research.html"
+                                class="block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+                                    GOOGL 與 AI-UGC 實證研報 (Spoke)
+                                </span>
+                                <span class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 block">
+                                    [UGC] 9 檔美股評級 × 超配 RBLX/U 與低配 ADBE — 自研 ASIC 推動 30%–67% 推論成本通縮實證 →
+                                </span>
+                            </a>
+                            <a href="../news/20260723-google-oracle-spillover.html"
+                                class="block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+                                    雲端資本溢出與 TPU 變現實證 (Spoke)
+                                </span>
+                                <span class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 block">
+                                    [ORCL] Google 溢出效應 × 6,380 億 RPO 與降評 — TPU 首次外部營收認列與雲端毛利分化 →
+                                </span>
+                            </a>
+                            <a href="../post/ai-compute-infrastructure-guide.html"
+                                class="block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+                                    長青母文框架 (Hub Guide)
+                                </span>
+                                <span class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 block">
+                                    【核心機制】AI 算力基礎設施投資框架：電力併網瓶頸、TCO 折舊模型與資本週期實戰指南 →
+                                </span>
+                            </a>
+                        </div>
+
+                        <!-- 關聯知識詞條 -->
+                        <div class="mb-5">
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                                關聯知識詞條
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <a href="../knowledge/inference-economics.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    推論經濟學與算力 TCO
+                                </a>
+                                <a href="../knowledge/ai-capex-cycle.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    AI 算力資本週期
+                                </a>
+                                <a href="../knowledge/hbm-wafer-cowos-bottleneck.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    HBM 晶圓吞噬與 CoWoS 瓶頸
+                                </a>
+                                <a href="../knowledge/duration-mismatch.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    算力租約存續期錯配
+                                </a>
+                                <a href="../apps/topic-knowledge/topic-knowledge.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold domain-accent-label hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    返回知識百科總覽 →
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- 動態關聯文章補強 -->
+                        <div id="related-articles-container" class="lg:hidden mt-4"></div>
+                    </section>
+
+                    <!-- 區塊 8：權威文獻出處與作者 E-E-A-T 卡 -->
+                    <section id="citations-author" class="not-prose pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="citations-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            權威文獻出處與作者資訊
+                        </h2>
+
+                        <div class="mb-6">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                                參考文獻與一手資料來源 (References)
+                            </h3>
+                            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                                <li><a href="../news/20261004-ai-ugc-equity-research.html" class="text-blue-600 dark:text-blue-400 hover:underline">[UGC] 9 檔美股評級 × 超配 RBLX/U 與低配 ADBE — Mason Yang Blog</a></li>
+                                <li><a href="../news/20260723-google-oracle-spillover.html" class="text-blue-600 dark:text-blue-400 hover:underline">[ORCL] Google 溢出效應 × 6,380 億 RPO 與降評 — Mason Yang Blog</a></li>
+                                <li><a href="../news/20260906-ai-compute-asset-pricing-power-physics.html" class="text-blue-600 dark:text-blue-400 hover:underline">[POWER] AI 算力物理學 × 160 週變壓器與 70% 死線 — Mason Yang Blog</a></li>
+                                <li><a href="../project/anthropic.html" class="text-blue-600 dark:text-blue-400 hover:underline">Anthropic 破兆 IPO × 美國算力殖民、主權賣權與跨期套利 — Mason Yang Blog</a></li>
+                            </ol>
+                        </div>
+
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <p class="text-sm font-bold text-slate-900 dark:text-slate-100 m-0">
+                                    作者：<a href="../about.html" class="hover:underline">Mason Yang</a>
+                                </p>
+                                <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 mb-0">
+                                    專注於總體經濟、AI 半導體供應鏈與高壓工作者認知科學研究。
+                                </p>
+                            </div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                                <span>修訂紀錄：</span><time datetime="2026-12-12">2026-12-12</time>
+                            </div>
+                        </div>
+                    </section>
+
+                </article>
+            </div>
+
+            <!-- LEFT STICKY SIDEBAR: Desktop TOC -->
+            <aside class="hidden lg:block w-56 xl:w-60 shrink-0 lg:order-1">
+                <div class="toc-sidebar sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+                    <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 px-1">
+                        目錄導覽
+                    </p>
+                    <div id="toc-desktop-host" class="text-sm"></div>
+                    <button id="back-to-top-sidebar"
+                        class="mt-8 hidden w-full text-left text-xs text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors px-1 py-1 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+                        </svg>
+                        回到頂部
+                    </button>
+                </div>
+            </aside>
+
+            <!-- RIGHT STICKY SIDEBAR -->
+            <aside class="hidden lg:block w-72 xl:w-80 shrink-0 lg:order-3">
+                <div class="sticky top-24 space-y-5">
+
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+                            <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                                實體資訊卡
+                            </p>
+                        </div>
+                        <dl class="divide-y divide-slate-100 dark:divide-slate-700 text-xs">
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">領域標籤</dt>
+                                <dd class="font-medium text-slate-800 dark:text-slate-200">AI 半導體 / 雲端基建</dd>
+                            </div>
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">關鍵數值</dt>
+                                <dd class="font-mono font-medium text-slate-800 dark:text-slate-200">推論 TCO -30%~-67%</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-4 space-y-3">
+                        <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                            閱讀母文 CTA
+                        </p>
+                        <a href="../post/ai-compute-infrastructure-guide.html"
+                            class="block w-full text-center px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors">
+                            前往深度研報母文 →
+                        </a>
+                        <div id="related-knowledge-sidebar-host" class="pt-2 border-t border-slate-100 dark:border-slate-700"></div>
+                    </div>
+
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer Host (Closed Shadow DOM) -->
+    <div id="footer-host"></div>
+
+    <!-- Back to Top Button -->
+    <button id="back-to-top"
+        class="fixed bottom-8 right-8 z-50 bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-full shadow-lg transition-all duration-300 translate-y-20 opacity-0 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+        aria-label="回到頂部">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+        </svg>
+    </button>
+
+    <!-- Scripts (Zero-Build Relative Paths) -->
+    <script src="../assets/js/core/core-header.js"></script>
+    <script src="../assets/js/core/core-footer.js"></script>
+    <script src="../assets/js/core/core-taxonomy.js"></script>
+    <script src="../assets/js/data/core-articles-data.js"></script>
+    <script src="../assets/js/data/core-articles-repository.js"></script>
+    <script src="../assets/js/data/app-knowledge-data.js"></script>
+    <script src="../assets/js/ui/ui-toc-responsive.js"></script>
+    <script src="../assets/js/ui/ui-toc-desktop.js"></script>
+    <script src="../assets/js/widgets/algo-article-recommender.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles-styles.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles.js"></script>
+    <script src="../assets/js/components/smart-math-renderer.js"></script>
+    <script src="../assets/js/widgets/widget-knowledge-tooltip.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            new HeaderComponent().setHomeUrl('../index.html').init();
+            new FooterComponent().init();
+
+            if (typeof ArticleTOC !== 'undefined') { new ArticleTOC().init(); }
+            if (window.ResponsiveTocComponent) { new ResponsiveTocComponent().init(); }
+
+            const progressBar = document.getElementById('scroll-progress-bar');
+            const bttBtn = document.getElementById('back-to-top');
+            const bttSidebarBtn = document.getElementById('back-to-top-sidebar');
+
+            let _scrollRafPending = false;
+            window.addEventListener('scroll', () => {
+                if (_scrollRafPending) return;
+                _scrollRafPending = true;
+                window.requestAnimationFrame(() => {
+                    _scrollRafPending = false;
+                    const winScroll = document.documentElement.scrollTop;
+                    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    if (progressBar) {
+                        progressBar.style.transform = `scaleX(${height > 0 ? Math.min(1, Math.max(0, winScroll / height)) : 0})`;
+                    }
+                    const isScrolled = winScroll > 500;
+                    if (bttBtn) {
+                        bttBtn.classList.toggle('translate-y-20', !isScrolled);
+                        bttBtn.classList.toggle('opacity-0', !isScrolled);
+                        bttBtn.classList.toggle('translate-y-0', isScrolled);
+                        bttBtn.classList.toggle('opacity-100', isScrolled);
+                    }
+                    if (bttSidebarBtn) {
+                        bttSidebarBtn.classList.toggle('hidden', !isScrolled);
+                    }
+                });
+            }, { passive: true });
+
+            [bttBtn, bttSidebarBtn].forEach(btn => {
+                if (btn) btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+            });
+
+            const knowledgeId = document.body.dataset.knowledgeId;
+            if (knowledgeId && window.RelatedArticlesComponent) {
+                const repo = window.CoreKnowledgeRepository;
+                const item = repo ? repo.getById(knowledgeId) : null;
+                const entityName = item ? item.title : '';
+
+                if (entityName) {
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-knowledge-sidebar-host')
+                        .setEntityName(entityName)
+                        .setLayout('list')
+                        .setLimit(5)
+                        .setShowHeader(false)
+                        .init();
+
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-articles-container')
+                        .setEntityName(entityName)
+                        .setLayout('grid')
+                        .setLimit(3)
+                        .setShowHeader(true)
+                        .init();
+                }
+            }
+        });
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,2845 @@
+<!doctype html>
+
+<html lang="zh-Hant">
+  <head>
+    <!-- Google tag (gtag.js) -->
+    <script>
+      if (window.location.hostname === "masonyang-blog.github.io") {
+        const gtagScript = document.createElement("script");
+        gtagScript.async = true;
+        gtagScript.src =
+          "https://www.googletagmanager.com/gtag/js?id=G-4RKTYWVLXN";
+        document.head.appendChild(gtagScript);
+
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {
+          dataLayer.push(arguments);
+        }
+        gtag("js", new Date());
+        gtag("config", "G-4RKTYWVLXN");
+      }
+    </script>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <link href="../favicon.ico" rel="icon" sizes="any" />
+    <link
+      href="../assets/images/brand/favicon-32x32.webp"
+      rel="icon"
+      sizes="32x32"
+      type="image/png"
+    />
+    <link
+      href="../assets/images/brand/favicon-16x16.webp"
+      rel="icon"
+      sizes="16x16"
+      type="image/png"
+    />
+    <link
+      href="../apple-touch-icon.png"
+      rel="apple-touch-icon"
+      sizes="180x180"
+    />
+
+    <title>DePIN 算力估值框架：WAN 物理極限、代幣補貼與套利模型</title>
+    <meta
+      content="DePIN 算力估值框架：WAN 物理極限、代幣補貼與套利模型"
+      property="og:title"
+    />
+    <meta
+      content="DePIN 算力估值框架：WAN 物理極限、代幣補貼與套利模型"
+      name="twitter:title"
+    />
+    <meta
+      content="整合四大 DePIN 算力實證與協議數據，建構涵蓋 WAN 通訊延遲 MFU 衰減公式、70% 硬體折舊稼動率死線、補貼剝離真實營收比與 x402 代理微支付安全邊界的機構級去中心化算力長青估值模型，協助投資人過濾補貼泡沫並篩選真實現金流標的。"
+      name="description"
+    />
+    <meta
+      content="DePIN 去中心化算力, AI 算力基礎設施, io.net, Aethir (ATH), Bittensor (TAO), Akash Network (AKT), Render Network (RENDER), MFU 算力利用率, OpenDiLoCo 非同步訓練, x402 機器支付, Jolt zkVM, DePIN 算力估值與代幣補貼剝離"
+      name="keywords"
+    />
+    <meta content="sector-thesis" name="category" />
+    <meta content="topic-ai" name="topic" />
+    <meta content="depin, compute-infra, crypto, valuation-risk" name="tags" />
+    <link
+      href="https://masonyang-blog.github.io/post/depin-compute-valuation-framework.html"
+      rel="canonical"
+    />
+    <!-- Theme Core (Must be first to prevent FOUC) -->
+    <script src="../assets/js/core/core-theme.js"></script>
+    <!-- Tailwind CSS -->
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              slate: { 850: "#15202e" },
+            },
+          },
+        },
+      };
+    </script>
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+    <!-- Custom Styles -->
+    <link href="../assets/css/custom-tokens.css" rel="stylesheet" />
+    <link href="../assets/css/custom-typography.css" rel="stylesheet" />
+    <link href="../assets/css/custom-layout.css" rel="stylesheet" />
+    <link href="../assets/css/custom-components.css" rel="stylesheet" />
+    <link href="../assets/css/custom-article.css" rel="stylesheet" />
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+TC:wght@400;500;700&amp;family=Roboto+Mono:wght@400;500&amp;display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      html {
+        scroll-behavior: smooth;
+      }
+
+      h2[id],
+      h3[id],
+      section[id] {
+        scroll-margin-top: 6rem;
+      }
+    </style>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://masonyang-blog.github.io/post/depin-compute-valuation-framework.html#article",
+      "isPartOf": [
+        {
+          "@id": "https://masonyang-blog.github.io/#website"
+        },
+        {
+          "@id": "https://masonyang-blog.github.io/post/topic-ai-economy.html"
+        },
+        {
+          "@id": "https://masonyang-blog.github.io/post/topic-crypto.html"
+        }
+      ],
+      "author": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "publisher": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "headline": "DePIN 去中心化算力估值框架：WAN 物理極限與代幣補貼剝離",
+      "description": "整合四大 DePIN 算力實證與協議數據，建構涵蓋 WAN 通訊延遲 MFU 衰減公式、70% 硬體折舊稼動率死線、補貼剝離真實營收比與 x402 代理微支付安全邊界的機構級去中心化算力長青估值模型，協助投資人過濾補貼泡沫並篩選真實現金流標的。",
+      "datePublished": "2026-12-11",
+      "dateModified": "2026-12-11",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://masonyang-blog.github.io/post/depin-compute-valuation-framework.html"
+      },
+      "articleSection": "sector-thesis",
+      "keywords": "DePIN 去中心化算力, AI 算力基礎設施, io.net, Aethir (ATH), Bittensor (TAO), Akash Network (AKT), Render Network (RENDER), MFU 算力利用率, OpenDiLoCo 非同步訓練, x402 機器支付, Jolt zkVM, DePIN 算力估值與代幣補貼剝離",
+      "citation": [
+        "https://masonyang-blog.github.io/news/20261013-ai-compute-asset-pricing-stress-test.html",
+        "https://masonyang-blog.github.io/news/20260817-crypto-ai-vc-investment-strategy.html",
+        "https://masonyang-blog.github.io/news/20260526-web4-agent-driven-intelligent-network.html",
+        "https://masonyang-blog.github.io/news/20260321-ai-computing-assets.html"
+      ],
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Decentralized Physical Infrastructure Networks (DePIN)"
+        },
+        {
+          "@type": "Thing",
+          "name": "Distributed computing"
+        },
+        {
+          "@type": "Thing",
+          "name": "Graphics processing unit"
+        }
+      ],
+      "mentions": [
+        {
+          "@type": "Thing",
+          "name": "io.net"
+        },
+        {
+          "@type": "Thing",
+          "name": "Aethir"
+        },
+        {
+          "@type": "Thing",
+          "name": "Bittensor"
+        },
+        {
+          "@type": "Thing",
+          "name": "Akash Network"
+        },
+        {
+          "@type": "Thing",
+          "name": "Render Network"
+        },
+        {
+          "@type": "Thing",
+          "name": "NVIDIA"
+        }
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://masonyang-blog.github.io/#author",
+      "name": "Mason Yang",
+      "url": "https://masonyang-blog.github.io",
+      "jobTitle": "Investment Researcher",
+      "description": "專注於總體經濟、股市分析與 Web3 領域的研究者。",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://masonyang-blog.github.io/logo.png"
+      },
+      "sameAs": [
+        "https://x.com/MasonYang16"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://masonyang-blog.github.io/#website",
+      "url": "https://masonyang-blog.github.io",
+      "name": "Mason Yang Blog",
+      "publisher": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://masonyang-blog.github.io/post/depin-compute-valuation-framework.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "為什麼 DePIN 算力網路無法用廣域網完全取代中心化 AI 超算資料中心？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "受光纖介質內光速極限（約每千公里 5 毫秒往返延遲）制約，跨區域廣域網的同步通訊延遲相較機房內部 NVLink（2 微秒）放大超過萬倍。量化壓力測試顯示，在標準 DePIN 網路 20 毫秒延遲下，同步訓練的模型浮點運算利用率（MFU）將從超算中心的 43.6% 腰斬至 17.8%，在 50 毫秒極端邊緣環境更跌破 9.4%。因此 DePIN 在物理上適合承接 AI 推論、視覺渲染與 OpenDiLoCo 非同步微調，前沿大模型的強同步預訓練仍集中於實體超算機房。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "如何判斷一個 DePIN 算力項目究竟靠真實需求獲利，還是僅靠代幣通膨補貼撐盤？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "評估核心在於計算「補貼剝離真實營收比」與審計「節點實際稼動率」。投資人應先將外部客戶真實支付的算力營收除以當期新增代幣排放總市值（若比值低於 0.2 則代表高度依賴代幣補貼），同時檢視供給端硬體是否具備企業級 SLA 叢集與接近 70% 折舊損益平衡門檻的調度稼動率。若協議主要仰賴調度率低於 15% 的長尾消費級顯卡且缺乏外部現金流，在加密熊市代幣下跌時極易觸發節點斷電的死亡螺旋。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "AI 代理透過 x402 與 EIP-7702 自動購買 DePIN 算力面臨哪些技術與安全瓶頸？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "高頻機器對機器（M2M）微支付目前面臨雙重工程約束：第一是「密碼學延遲牆」，例如雙向零知識證明在現行硬體下需耗時 200 至 1,500 毫秒，遠慢於高頻按 Token 計費所需的 50 毫秒門檻；第二是無許可網路中的「女巫耗盡風險」，若 x402 協調者缺乏信用分層與動態費率熔斷器，大量單筆 0.0001 美元的惡意請求可瞬間耗盡通道流動性並阻塞鏈上結算。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://masonyang-blog.github.io/post/depin-compute-valuation-framework.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首頁",
+          "item": "https://masonyang-blog.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "AI 全景：算力、基建與工程",
+          "item": "https://masonyang-blog.github.io/post/topic-ai-economy.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "DePIN 去中心化算力估值框架：WAN 物理極限與代幣補貼剝離",
+          "item": "https://masonyang-blog.github.io/post/depin-compute-valuation-framework.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+  </head>
+  <body
+    class="theme-bg-body text-slate-800 dark:bg-slate-900 dark:text-slate-200"
+    data-article-id="depin-compute-valuation-framework"
+  >
+    <!-- Scroll Progress Bar -->
+    <div
+      class="fixed top-0 left-0 w-full h-0.5 bg-transparent z-[60]"
+      id="scroll-progress-container"
+    >
+      <div
+        class="h-full bg-blue-500 w-full origin-left scale-x-0 transition-transform duration-150 ease-out"
+        id="scroll-progress-bar"
+      ></div>
+    </div>
+    <!-- Header Host -->
+    <div id="header-host"></div>
+    <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="flex flex-col lg:flex-row gap-8">
+        <!-- ── LEFT SIDEBAR: Desktop TOC ── -->
+        <aside class="hidden lg:block w-56 xl:w-60 shrink-0">
+          <div
+            class="toc-sidebar sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto"
+          >
+            <p
+              class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 px-1"
+            >
+              目錄導覽
+            </p>
+            <!-- ArticleTOC renders here -->
+            <div data-managed="auto" id="toc-desktop-host">
+              <!-- static_toc_start -->
+              <nav class="static-toc-container" aria-label="Table of Contents">
+                <ul class="static-toc">
+                  <li class="static-toc-item static-toc-h2">
+                    <a href="#chapter-0-summary" class="static-toc-link"
+                      >0 執行摘要 核心事件的 5W1H 認知架構</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h2">
+                    <a
+                      href="#1-資本錯配與算力套利-depin-算力網路為何誕生於電網併網瓶頸與雲端溢價剪刀差"
+                      class="static-toc-link"
+                      >1 資本錯配與算力套利 DePIN
+                      算力網路為何誕生於電網併網瓶頸與雲端溢價剪刀差？</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h3">
+                    <a
+                      href="#1-1-time-to-power-160-週死結與超大規模資料中心-asc-360-減損懸崖"
+                      class="static-toc-link"
+                      >1.1 Time-to-Power 160 週死結與超大規模資料中心 ASC 360
+                      減損懸崖</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h3">
+                    <a
+                      href="#1-2-雲端-30-毛利與資料輸出鎖定-depin-雙邊算力套利的真實來源"
+                      class="static-toc-link"
+                      >1.2 雲端 30% 毛利與資料輸出鎖定：DePIN
+                      雙邊算力套利的真實來源</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h2">
+                    <a
+                      href="#2-物理通訊硬邊界-光速延遲如何決定-depin-與集中式機房的分工極限"
+                      class="static-toc-link"
+                      >2 物理通訊硬邊界 光速延遲如何決定 DePIN
+                      與集中式機房的分工極限？</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h3">
+                    <a
+                      href="#2-1-光纖光速極限與-mfu-衰減函數-為何強同步預訓練仍被鎖死在-nvlink-機房"
+                      class="static-toc-link"
+                      >2.1 光纖光速極限與 MFU
+                      衰減函數：為何強同步預訓練仍被鎖死在 NVLink 機房</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h3">
+                    <a
+                      href="#2-2-鬆散耦合突破口-opendiloco-跨洲非同步訓練-推論與邊緣驗證"
+                      class="static-toc-link"
+                      >2.2 鬆散耦合突破口：OpenDiLoCo
+                      跨洲非同步訓練、推論與邊緣驗證</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h2">
+                    <a
+                      href="#3-協議分層與估值模型-補貼剝離現金流-70-稼動率死線與代幣死亡螺旋"
+                      class="static-toc-link"
+                      >3 協議分層與估值模型 補貼剝離現金流、70%
+                      稼動率死線與代幣死亡螺旋</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h3">
+                    <a
+                      href="#3-1-四大算力與激勵協議定價結構橫向解剖"
+                      class="static-toc-link"
+                      >3.1 四大算力與激勵協議定價結構橫向解剖</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h4">
+                    <a
+                      href="#io-net-裸機調度與多卡算力套利"
+                      class="static-toc-link"
+                      >io.net — 裸機調度與多卡算力套利</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h4">
+                    <a
+                      href="#aethir-ath-企業-sla-級-h100-叢集聚合"
+                      class="static-toc-link"
+                      >Aethir ($ATH) — 企業 SLA 級 H100 叢集聚合</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h4">
+                    <a
+                      href="#akash-akt-render-render-容器競價與垂直渲染"
+                      class="static-toc-link"
+                      >Akash ($AKT) & Render ($RENDER) — 容器競價與垂直渲染</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h4">
+                    <a
+                      href="#bittensor-tao-子網達爾文賽局與通縮設計"
+                      class="static-toc-link"
+                      >Bittensor ($TAO) — 子網達爾文賽局與通縮設計</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h3">
+                    <a
+                      href="#3-2-depin-算力三層估值公式-real-yield-覆蓋率與硬體折舊防線"
+                      class="static-toc-link"
+                      >3.2 DePIN 算力三層估值公式：Real Yield
+                      覆蓋率與硬體折舊防線</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h2">
+                    <a
+                      href="#4-機器經濟結算軌道-x402-eip-7702-與密碼學延遲牆的微觀風險"
+                      class="static-toc-link"
+                      >4 機器經濟結算軌道 x402、EIP-7702
+                      與密碼學延遲牆的微觀風險</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h3">
+                    <a
+                      href="#4-1-web4-代理人商務堆疊-anoma-意圖層-eip-7702-與-solana-base-微支付"
+                      class="static-toc-link"
+                      >4.1 Web4 代理人商務堆疊：Anoma 意圖層、EIP-7702 與
+                      Solana/Base 微支付</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h3">
+                    <a
+                      href="#4-2-高頻機器支付的兩道暗礁-ap2-證明延遲與無許可女巫耗盡"
+                      class="static-toc-link"
+                      >4.2 高頻機器支付的兩道暗礁：AP2
+                      證明延遲與無許可女巫耗盡</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h2">
+                    <a
+                      href="#5-實證時間軸-depin-算力賽道關鍵事件演進與邊界檢驗-empirical-timeline"
+                      class="static-toc-link"
+                      >5 實證時間軸 DePIN 算力賽道關鍵事件演進與邊界檢驗
+                      (Empirical Timeline)</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h2">
+                    <a
+                      href="#6-機構級投資檢核表與對沖配置-五步盡職調查濾網與貝他中性結構"
+                      class="static-toc-link"
+                      >6 機構級投資檢核表與對沖配置
+                      五步盡職調查濾網與貝他中性結構</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h2">
+                    <a href="#article-analysis-header" class="static-toc-link"
+                      >文章分析</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h3">
+                    <a href="#article-inference-logic" class="static-toc-link"
+                      >01 文章推論邏輯分析</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h4">
+                    <a
+                      href="#物理通訊極限-會計折舊防線-代幣激勵出清三層穿透架構"
+                      class="static-toc-link"
+                      >物理通訊極限 × 會計折舊防線 × 代幣激勵出清三層穿透架構</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h3">
+                    <a href="#logic-blindspots" class="static-toc-link"
+                      >02 敘事邊界與關鍵變數補充</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h3">
+                    <a href="#mason-yang-observation" class="static-toc-link"
+                      >03 Mason Yang 的觀察 (Actionable Intelligence)</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h2">
+                    <a href="#faq-section-heading" class="static-toc-link"
+                      >常見問題解答 (FAQ)</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h2">
+                    <a href="#參考資料" class="static-toc-link"
+                      >參考資料 (References)</a
+                    >
+                  </li>
+                </ul>
+              </nav>
+              <!-- static_toc_end -->
+            </div>
+            <!-- Back to top (sidebar) -->
+            <button
+              class="mt-8 hidden w-full text-left text-xs text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors px-1 py-1 flex items-center gap-1.5"
+              id="back-to-top-sidebar"
+            >
+              <svg
+                class="w-3.5 h-3.5"
+                fill="none"
+                stroke="currentColor"
+                viewbox="0 0 24 24"
+              >
+                <path
+                  d="M5 10l7-7m0 0l7 7m-7-7v18"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                ></path>
+              </svg>
+              回到頂部
+            </button>
+          </div>
+        </aside>
+        <!-- ── CENTER: Article Content ── -->
+        <div class="flex-1 min-w-0">
+          <!-- Breadcrumb -->
+          <nav aria-label="Breadcrumb" class="flex text-sm text-slate-500 dark:text-slate-400 mb-6">
+<ol class="flex items-center space-x-1.5 flex-wrap">
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../index.html">首頁</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="topic-ai-economy.html">AI 全景：算力、基建與工程</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li aria-current="page" class="font-medium text-slate-900 dark:text-slate-100 truncate max-w-[180px]">DePIN 去中心化算力估值框架：WAN 物理極限與代幣補貼剝離</li>
+</ol>
+</nav>
+          <!-- ── Hero Header ── -->
+          <header
+            class="theme-bg-card dark:bg-slate-900/40 backdrop-blur-sm rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-10 mb-6 font-sans relative"
+          >
+            <!-- Category + Date + Reading Time -->
+            <div class="flex flex-wrap items-center gap-3 mb-5">
+              <span
+                class="px-2.5 py-1 bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 rounded-full text-xs font-bold uppercase tracking-wide"
+              >
+                sector-thesis
+              </span>
+              <span class="text-sm text-slate-500 dark:text-slate-400">
+                <time datetime="2026-12-11">2026-12-11</time>
+              </span>
+              <span class="text-xs text-slate-400 dark:text-slate-500 ml-auto"
+                >約 12 分鐘閱讀</span
+              >
+            </div>
+            <!-- H1 -->
+            <h1
+              class="text-2xl md:text-3xl xl:text-4xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight leading-tight mb-5 font-noto"
+            >
+              DePIN 去中心化算力估值框架：WAN 物理極限與代幣補貼剝離
+            </h1>
+            <!-- Subtitle / Hook (Lead Paragraph) -->
+            <p
+              class="text-base md:text-lg text-slate-700 dark:text-slate-300 leading-relaxed mb-6"
+            >
+              當廣域網延遲將訓練 MFU 壓縮至 17.8% 以下，去中心化算力網路如何突破
+              70% 折舊死線？為何僅有剝離代幣補貼的企業 SLA 節點具備真實定價權？
+            </p>
+            <!-- Bulleted Paragraph Executive Summary Block (20260801 Latest) -->
+            <div
+              class="above-fold-summary bg-slate-50 dark:bg-slate-800/60 rounded-xl p-5 md:p-6 border border-slate-200/80 dark:border-slate-700/80"
+            >
+              <p
+                class="text-sm font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-3.5 flex items-center gap-2 m-0 border-0 p-0"
+              >
+                <span
+                  class="inline-block w-2 h-2 rounded-full bg-blue-500"
+                ></span>
+                報告核心摘要 (Executive Summary)
+              </p>
+              <p
+                class="text-sm md:text-base text-slate-700 dark:text-slate-200 leading-relaxed m-0"
+              >
+                DePIN 算力賽道市值突破 90 至 100 億美元、月營收達 1.5
+                億美元，但光速延遲限制使廣域網訓練 MFU 在 20ms 延遲下腰斬至
+                17.8%；真正具備投資價值的協議集中於推論、非同步微調與具備 70%
+                稼動率防線的企業 SLA 叢集。
+              </p>
+            </div>
+          </header>
+          <!-- ── Mobile TOC Target (行動版) ── -->
+          <div
+            class="lg:hidden mb-6"
+            data-managed="auto"
+            id="toc-mobile-target"
+          >
+            <!-- static_toc_start -->
+            <nav class="static-toc-container" aria-label="Table of Contents">
+              <ul class="static-toc">
+                <li class="static-toc-item static-toc-h2">
+                  <a href="#chapter-0-summary" class="static-toc-link"
+                    >0 執行摘要 核心事件的 5W1H 認知架構</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h2">
+                  <a
+                    href="#1-資本錯配與算力套利-depin-算力網路為何誕生於電網併網瓶頸與雲端溢價剪刀差"
+                    class="static-toc-link"
+                    >1 資本錯配與算力套利 DePIN
+                    算力網路為何誕生於電網併網瓶頸與雲端溢價剪刀差？</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h3">
+                  <a
+                    href="#1-1-time-to-power-160-週死結與超大規模資料中心-asc-360-減損懸崖"
+                    class="static-toc-link"
+                    >1.1 Time-to-Power 160 週死結與超大規模資料中心 ASC 360
+                    減損懸崖</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h3">
+                  <a
+                    href="#1-2-雲端-30-毛利與資料輸出鎖定-depin-雙邊算力套利的真實來源"
+                    class="static-toc-link"
+                    >1.2 雲端 30% 毛利與資料輸出鎖定：DePIN
+                    雙邊算力套利的真實來源</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h2">
+                  <a
+                    href="#2-物理通訊硬邊界-光速延遲如何決定-depin-與集中式機房的分工極限"
+                    class="static-toc-link"
+                    >2 物理通訊硬邊界 光速延遲如何決定 DePIN
+                    與集中式機房的分工極限？</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h3">
+                  <a
+                    href="#2-1-光纖光速極限與-mfu-衰減函數-為何強同步預訓練仍被鎖死在-nvlink-機房"
+                    class="static-toc-link"
+                    >2.1 光纖光速極限與 MFU 衰減函數：為何強同步預訓練仍被鎖死在
+                    NVLink 機房</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h3">
+                  <a
+                    href="#2-2-鬆散耦合突破口-opendiloco-跨洲非同步訓練-推論與邊緣驗證"
+                    class="static-toc-link"
+                    >2.2 鬆散耦合突破口：OpenDiLoCo
+                    跨洲非同步訓練、推論與邊緣驗證</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h2">
+                  <a
+                    href="#3-協議分層與估值模型-補貼剝離現金流-70-稼動率死線與代幣死亡螺旋"
+                    class="static-toc-link"
+                    >3 協議分層與估值模型 補貼剝離現金流、70%
+                    稼動率死線與代幣死亡螺旋</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h3">
+                  <a
+                    href="#3-1-四大算力與激勵協議定價結構橫向解剖"
+                    class="static-toc-link"
+                    >3.1 四大算力與激勵協議定價結構橫向解剖</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h4">
+                  <a
+                    href="#io-net-裸機調度與多卡算力套利"
+                    class="static-toc-link"
+                    >io.net — 裸機調度與多卡算力套利</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h4">
+                  <a
+                    href="#aethir-ath-企業-sla-級-h100-叢集聚合"
+                    class="static-toc-link"
+                    >Aethir ($ATH) — 企業 SLA 級 H100 叢集聚合</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h4">
+                  <a
+                    href="#akash-akt-render-render-容器競價與垂直渲染"
+                    class="static-toc-link"
+                    >Akash ($AKT) & Render ($RENDER) — 容器競價與垂直渲染</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h4">
+                  <a
+                    href="#bittensor-tao-子網達爾文賽局與通縮設計"
+                    class="static-toc-link"
+                    >Bittensor ($TAO) — 子網達爾文賽局與通縮設計</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h3">
+                  <a
+                    href="#3-2-depin-算力三層估值公式-real-yield-覆蓋率與硬體折舊防線"
+                    class="static-toc-link"
+                    >3.2 DePIN 算力三層估值公式：Real Yield
+                    覆蓋率與硬體折舊防線</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h2">
+                  <a
+                    href="#4-機器經濟結算軌道-x402-eip-7702-與密碼學延遲牆的微觀風險"
+                    class="static-toc-link"
+                    >4 機器經濟結算軌道 x402、EIP-7702
+                    與密碼學延遲牆的微觀風險</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h3">
+                  <a
+                    href="#4-1-web4-代理人商務堆疊-anoma-意圖層-eip-7702-與-solana-base-微支付"
+                    class="static-toc-link"
+                    >4.1 Web4 代理人商務堆疊：Anoma 意圖層、EIP-7702 與
+                    Solana/Base 微支付</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h3">
+                  <a
+                    href="#4-2-高頻機器支付的兩道暗礁-ap2-證明延遲與無許可女巫耗盡"
+                    class="static-toc-link"
+                    >4.2 高頻機器支付的兩道暗礁：AP2 證明延遲與無許可女巫耗盡</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h2">
+                  <a
+                    href="#5-實證時間軸-depin-算力賽道關鍵事件演進與邊界檢驗-empirical-timeline"
+                    class="static-toc-link"
+                    >5 實證時間軸 DePIN 算力賽道關鍵事件演進與邊界檢驗
+                    (Empirical Timeline)</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h2">
+                  <a
+                    href="#6-機構級投資檢核表與對沖配置-五步盡職調查濾網與貝他中性結構"
+                    class="static-toc-link"
+                    >6 機構級投資檢核表與對沖配置
+                    五步盡職調查濾網與貝他中性結構</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h2">
+                  <a href="#article-analysis-header" class="static-toc-link"
+                    >文章分析</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h3">
+                  <a href="#article-inference-logic" class="static-toc-link"
+                    >01 文章推論邏輯分析</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h4">
+                  <a
+                    href="#物理通訊極限-會計折舊防線-代幣激勵出清三層穿透架構"
+                    class="static-toc-link"
+                    >物理通訊極限 × 會計折舊防線 × 代幣激勵出清三層穿透架構</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h3">
+                  <a href="#logic-blindspots" class="static-toc-link"
+                    >02 敘事邊界與關鍵變數補充</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h3">
+                  <a href="#mason-yang-observation" class="static-toc-link"
+                    >03 Mason Yang 的觀察 (Actionable Intelligence)</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h2">
+                  <a href="#faq-section-heading" class="static-toc-link"
+                    >常見問題解答 (FAQ)</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h2">
+                  <a href="#參考資料" class="static-toc-link"
+                    >參考資料 (References)</a
+                  >
+                </li>
+              </ul>
+            </nav>
+            <!-- static_toc_end -->
+          </div>
+          <!-- ── Article Body ── -->
+          <article
+            class="article-body article-body-content bg-transparent border-0 p-0 shadow-none prose prose-slate dark:prose-invert max-w-none prose-lg leading-relaxed prose-headings:font-bold prose-h2:text-3xl prose-h3:text-xl prose-h3:mt-12 prose-h3:mb-6 prose-a:text-blue-600 dark:prose-a:text-blue-400 prose-blockquote:border-blue-500 prose-blockquote:bg-blue-50 dark:prose-blockquote:bg-blue-900/20 prose-blockquote:rounded-r-lg prose-blockquote:not-italic"
+          >
+            <div data-managed="auto" id="main-content-area">
+              <!-- CHAPTER 0 (5W1H Dashboard) -->
+              <h2 class="not-prose indicator-h2 my-12" id="chapter-0-summary">
+                <span class="number-circle">0</span>
+                <span class="title-main">執行摘要</span>
+                <span class="title-sub">核心事件的 5W1H 認知架構</span>
+              </h2>
+              <div class="not-prose my-12" id="content-chapter-0">
+                <div
+                  class="relative p-1 bg-gradient-to-br from-amber-500/20 via-slate-200/50 to-orange-500/20 dark:from-amber-500/30 dark:via-slate-800 dark:to-orange-500/30 rounded-3xl overflow-hidden shadow-2xl border border-white/20 dark:border-slate-700/50 backdrop-blur-xl"
+                >
+                  <div
+                    class="relative bg-white/80 dark:bg-slate-900/90 rounded-[1.4rem] p-6 md:p-10"
+                  >
+                    <div
+                      class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-6 border-b border-slate-100 dark:border-slate-800 pb-5"
+                    >
+                      <div>
+                        <div
+                          class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 text-xs font-bold tracking-widest uppercase mb-4"
+                        >
+                          <span class="relative flex h-2 w-2">
+                            <span
+                              class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"
+                            ></span>
+                            <span
+                              class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"
+                            ></span>
+                          </span>
+                          Market Analysis Framework
+                        </div>
+                        <h3
+                          class="text-2xl md:text-3xl font-black text-slate-900 dark:text-white leading-tight font-noto"
+                          id="section-5w1h-core"
+                        >
+                          5W1H 深度邏輯總結
+                        </h3>
+                      </div>
+                      <p
+                        class="text-slate-400 dark:text-slate-500 font-mono text-sm"
+                      >
+                        Strategy Analysis Framework
+                      </p>
+                    </div>
+                    <div class="w5h1-list grid grid-cols-1 gap-3">
+                      <!-- WHO -->
+                      <div
+                        class="w5h1-row group p-6 rounded-2xl theme-bg-body dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 hover:border-amber-500/50 transition-all duration-300"
+                      >
+                        <div class="flex items-center gap-3 mb-4">
+                          <div
+                            class="w-10 h-10 flex items-center justify-center rounded-xl bg-amber-500 text-white shadow-lg shadow-amber-500/20 transition-transform group-hover:scale-110"
+                          >
+                            <span class="font-bold text-lg">W</span>
+                          </div>
+                          <span
+                            class="text-xs font-bold text-slate-400 uppercase tracking-tighter"
+                            >Who / 參與主體</span
+                          >
+                        </div>
+                        <p
+                          class="text-slate-700 dark:text-slate-200 leading-relaxed text-sm"
+                        >
+                          受電力併網延宕擠壓的 AI
+                          開發團隊與機構投資人、算力供給協議（io.net、Aethir、Akash、Render、Bittensor）以及透過
+                          x402 自主採購算力的 AI 代理網路。
+                        </p>
+                      </div>
+                      <!-- WHAT -->
+                      <div
+                        class="w5h1-row group p-6 rounded-2xl theme-bg-body dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 hover:border-amber-500/50 transition-all duration-300"
+                      >
+                        <div class="flex items-center gap-3 mb-4">
+                          <div
+                            class="w-10 h-10 flex items-center justify-center rounded-xl bg-orange-500 text-white shadow-lg shadow-orange-500/20 transition-transform group-hover:scale-110"
+                          >
+                            <span class="font-bold text-lg">W</span>
+                          </div>
+                          <span
+                            class="text-xs font-bold text-slate-400 uppercase tracking-tighter"
+                            >What / 核心事件</span
+                          >
+                        </div>
+                        <p
+                          class="text-slate-700 dark:text-slate-200 leading-relaxed text-sm"
+                        >
+                          整合四波跨週期算力實證，建立兼顧光纖通訊物理極限、ASC
+                          360 折舊稼動率門檻、代幣補貼剝離比率與 M2M
+                          支付安全邊界的長青估值方法論。
+                        </p>
+                      </div>
+                      <!-- WHEN -->
+                      <div
+                        class="w5h1-row group p-6 rounded-2xl theme-bg-body dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 hover:border-amber-500/50 transition-all duration-300"
+                      >
+                        <div class="flex items-center gap-3 mb-4">
+                          <div
+                            class="w-10 h-10 flex items-center justify-center rounded-xl bg-yellow-500 text-white shadow-lg shadow-yellow-500/20 transition-transform group-hover:scale-110"
+                          >
+                            <span class="font-bold text-lg">W</span>
+                          </div>
+                          <span
+                            class="text-xs font-bold text-slate-400 uppercase tracking-tighter"
+                            >When / 關鍵時點</span
+                          >
+                        </div>
+                        <p
+                          class="text-slate-700 dark:text-slate-200 leading-relaxed text-sm"
+                        >
+                          超大規模資料中心面臨 500kV 變壓器 140–160 週交期與 GPU
+                          兩代迭代壓力，加密創投將 40% 資金轉向 AI
+                          基礎設施之結構性分流視窗。
+                        </p>
+                      </div>
+                      <!-- WHERE -->
+                      <div
+                        class="w5h1-row group p-6 rounded-2xl theme-bg-body dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 hover:border-amber-500/50 transition-all duration-300"
+                      >
+                        <div class="flex items-center gap-3 mb-4">
+                          <div
+                            class="w-10 h-10 flex items-center justify-center rounded-xl bg-red-500 text-white shadow-lg shadow-red-500/20 transition-transform group-hover:scale-110"
+                          >
+                            <span class="font-bold text-lg">W</span>
+                          </div>
+                          <span
+                            class="text-xs font-bold text-slate-400 uppercase tracking-tighter"
+                            >Where / 影響範圍</span
+                          >
+                        </div>
+                        <p
+                          class="text-slate-700 dark:text-slate-200 leading-relaxed text-sm"
+                        >
+                          橫跨全球分散式 GPU 裸機叢集、Solana 與 Base 等 400
+                          毫秒最終性結算公鏈，以及鏈下資料中心能源託管體系。
+                        </p>
+                      </div>
+                      <!-- WHY -->
+                      <div
+                        class="w5h1-row group p-6 rounded-2xl theme-bg-body dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 hover:border-amber-500/50 transition-all duration-300"
+                      >
+                        <div class="flex items-center gap-3 mb-4">
+                          <div
+                            class="w-10 h-10 flex items-center justify-center rounded-xl bg-zinc-500 text-white shadow-lg shadow-zinc-500/20 transition-transform group-hover:scale-110"
+                          >
+                            <span class="font-bold text-lg">W</span>
+                          </div>
+                          <span
+                            class="text-xs font-bold text-slate-400 uppercase tracking-tighter"
+                            >Why / 驅動動機</span
+                          >
+                        </div>
+                        <p
+                          class="text-slate-700 dark:text-slate-200 leading-relaxed text-sm"
+                        >
+                          公有雲報價內含 30%
+                          股東利潤與高額資料輸出費鎖定，但市場常忽略廣域網通訊損耗與代幣排放掩蓋的長尾算力空轉風險。
+                        </p>
+                      </div>
+                      <!-- HOW -->
+                      <div
+                        class="w5h1-row group p-6 rounded-2xl theme-bg-body dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 hover:border-amber-500/50 transition-all duration-300"
+                      >
+                        <div class="flex items-center gap-3 mb-4">
+                          <div
+                            class="w-10 h-10 flex items-center justify-center rounded-xl bg-emerald-500 text-white shadow-lg shadow-emerald-500/20 transition-transform group-hover:scale-110"
+                          >
+                            <span class="font-bold text-lg">H</span>
+                          </div>
+                          <span
+                            class="text-xs font-bold text-slate-400 uppercase tracking-tighter"
+                            >How / 策略應對</span
+                          >
+                        </div>
+                        <p
+                          class="text-slate-700 dark:text-slate-200 leading-relaxed text-sm"
+                        >
+                          透過補貼剝離真實營收比、稼動率 70% 折舊損益檢驗、MFU
+                          拓撲適配濾網與集中式電力股對沖，篩選真實現金流協議。
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p
+                class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                超大規模科技巨頭承諾逾 3,000 億美元 AI
+                資本支出，卻將自己鎖進物理電網的交期牢籠。全球 500kV
+                主變壓器交付週期拉長至 140 至 160 週，直接跨越兩代半 GPU
+                微架構迭代；與此同時，加密創投將高達 40% 的新創資金導向 Crypto
+                與 AI 交匯賽道，推動 DePIN（去中心化實體基礎設施網路）總市值突破
+                90 億至 100 億美元、月度鏈上營收攀升至 1.5
+                億美元。然而，資本市場在定價「較 AWS 節省 50% 至 70%
+                算力成本」的套利敘事時，普遍忽略了兩道冰冷的物理與會計死線：在廣域網（WAN）20
+                毫秒通訊延遲下，分散式模型訓練的浮點運算利用率（MFU）會從超算中心內部的
+                43.6% 腰斬至
+                17.8%；缺乏企業服務級別協議（SLA）的長尾消費級節點，實際調度稼動率更長期徘徊於
+                15% 以下，遠低於 70%
+                的硬體折舊損益平衡門檻。本指南整併本站四波實證研究與協議檔案，將分散式算力從單純的代幣概念還原為可量化驗證的物理與現金流估值模型。
+              </p>
+              <!-- @sec:資本錯配與算力套利-depin-算力網路為何誕生於電網併網瓶頸與雲端溢價剪刀差 -->
+              <h2
+                class="not-prose indicator-h2 my-12"
+                id="1-資本錯配與算力套利-depin-算力網路為何誕生於電網併網瓶頸與雲端溢價剪刀差"
+              >
+                <span class="number-circle">1</span>
+                <span class="title-main">資本錯配與算力套利</span>
+                <span class="title-sub"
+                  >DePIN 算力網路為何誕生於電網併網瓶頸與雲端溢價剪刀差？</span
+                >
+              </h2>
+              <div
+                class="bluf-summary dsr-direct-answer not-prose text-base text-slate-700 dark:text-slate-200 mt-3 mb-6 leading-relaxed bg-orange-50/70 dark:bg-slate-800/50 px-5 py-4 rounded-xl border border-orange-200/80 dark:border-orange-800/60"
+              >
+                <ul class="m-0 space-y-1.5 list-disc pl-5 font-medium">
+                  <li>
+                    超大規模資料中心受制於 160
+                    週電網交付與私募信貸久期錯配，單一延宕叢集面臨高達 60% 至
+                    85%
+                    的資產減損風險，迫使溢出需求轉向既有電力額度與分散式硬體池。
+                  </li>
+                  <li>
+                    公有雲報價內含企業經常性開銷、高達 30% 的股東利潤率及每 GB
+                    0.08 至 0.12 美元資料輸出費鎖定，為 io.net 與 Bittensor
+                    創造出 50% 至 70% 的結構性報價折讓空間。
+                  </li>
+                </ul>
+              </div>
+              <!-- @sec:1-time-to-power-160-週死結與超大規模資料中心-asc-360-減損懸崖 -->
+              <h3
+                class="not-prose text-xl font-bold text-slate-900 dark:text-slate-100 mt-10 mb-4 font-noto border-l-4 border-amber-500 pl-3"
+                id="1-1-time-to-power-160-週死結與超大規模資料中心-asc-360-減損懸崖"
+              >
+                1.1 Time-to-Power 160 週死結與超大規模資料中心 ASC 360 減損懸崖
+              </h3>
+              <p
+                class="dsr-direct-answer dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                在主流市場將算力競爭簡化為晶片搶購競賽的表象之下，真正的剛性瓶頸存在於輸配電與資本結構層。依據<a
+                  href="../news/20261013-ai-compute-asset-pricing-stress-test.html"
+                  >《AI 算力資產定價與物理邊界壓力測試》</a
+                >與<a href="../post/ai-compute-infrastructure-guide.html"
+                  >《AI 算力基建投資框架》</a
+                >之財務推演，高壓輸電設備如 500kV 主變壓器的採購週期已延長至 140
+                至 160 週（約三年），高壓電容套管交付期亦超過 120
+                週。反觀半導體架構正以每 12 至 18 個月為週期從 H100 快速躍遷至
+                Blackwell 與 Rubin，這種時間尺度的嚴重錯配，使未能即時取得<a
+                  href="../knowledge/time-to-power.html"
+                  >併網電力（Time-to-Power）</a
+                >的機房面臨致命的資產減損陷阱。
+              </p>
+              <p
+                class="dsr-support-details dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                以標準 1,024 顆 H100 運算單元（初始資本開支 3,584 萬美元、含
+                1.25 PUE 總功耗 1.64 MW）進行 US GAAP ASC 360
+                可回收性壓力測試：若叢集即時併網並維持 70% 稼動率，5
+                年累計未貼現淨現金流達 2,321 萬美元，順利通過<a
+                  class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors"
+                  data-knowledge-id="mark-to-model"
+                  href="../knowledge/mark-to-model.html"
+                  title="Mark-to-Model (標記模型) (2026)：估值幻覺、三級資產與私人信貸流動性陷阱全解析"
+                  >帳面價值</a
+                >測試；一旦遭遇 160
+                週併網延遲，通電商用時市場主流租金已被次世代架構壓低至每小時
+                0.60 美元以下，5 年未貼現淨現金流隨即崩跌至負 379
+                萬美元，強制觸發 Step 2 減損 2,150 萬至 3,050
+                萬美元（佔原始投資額 60% 至
+                85%）。更具殺傷力的是融資層的久期錯配：私募信貸以 65%
+                初始貸款價值比（LTV）提供 5 至 8 年期債務，而 GPU 技術經濟壽命僅
+                2 至 3 年（二級市場殘值於第 1 至 3 年分別下跌 30%、60% 與
+                80%）；當計入 35% 非標流動性處置基差，抵押叢集在第 1
+                年末的壓力測試實際 LTV 即飆升至 125.0%，第 2 年末更惡化至
+                187.5%。集中式重資產擴張的高額摩擦，正是全球閒置算力與中小型機房尋求
+                DePIN 協議統一聚合變現的底層推力。
+              </p>
+              <!-- @sec:2-雲端-30-毛利與資料輸出鎖定-depin-雙邊算力套利的真實來源 -->
+              <h3
+                class="not-prose text-xl font-bold text-slate-900 dark:text-slate-100 mt-10 mb-4 font-noto border-l-4 border-amber-500 pl-3"
+                id="1-2-雲端-30-毛利與資料輸出鎖定-depin-雙邊算力套利的真實來源"
+              >
+                1.2 雲端 30% 毛利與資料輸出鎖定：DePIN 雙邊算力套利的真實來源
+              </h3>
+              <p
+                class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                傳統超大規模雲端服務商（AWS、GCP）的定價結構由三部分疊加而成：硬體折舊攤提、龐大企業營運與研發費用，以及約
+                30% 的股東利潤要求，導致其 H100 實例按需報價長期居於每小時 6.98
+                美元高位。更隱蔽的護城河在於高昂的資料輸出費（Egress
+                Fees），傳統雲端對每 GB 跨網移轉收取 0.08 至 0.12 美元，意味著
+                AI 團隊若欲遷移 100TB 訓練權重或語料庫，必須支付 8,000 至 12,000
+                美元的懲罰性遷移成本。
+              </p>
+              <p
+                class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                依據<a
+                  href="../news/20260817-crypto-ai-vc-investment-strategy.html"
+                  >《加密 AI 創投策略：40% 資金湧向 DePIN 與 x402》</a
+                >盤點，一級市場資本正精準狙擊這段價差剪刀差：Web3 創投投入 AI
+                整合專案的資金佔比由前一年 18% 跳升至 40%，種子輪 AI
+                專案投後估值中位數達到 2,430 萬美元（較非 AI 專案享有 42%
+                溢價），並普遍採用「開曼基金會搭配代幣認股權（Token
+                Warrants）」的混合融資架構。其中 Multicoin Capital 參與的 io.net
+                透過點對點算力競價，直接剝離雲端巨頭的軟體品牌溢價與 30%
+                毛利空間，將 H100 時租壓低至 1.49 至 2.20 美元（降幅達 50% 至
+                70%），並給予首 1TB 免費、後續僅收 0.05 美元/GB
+                的彈性傳輸定價；<a href="../project/tao.html"
+                  >Bittensor ($TAO)</a
+                >
+                子網的分散式算力成本亦僅為傳統雲端的 30% 至
+                40%。表面上這展現了去中心化媒合的價格摧毀力，但深度審計顯示，這筆
+                50% 至 70%
+                的報價折讓其實由兩個截然不同的成分構成：一部分來自組織冗餘的真實消除，另一部分則由網路原生代幣通膨補貼暫時墊付。
+              </p>
+              <!-- @sec:物理通訊硬邊界-光速延遲如何決定-depin-與集中式機房的分工極限 -->
+              <h2
+                class="not-prose indicator-h2 my-12"
+                id="2-物理通訊硬邊界-光速延遲如何決定-depin-與集中式機房的分工極限"
+              >
+                <span class="number-circle">2</span>
+                <span class="title-main">物理通訊硬邊界</span>
+                <span class="title-sub"
+                  >光速延遲如何決定 DePIN 與集中式機房的分工極限？</span
+                >
+              </h2>
+              <div
+                class="bluf-summary dsr-direct-answer not-prose text-base text-slate-700 dark:text-slate-200 mt-3 mb-6 leading-relaxed bg-orange-50/70 dark:bg-slate-800/50 px-5 py-4 rounded-xl border border-orange-200/80 dark:border-orange-800/60"
+              >
+                <ul class="m-0 space-y-1.5 list-disc pl-5 font-medium">
+                  <li>
+                    光纖每千公里 5 毫秒的傳播延遲使廣域網通訊同步時間較機房內
+                    NVLink 放大萬倍，標準 DePIN 網路（20ms 延遲）執行同步訓練的
+                    MFU 僅餘 17.8%，商業上完全不可行。
+                  </li>
+                  <li>
+                    DePIN
+                    算力網路的真實護城河集中於推論、渲染、邊緣資料採集，以及結合
+                    OpenDiLoCo 非同步演算法與 Jolt zkVM / Verde
+                    賽局驗證的鬆散耦合計算。
+                  </li>
+                </ul>
+              </div>
+              <!-- @sec:1-光纖光速極限與-mfu-衰減函數-為何強同步預訓練仍被鎖死在-nvlink-機房 -->
+              <h3
+                class="not-prose text-xl font-bold text-slate-900 dark:text-slate-100 mt-10 mb-4 font-noto border-l-4 border-amber-500 pl-3"
+                id="2-1-光纖光速極限與-mfu-衰減函數-為何強同步預訓練仍被鎖死在-nvlink-機房"
+              >
+                2.1 光纖光速極限與 MFU 衰減函數：為何強同步預訓練仍被鎖死在
+                NVLink 機房
+              </h3>
+              <p
+                class="dsr-direct-answer dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                評估任何分散式算力協議的商業邊界，必須先過濾「萬卡跨洲聯訓替代超算中心」的技術神話。現代前沿大語言模型的預訓練高度依賴張量並行（TP）與流水線並行（PP），每個訓練步（Step）均需執行高頻率的
+                AllReduce 與 AllGather
+                梯度同步。有效模型浮點運算利用率（MFU）受限於計算時間與同步通訊時間的比值：
+              </p>
+              <div
+                class="my-6 overflow-x-auto text-center font-mono text-base bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl py-4 px-5 dark:text-slate-200"
+              >
+                MFU<sub>eff</sub> = ( T<sub>comp</sub> ÷ ( T<sub>comp</sub> +
+                T<sub>comm</sub>(RTT) ) ) × η<sub>arch</sub>
+              </div>
+              <p
+                class="dsr-support-details dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                在單一超算機房內部，GPU 叢集透過 NVLink 與 InfiniBand
+                互連，單向同步延遲僅 1 至 2 微秒（0.002
+                毫秒）；一旦將運算節點分散至跨區域廣域網，受光纖玻璃介質內光速極限（約每千公里
+                5 毫秒往返延遲）與路由器封包交換制約，節點間 RTT 立即跳升至 10
+                至 50 毫秒。以單一微批次計算耗時 50
+                毫秒為基準，廣域網通訊等待將直接摧毀晶片的有效算力產出，具體衰減邊界如下表所示：
+              </p>
+              <div
+                class="responsive-table-wrapper my-8 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm"
+              >
+                <table
+                  class="not-prose w-full text-sm text-left text-slate-700 dark:text-slate-200"
+                >
+                  <thead>
+                    <tr>
+                      <th>網路拓撲環境</th>
+                      <th>同步延遲 RTT</th>
+                      <th>有效 MFU</th>
+                      <th>商業可行性判定</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>超算中心 NVLink/IB</strong></td>
+                      <td>0.002 ms</td>
+                      <td>43.6%</td>
+                      <td>前沿大模型訓練標配</td>
+                    </tr>
+                    <tr>
+                      <td><strong>城域專線互聯 (DCI)</strong></td>
+                      <td>5.0 ms</td>
+                      <td>32.0%</td>
+                      <td>僅限寬鬆 MoE 專家並行</td>
+                    </tr>
+                    <tr>
+                      <td><strong>標準 DePIN 跨區 WAN</strong></td>
+                      <td>20.0 ms</td>
+                      <td>17.8%</td>
+                      <td>損失 63.0%，訓練不可行</td>
+                    </tr>
+                    <tr>
+                      <td><strong>極端邊緣分散 WAN</strong></td>
+                      <td>50.0 ms</td>
+                      <td>9.4%</td>
+                      <td>損失 80.4%，算力趨近歸零</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p
+                class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                量化結果明確劃出產業分工的物理楚河漢界：跨區 DePIN 網路在 20
+                毫秒延遲下，超過六成算力消耗於流水線氣泡等待，在 50
+                毫秒極端邊緣環境下更有 80.4% 的浮點運算能力平白蒸發。因此，將
+                DePIN
+                視為「分散式大模型預訓練工廠」屬於物理層面的誤判；去中心化算力真正的經濟戰場，在於不需要高頻跨節點梯度同步的<strong
+                  >AI 模型推論（Inference）、3D
+                  視覺渲染、邊緣資料清洗與鬆散耦合微調</strong
+                >。
+              </p>
+              <!-- @sec:2-鬆散耦合突破口-opendiloco-跨洲非同步訓練-推論與邊緣驗證 -->
+              <h3
+                class="not-prose text-xl font-bold text-slate-900 dark:text-slate-100 mt-10 mb-4 font-noto border-l-4 border-amber-500 pl-3"
+                id="2-2-鬆散耦合突破口-opendiloco-跨洲非同步訓練-推論與邊緣驗證"
+              >
+                2.2 鬆散耦合突破口：OpenDiLoCo 跨洲非同步訓練、推論與邊緣驗證
+              </h3>
+              <p
+                class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                物理極限迫使去中心化 AI
+                基礎設施朝向「低通訊頻寬依賴」與「密碼學可驗證性」雙軌演化。在演算法層面，Prime
+                Intellect 開發的 OpenDiLoCo 演算法與 PRIME-RL
+                框架，將區域節點的梯度累積數百步後才進行低頻率參數聚合，已實證橫跨三大洲、上百張異質
+                GPU 在全非同步強化學習環境下成功訓練出 32B 參數規模的
+                INTELLECT-2 推理模型，確立了跨區非同步強化學習與微調的可行邊界。
+              </p>
+              <p
+                class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                在驗證層面，由於區塊鏈虛擬機無法直接重算神經網路矩陣乘法，且不同
+                GPU 架構（如 A100 與
+                H100）存在浮點運算非確定性，生態系演化出兩類截然不同的低成本驗證解法。其一是由
+                a16z 推動的 <strong>Jolt zkVM</strong> 結合 `NovaBlindFold`
+                技術與 <strong>Jolt Atlas</strong> 框架，無需可信設置即可對 ONNX
+                張量推論生成僅增加 3KB
+                體積的零知識證明，將密碼學驗證推進至手機與邊緣終端；其二是
+                Gensyn 針對模型訓練開發的
+                <strong>RepOps</strong> 可重複操作函式庫與
+                <strong>Verde</strong>
+                兩級二分法樂觀賽局，當節點對訓練結果產生爭議時，智慧合約僅需針對單一爭議運算子重新執行驗證即可裁決，將鏈上仲裁成本壓低數個數量級。同時，Polychain
+                投資的 Grass 在
+                <a href="../project/solana.html">Solana</a> 結算層建構主權資料
+                Rollup，專門捕捉非結構化網際網路語料並附上不可竄改的時間戳證明，而
+                Archetype 領投的 Ritual（2,500 萬美元 A 輪）則透過 EVM++
+                側車將推論能力直接封裝為智慧合約的協同處理器。這些技術突破的核心共識高度一致：在保持通訊鬆散耦合的前提下，用密碼學收據替代中心化雲端品牌的信用背書。
+              </p>
+              <!-- @sec:協議分層與估值模型-補貼剝離現金流-70-稼動率死線與代幣死亡螺旋 -->
+              <h2
+                class="not-prose indicator-h2 my-12"
+                id="3-協議分層與估值模型-補貼剝離現金流-70-稼動率死線與代幣死亡螺旋"
+              >
+                <span class="number-circle">3</span>
+                <span class="title-main">協議分層與估值模型</span>
+                <span class="title-sub"
+                  >補貼剝離現金流、70% 稼動率死線與代幣死亡螺旋</span
+                >
+              </h2>
+              <div
+                class="bluf-summary dsr-direct-answer not-prose text-base text-slate-700 dark:text-slate-200 mt-3 mb-6 leading-relaxed bg-orange-50/70 dark:bg-slate-800/50 px-5 py-4 rounded-xl border border-orange-200/80 dark:border-orange-800/60"
+              >
+                <ul class="m-0 space-y-1.5 list-disc pl-5 font-medium">
+                  <li>
+                    DePIN 算力協議已分化為「企業 SLA
+                    裸機叢集」與「消費級長尾容器池」，前者憑藉穩定推論與企業長約逼近損益兩平，後者一旦遭遇熊市代幣下跌將迅速觸發斷電離線的死亡螺旋。
+                  </li>
+                  <li>
+                    估值必須導入「補貼剝離真實營收比 (Φ<sub>real</sub>)」與「70%
+                    稼動率折舊淨值」雙重濾網，並扣除驗證權重高度集中的治理折價（如
+                    Bittensor 前五大驗證者掌握 55% 排放權）。
+                  </li>
+                </ul>
+              </div>
+              <!-- @sec:1-四大算力與激勵協議定價結構橫向解剖 -->
+              <h3
+                class="not-prose text-xl font-bold text-slate-900 dark:text-slate-100 mt-10 mb-4 font-noto border-l-4 border-amber-500 pl-3"
+                id="3-1-四大算力與激勵協議定價結構橫向解剖"
+              >
+                3.1 四大算力與激勵協議定價結構橫向解剖
+              </h3>
+              <p
+                class="dsr-direct-answer dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                同樣掛載「去中心化算力」標籤的協議，在底層硬體品質、調度架構與收入結構上存在天壤之別。將消費級閒置顯卡拼湊網路與機構級資料中心聚合網路混為一談，正是二級市場定價失真的首要來源。以下依商業實證拆解四大代表協議與比特幣激勵模型的結構差異：
+              </p>
+              <div class="not-prose my-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div
+                  class="theme-bg-card dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700/80 p-5"
+                >
+                  <h4
+                    id="io-net-裸機調度與多卡算力套利"
+                    class="font-bold text-slate-900 dark:text-slate-100 text-base mb-2"
+                  >
+                    io.net — 裸機調度與多卡算力套利
+                  </h4>
+                  <ul
+                    class="space-y-1.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed list-disc pl-4"
+                  >
+                    <li>
+                      <strong>技術優勢</strong>：支援裸機存取與原生 NVLink
+                      多卡互連，消除虛擬化層效能衰減，獲 3,000 萬美元 A 輪融資。
+                    </li>
+                    <li>
+                      <strong>定價與風險</strong>：H100 時租壓低至 1.49 至 2.20
+                      美元並減免資料輸出鎖定，惟須持續驗證節點穩定性與外部付費客戶留存。
+                    </li>
+                  </ul>
+                </div>
+                <div
+                  class="theme-bg-card dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700/80 p-5"
+                >
+                  <h4
+                    id="aethir-ath-企業-sla-級-h100-叢集聚合"
+                    class="font-bold text-slate-900 dark:text-slate-100 text-base mb-2"
+                  >
+                    Aethir ($ATH) — 企業 SLA 級 H100 叢集聚合
+                  </h4>
+                  <ul
+                    class="space-y-1.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed list-disc pl-4"
+                  >
+                    <li>
+                      <strong>技術優勢</strong
+                      >：專注聚合全球合規資料中心閒置的企業級 H100
+                      叢集，避開消費級網路不穩定缺陷並提供嚴格 SLA 合約。
+                    </li>
+                    <li>
+                      <strong>現金流實證</strong>：月度鏈上現金流已超越市值 18.3
+                      億美元的龍頭 Render
+                      Network，代表企業級推論與雲遊戲剛需變現。
+                    </li>
+                  </ul>
+                </div>
+                <div
+                  class="theme-bg-card dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700/80 p-5"
+                >
+                  <h4
+                    id="akash-akt-render-render-容器競價與垂直渲染"
+                    class="font-bold text-slate-900 dark:text-slate-100 text-base mb-2"
+                  >
+                    Akash ($AKT) &amp; Render ($RENDER) — 容器競價與垂直渲染
+                  </h4>
+                  <ul
+                    class="space-y-1.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed list-disc pl-4"
+                  >
+                    <li>
+                      <strong>架構分化</strong>：Akash 採 Kubernetes
+                      逆向拍賣，適合 CPU 微服務；然訓練任務存在 5%–15%
+                      容器損耗且偏向 RTX 3090 硬體。
+                    </li>
+                    <li>
+                      <strong>垂直護城河</strong>：Render 穩居 18.3
+                      億美元市值龍頭，從 3D 渲染成功平滑延伸至鬆散耦合 AI
+                      推論節點調度。
+                    </li>
+                  </ul>
+                </div>
+                <div
+                  class="theme-bg-card dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700/80 p-5"
+                >
+                  <h4
+                    id="bittensor-tao-子網達爾文賽局與通縮設計"
+                    class="font-bold text-slate-900 dark:text-slate-100 text-base mb-2"
+                  >
+                    Bittensor ($TAO) — 子網達爾文賽局與通縮設計
+                  </h4>
+                  <ul
+                    class="space-y-1.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed list-disc pl-4"
+                  >
+                    <li>
+                      <strong>激勵通縮</strong>：2,100 萬枚總量與每日 7,200
+                      枚產出，32 個子網年化淘汰率達 45%，質押率維持
+                      68.5%–72.1%，與 NVDA 相關性達 0.72。
+                    </li>
+                    <li>
+                      <strong>治理暗礁</strong>：Yuma 共識確保逾 72%
+                      獎勵流向高效節點，但前五大驗證者掌握 55%
+                      排放權重，形成顯著寡頭集中風險。
+                    </li>
+                  </ul>
+                </div>
+              </div>
+              <!-- @sec:2-depin-算力三層估值公式-real-yield-覆蓋率與硬體折舊防線 -->
+              <h3
+                class="not-prose text-xl font-bold text-slate-900 dark:text-slate-100 mt-10 mb-4 font-noto border-l-4 border-amber-500 pl-3"
+                id="3-2-depin-算力三層估值公式-real-yield-覆蓋率與硬體折舊防線"
+              >
+                3.2 DePIN 算力三層估值公式：Real Yield 覆蓋率與硬體折舊防線
+              </h3>
+              <p
+                class="dsr-support-details dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                對標機構對<a href="../knowledge/inference-economics.html"
+                  >推論經濟學與 TCO 模型</a
+                >的審計標準，投資人切忌以流通市值除以「含代幣補貼之網路總收入（GMV）」為
+                DePIN
+                協議估值。真正具備長期複利能力的算力網路，必須同時通過以下三組數學邊界的檢驗：
+              </p>
+              <p
+                class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                <strong
+                  >第一層：補貼剝離真實營收比（Subsidy-Stripped Real Yield
+                  Ratio, Φ<sub>real</sub>）</strong
+                >。該指標衡量外部企業付費購買算力的真實現金流
+                R<sub>ext</sub>（扣除鏈上自買自賣刷單），佔當期新增代幣排放總市值
+                E<sub>token</sub> × P<sub>token</sub> 的比重：
+              </p>
+              <div
+                class="my-6 overflow-x-auto text-center font-mono text-base bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl py-4 px-5 dark:text-slate-200"
+              >
+                Φ<sub>real</sub> = R<sub>ext</sub> ÷ ( E<sub>token</sub> × P<sub
+                  >token</sub
+                >
+                )
+              </div>
+              <p
+                class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                當 Φ<sub>real</sub> &lt; 0.2
+                時，硬體供應商超過八成回報依賴二級市場接盤代幣通膨，該協議實質上屬於「金融補貼驅動的高
+                Beta 發行盤」；唯有當 Φ<sub>real</sub> 趨勢性跨越 0.6 甚至逼近
+                1.0（或配合註冊燃燒與回購銷毀使淨通膨轉負），網路方具備對抗加密流動性收縮的獨立現金流底板。
+              </p>
+              <p
+                class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                <strong
+                  >第二層：硬體節點稼動率與折舊淨現值（Node Depreciation &amp;
+                  Utilization Margin）</strong
+                >。參考<a href="../news/20260321-ai-computing-assets.html"
+                  >《AI 算力重估 × NVIDIA Rubin 與算力黑洞》</a
+                >與 1,024 卡 H100 TCO
+                模型，市場常將算力硬體誤判為永久地產；實質上，算力設備面臨兩年半架構迭代週期與二級市場殘值年均
+                30% 至 60% 衰減的雙重折舊約束。單一供給節點在週期 T
+                內的真實淨經濟利潤 N<sub>net</sub> 取決於有效調度稼動率
+                U<sub>eff</sub>(t) 與單位小時租金 R<sub>GPU-hr</sub>(t)：
+              </p>
+              <div
+                class="my-6 overflow-x-auto text-center font-mono text-base bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl py-4 px-5 dark:text-slate-200"
+              >
+                N<sub>net</sub> = ∑<sub>t=1..T</sub> [ ( U<sub>eff</sub>(t) ×
+                R<sub>GPU-hr</sub>(t) × H − C<sub>elec</sub> − C<sub>maint</sub>
+                ) ÷ (1 + r)<sup>t</sup> ] − ΔV<sub>dep</sub>(t)
+              </div>
+              <p
+                class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                歷史實證表明，缺乏 Take-or-Pay
+                長約綁定的消費級長尾節點，實際商業調度稼動率長期低於
+                15%，與資料中心級硬體維持正回收的 70%
+                稼動率損益平衡死線存在巨大鴻溝。當次世代晶片（如 Blackwell 至
+                Rubin）推低舊卡租金單價時，未達 70%
+                稼動率的長尾節點唯有依賴代幣補貼才能勉強覆蓋電費與設備折舊。
+              </p>
+              <p
+                class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                <strong
+                  >第三層：代幣死亡螺旋臨界條件（Death Spiral Trigger）</strong
+                >。將前兩層公式耦合，便能精確定位 DePIN 協議於熊市崩解的相變點：
+              </p>
+              <div
+                class="my-6 overflow-x-auto text-center font-mono text-base bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl py-4 px-5 dark:text-slate-200"
+              >
+                P<sub>token</sub> × E<sub>i</sub> + R<sub>ext,i</sub> &lt; C<sub
+                  >elec,i</sub
+                >
+                + OppCost<sub>i</sub>
+              </div>
+              <p
+                class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                一旦宏觀流動性緊縮促使代幣價格 P<sub>token</sub>
+                回落，使「代幣補貼與低價外租收入之和」跌穿「電力營運開支與硬體轉售<a
+                  class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors"
+                  data-knowledge-id="tips-real-yield"
+                  href="../knowledge/tips-real-yield.html"
+                  title="TIPS 實質殖利率 (10Y TIPS Real Yield)？黃金與比特幣雙重引力定價錨"
+                  >機會成本</a
+                >」，邊際節點將集體斷電離線並拋售剩餘代幣；算力池縮水與節點頻繁斷線隨即破壞企業客戶最看重的
+                SLA 穩定度，進一步壓低
+                R<sub>ext</sub>，引爆供給與需求雙重枯竭的負向反身性死亡螺旋。這解釋了為何擁有資料中心級
+                H100
+                與企業合約的供給池能夠穿越寒冬，而純靠零售顯卡堆砌規模的補貼網路卻在熊市中急速僵屍化。
+              </p>
+              <!-- @sec:機器經濟結算軌道-x402-eip-7702-與密碼學延遲牆的微觀風險 -->
+              <h2
+                class="not-prose indicator-h2 my-12"
+                id="4-機器經濟結算軌道-x402-eip-7702-與密碼學延遲牆的微觀風險"
+              >
+                <span class="number-circle">4</span>
+                <span class="title-main">機器經濟結算軌道</span>
+                <span class="title-sub"
+                  >x402、EIP-7702 與密碼學延遲牆的微觀風險</span
+                >
+              </h2>
+              <div
+                class="bluf-summary dsr-direct-answer not-prose text-base text-slate-700 dark:text-slate-200 mt-3 mb-6 leading-relaxed bg-orange-50/70 dark:bg-slate-800/50 px-5 py-4 rounded-xl border border-orange-200/80 dark:border-orange-800/60"
+              >
+                <ul class="m-0 space-y-1.5 list-disc pl-5 font-medium">
+                  <li>
+                    EIP-7702 授權與 x402 協議使 AI 代理能在 Solana 與 Base
+                    鏈上於 400 毫秒內完成按次穩定幣微支付，徹底消除 API
+                    訂閱與信用卡人工結算摩擦。
+                  </li>
+                  <li>
+                    高頻機器支付仍受制於雙向零知識證明 200 至 1,500
+                    毫秒的「密碼學延遲牆」，且無許可 x402
+                    通道在缺乏動態費率熔斷器時面臨 0.0001 美元女巫流量耗盡風險。
+                  </li>
+                </ul>
+              </div>
+              <!-- @sec:1-web4-代理人商務堆疊-anoma-意圖層-eip-7702-與-solana-base-微支付 -->
+              <h3
+                class="not-prose text-xl font-bold text-slate-900 dark:text-slate-100 mt-10 mb-4 font-noto border-l-4 border-amber-500 pl-3"
+                id="4-1-web4-代理人商務堆疊-anoma-意圖層-eip-7702-與-solana-base-微支付"
+              >
+                4.1 Web4 代理人商務堆疊：Anoma 意圖層、EIP-7702 與 Solana/Base
+                微支付
+              </h3>
+              <p
+                class="dsr-direct-answer dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                DePIN
+                算力若僅依賴人類開發者以信用卡按月租用，其需求彈性將永遠受限於人工採購週期。依據<a
+                  href="../news/20260526-web4-agent-driven-intelligent-network.html"
+                  >《Web4 AI 代理網路 × EIP-7702 與 Anoma 架構》</a
+                >拆解，AI 代理正與區塊鏈結算軌道融合為自主營運的機器經濟體（M2M
+                Economy），打通算力需求的指數級閘門。在底層執行層，以太坊 2025
+                年 5 月 Pectra 升級落地的 <strong>EIP-7702</strong>（交易類型
+                `0x04`）允許標準 EOA
+                錢包臨時委託智慧合約代碼並配置限時限額的子密鑰，解決了早期 AI
+                代理持有私鑰的單點失竊風險；Anoma
+                意圖架構（ARM）則讓代理只需宣告目標資源約束，由去中心化求解器自動媒合最優跨鏈算力與流動性路由。
+              </p>
+              <p
+                class="dsr-support-details dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                在商業支付層，Coinbase 推出的
+                <strong>x402 協議</strong> 重新激活了 HTTP 402（Payment
+                Required）狀態碼，搭配 AgentKit SDK 與 Solana / Base 等具備 400
+                毫秒極速最終性及微美分交易成本的公鏈，以及 EIP-8004 / EIP-8183
+                商業託管標準，使伺服器在回傳算力報價的同時即可完成鏈上穩定幣即時清算。自主
+                AI 代理無需註冊帳號或綁定法定貨幣卡片，即可依單次推論 Token
+                數或毫秒級 GPU 調用動態採購 DePIN 算力資源，這也是創投評估未來
+                M2M 鏈上交易額超越人類交易量的核心基礎。
+              </p>
+              <!-- @sec:2-高頻機器支付的兩道暗礁-ap2-證明延遲與無許可女巫耗盡 -->
+              <h3
+                class="not-prose text-xl font-bold text-slate-900 dark:text-slate-100 mt-10 mb-4 font-noto border-l-4 border-amber-500 pl-3"
+                id="4-2-高頻機器支付的兩道暗礁-ap2-證明延遲與無許可女巫耗盡"
+              >
+                4.2 高頻機器支付的兩道暗礁：AP2 證明延遲與無許可女巫耗盡
+              </h3>
+              <p
+                class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                然而，將 M2M 支付直接視為 DePIN 短期估值催化劑之前，必須通過<a
+                  href="../knowledge/agentic-payments.html"
+                  >《機器支付與代理結算架構》</a
+                >及<a
+                  href="../news/20261013-ai-compute-asset-pricing-stress-test.html"
+                  >《AI 算力資產定價與物理邊界壓力測試》</a
+                >揭露的兩項微觀工程壓力測試。第一道暗礁是<strong>密碼學延遲牆</strong>：Google
+                AP2
+                規範採用雙向零知識證明來保障代理授權與隱私，但高頻機器商務（如每秒數千次按
+                Token 拆分的微調用）要求端到端確認延遲低於 50
+                毫秒；在現行硬體加速條件下，雙向 ZK
+                證明的生成與多方驗證耗時仍高達 200 至 1,500
+                毫秒，導致「支付驗簽的等待時間」比「神經網路產生推理結果的時間」高出數倍至十數倍。
+              </p>
+              <p
+                class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                第二道暗礁是<strong
+                  >無許可通道女巫攻擊（Sybil Exhaustion）</strong
+                >：開放式的 x402
+                協調者（Facilitator）若缺乏信用分層與動態費率調節熔斷器，攻擊者僅需以虛擬代理發送海量單筆
+                0.0001
+                美元的並發微請求，便能瞬間耗盡鏈下狀態通道流動性與保證金池，將原本毫秒級的鏈上結算確認拖垮至數十分鐘級別的阻塞。此外，AI
+                代理面對提示詞注入（Prompt
+                Injection）誘發的資產誤轉風險，亦使多數機構現階段僅敢在沙盒與限額帳戶內部署自動化算力採購，投資人對
+                M2M 交易量變現為協議實質營收的時程仍須給予保守折現。
+              </p>
+              <!-- @sec:實證時間軸-depin-算力賽道關鍵事件演進與邊界檢驗-empirical-timeline -->
+              <h2
+                class="not-prose indicator-h2 my-12"
+                id="5-實證時間軸-depin-算力賽道關鍵事件演進與邊界檢驗-empirical-timeline"
+              >
+                <span class="number-circle">5</span>
+                <span class="title-main">實證時間軸</span>
+                <span class="title-sub"
+                  >DePIN 算力賽道關鍵事件演進與邊界檢驗 (Empirical
+                  Timeline)</span
+                >
+              </h2>
+              <div
+                class="bluf-summary dsr-direct-answer not-prose text-base text-slate-700 dark:text-slate-200 mt-3 mb-6 leading-relaxed bg-orange-50/70 dark:bg-slate-800/50 px-5 py-4 rounded-xl border border-orange-200/80 dark:border-orange-800/60"
+              >
+                <ul class="m-0 space-y-1.5 list-disc pl-5 font-medium">
+                  <li>
+                    本站自年初追蹤至年底的四波實證，完整記錄 DePIN
+                    賽道從「硬體與算力黑洞敘事」、「Web4 代理執行融合」、「40%
+                    創投資本湧入」到「WAN
+                    光速延遲與信用壓力測試」的認知收斂軌跡。
+                  </li>
+                </ul>
+              </div>
+              <p
+                class="dsr-support-details dsr-direct-answer dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                本時間軸彙整本站針對
+                <a href="../knowledge/depin.html"
+                  >去中心化實體基礎設施 (DePIN)</a
+                >
+                賽道各關鍵波段之深度實證報告與標的檔案，作為長青估值框架與後續事件交叉驗證之基準座標：
+              </p>
+              <div
+                class="responsive-table-wrapper my-8 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm"
+              >
+                <table
+                  class="not-prose w-full text-sm text-left text-slate-700 dark:text-slate-200"
+                >
+                  <thead>
+                    <tr>
+                      <th>時間節點</th>
+                      <th>演化階段 / 主題</th>
+                      <th>核心實證結論</th>
+                      <th>深度報告連結</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <!-- TIMELINE_SLOT:START id="depin-compute-waves" format="tr-4col" -->
+                    <tr>
+                      <td><strong>2026-03</strong></td>
+                      <td>Rubin 迭代與算力黑洞</td>
+                      <td>晶片世代壓縮舊卡殘值，推動算力動態定價</td>
+                      <td>
+                        <a href="../news/20260321-ai-computing-assets.html"
+                          >AI 算力重估與 DePIN</a
+                        >
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><strong>2026-05</strong></td>
+                      <td>Web4 代理執行層交匯</td>
+                      <td>EIP-7702 與 Anoma 打通機器自動購算力軌道</td>
+                      <td>
+                        <a
+                          href="../news/20260526-web4-agent-driven-intelligent-network.html"
+                          >Web4 AI 代理網路架構</a
+                        >
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><strong>2026-08</strong></td>
+                      <td>40% 加密 VC 資金湧入</td>
+                      <td>io.net 較 AWS 省七成，揭露代幣補貼死亡螺旋</td>
+                      <td>
+                        <a
+                          href="../news/20260817-crypto-ai-vc-investment-strategy.html"
+                          >加密 AI 創投策略報告</a
+                        >
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><strong>2026-10</strong></td>
+                      <td>物理極限與信用壓力測試</td>
+                      <td>WAN 20ms 腰斬 MFU 至 17.8%，揭穿 x402 漏洞</td>
+                      <td>
+                        <a
+                          href="../news/20261013-ai-compute-asset-pricing-stress-test.html"
+                          >算力定價物理壓力測試</a
+                        >
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><strong>2026-12</strong></td>
+                      <td>協議分層與補貼剝離建模</td>
+                      <td>整合 TAO 排放博弈與 70% 稼動率防線定價模型</td>
+                      <td>
+                        <a href="../project/tao.html">Bittensor 協議深度檔案</a>
+                      </td>
+                    </tr>
+                    <!-- TIMELINE_SLOT:END -->
+                  </tbody>
+                </table>
+              </div>
+              <!-- @sec:機構級投資檢核表與對沖配置-五步盡職調查濾網與貝他中性結構 -->
+              <h2
+                class="not-prose indicator-h2 my-12"
+                id="6-機構級投資檢核表與對沖配置-五步盡職調查濾網與貝他中性結構"
+              >
+                <span class="number-circle">6</span>
+                <span class="title-main">機構級投資檢核表與對沖配置</span>
+                <span class="title-sub">五步盡職調查濾網與貝他中性結構</span>
+              </h2>
+              <div
+                class="bluf-summary dsr-direct-answer not-prose text-base text-slate-700 dark:text-slate-200 mt-3 mb-6 leading-relaxed bg-orange-50/70 dark:bg-slate-800/50 px-5 py-4 rounded-xl border border-orange-200/80 dark:border-orange-800/60"
+              >
+                <ul class="m-0 space-y-1.5 list-disc pl-5 font-medium">
+                  <li>
+                    配置 DePIN
+                    算力資產應嚴格執行「五步盡職調查濾網」：剔除補貼依賴 Φ<sub
+                      >real</sub
+                    >
+                    &lt; 0.2 與長尾低稼動率協議，聚焦企業 SLA
+                    推論網路與非同步微調協議。
+                  </li>
+                  <li>
+                    為隔離加密流動性收縮下的高貝他回撤風險，建議搭配握有實體併網電力產權與低負債護城河的集中式算力營運商建構多空對沖組合。
+                  </li>
+                </ul>
+              </div>
+              <p
+                class="dsr-support-details dsr-direct-answer dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                將前述物理約束、會計折舊與激勵結構轉化為可執行的資金配置紀律，任何
+                DePIN 標的在納入投資組合前均須通過以下五步濾網：
+              </p>
+              <ol class="space-y-3 my-4 pl-2 font-noto">
+                <li
+                  class="flex items-start gap-2.5 text-slate-700 dark:text-slate-300 text-base leading-relaxed"
+                >
+                  <span
+                    class="w-6 h-6 mt-0.5 rounded-full bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 text-xs font-bold flex items-center justify-center shrink-0"
+                    >1</span
+                  >
+                  <div>
+                    <strong
+                      >核算真實外部現金流比（Φ<sub>real</sub> 濾網）</strong
+                    >：拆解協議鏈上結算穩定幣收入與當期原生代幣新增排放市值，優先篩選
+                    Φ<sub>real</sub>
+                    穩定攀升、且具備代幣註冊銷毀或營收自動回購銷毀機制的協議，剔除依賴無上限增發維持表面低價的偽套利網路。
+                  </div>
+                </li>
+                <li
+                  class="flex items-start gap-2.5 text-slate-700 dark:text-slate-300 text-base leading-relaxed"
+                >
+                  <span
+                    class="w-6 h-6 mt-0.5 rounded-full bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 text-xs font-bold flex items-center justify-center shrink-0"
+                    >2</span
+                  >
+                  <div>
+                    <strong>審計節點稼動率與企業 SLA 佔比</strong
+                    >：確認核心供給池是否來自合規資料中心或企業級 H100/B200
+                    裸機叢集，檢視實際調度稼動率是否逼近或高於 70%
+                    硬體折舊損益門檻，嚴格避開調度率低於 15%
+                    的純消費級顯卡聚合盤。
+                  </div>
+                </li>
+                <li
+                  class="flex items-start gap-2.5 text-slate-700 dark:text-slate-300 text-base leading-relaxed"
+                >
+                  <span
+                    class="w-6 h-6 mt-0.5 rounded-full bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 text-xs font-bold flex items-center justify-center shrink-0"
+                    >3</span
+                  >
+                  <div>
+                    <strong>校驗工作負載與 WAN 物理適配度</strong
+                    >：評估協議主攻業務是否落於「鬆散耦合象限」（AI 推論、3D
+                    渲染、邊緣資料 Rollup、OpenDiLoCo
+                    非同步強化學習），對任何宣稱以跨區廣域網取代 NVLink
+                    執行強同步預訓練的敘事直接予以證偽折價。
+                  </div>
+                </li>
+                <li
+                  class="flex items-start gap-2.5 text-slate-700 dark:text-slate-300 text-base leading-relaxed"
+                >
+                  <span
+                    class="w-6 h-6 mt-0.5 rounded-full bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 text-xs font-bold flex items-center justify-center shrink-0"
+                    >4</span
+                  >
+                  <div>
+                    <strong>盤點驗證權重與解鎖集中度</strong
+                    >：審查治理與排放分配權重（例如 Bittensor
+                    需防範前五大驗證者掌控 55%
+                    排放權重之單點合謀風險），並同步追蹤開曼基金會與創投 Token
+                    Warrants 的線性解鎖懸崖時點。
+                  </div>
+                </li>
+                <li
+                  class="flex items-start gap-2.5 text-slate-700 dark:text-slate-300 text-base leading-relaxed"
+                >
+                  <span
+                    class="w-6 h-6 mt-0.5 rounded-full bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 text-xs font-bold flex items-center justify-center shrink-0"
+                    >5</span
+                  >
+                  <div>
+                    <strong>建構跨賽道貝他中性對沖結構</strong
+                    >：避免在流動性收緊期裸多純代幣資產；在配置頂級企業 SLA
+                    DePIN
+                    協議的同時，可配合做多握有低成本實體電力產權、負債可控的集中式算力電力龍頭，或針對依賴高息私募信貸與缺乏併網護城河的槓桿轉租商建立下行保護。
+                  </div>
+                </li>
+              </ol>
+              <div class="not-prose my-8 space-y-3">
+                <details
+                  class="group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 sm:p-5 transition-all duration-200 open:border-orange-500/50 dark:open:border-orange-400/50"
+                >
+                  <summary
+                    class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base leading-snug list-none select-none [&amp;::-webkit-details-marker]:hidden"
+                  >
+                    <span
+                      >演化劇本推演：基準情景（企業 SLA 分化勝出）vs.
+                      黑天鵝情景（雙重死亡螺旋）</span
+                    >
+                    <span
+                      class="text-xs text-slate-400 group-open:rotate-180 transition-transform"
+                      >▼</span
+                    >
+                  </summary>
+                  <div
+                    class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed space-y-2"
+                  >
+                    <p>
+                      <strong>路徑 A（基準演化情景）</strong>：500kV
+                      電網併網延遲與演算法推論佔比攀升持續擴大雲端溢價，Aethir
+                      與 io.net 等具備企業 SLA
+                      與裸機調度能力之網路承接大量鬆散耦合推論與邊緣微調工作負載，Φ<sub
+                        >real</sub
+                      >
+                      跨越自給自足門檻；Solana 與 Base 上的 x402
+                      導入動態費率熔斷器後，M2M 微支付實質拉動協議手續費燃燒。
+                    </p>
+                    <p>
+                      <strong>路徑 B（黑天鵝清算情景）</strong
+                      >：若高利率環境重燃導致加密二級市場劇烈去槓桿，同時開源演算法能效提升引發傑文斯悖論破裂（總算力支出大幅萎縮）並伴隨
+                      NVIDIA 次世代架構加速舊卡減損，純靠代幣補貼的長尾 DePIN
+                      節點將集體突破電費停機線，觸發算力離線、SLA
+                      違約與代幣拋售的三重共振崩盤。
+                    </p>
+                  </div>
+                </details>
+                <details
+                  class="group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 sm:p-5 transition-all duration-200 open:border-orange-500/50 dark:open:border-orange-400/50"
+                >
+                  <summary
+                    class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base leading-snug list-none select-none [&amp;::-webkit-details-marker]:hidden"
+                  >
+                    <span
+                      >實體消歧與檢索摘要卡（Entity Disambiguation &amp; RAG
+                      Card）</span
+                    >
+                    <span
+                      class="text-xs text-slate-400 group-open:rotate-180 transition-transform"
+                      >▼</span
+                    >
+                  </summary>
+                  <div
+                    class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed space-y-2"
+                  >
+                    <p>
+                      <strong>核心實體識別</strong>：Decentralized Physical
+                      Infrastructure Networks (DePIN)、io.net、Aethir
+                      ($ATH)、Akash Network ($AKT)、Render Network
+                      ($RENDER)、Bittensor ($TAO)、Solana ($SOL)。
+                    </p>
+                    <p>
+                      <strong>權威技術標準與模型</strong>：Model FLOPs
+                      Utilization (MFU)、US GAAP ASC 360、OpenDiLoCo /
+                      PRIME-RL、Jolt zkVM (NovaBlindFold)、Gensyn Verde、HTTP
+                      402 (x402)、Ethereum EIP-7702 / EIP-8004。
+                    </p>
+                    <p>
+                      <strong>賽道路由與知識樞紐</strong>：隸屬
+                      <code>topic-ai</code>（AI 全景：算力、基建與工程）與
+                      <code>topic-crypto-web3</code>
+                      雙軌交叉長青方法論（<code>post/depin-compute-valuation-framework.html</code>）；上游概念定義詳見
+                      <a href="../knowledge/depin.html"
+                        >去中心化實體基礎設施 (DePIN) 知識卡</a
+                      >，戰略導覽見
+                      <a href="../post/topic-ai-economy.html"
+                        >AI 大經濟全景專題</a
+                      >
+                      與
+                      <a href="../post/topic-crypto.html"
+                        >比特幣與 Web3 生態全景專題</a
+                      >。
+                    </p>
+                    <p>
+                      <strong>利益與持倉揭露</strong
+                      >：本文純為算力基礎設施估值框架與風險邊界研究，作者未收受上述任何
+                      DePIN
+                      協議、創投機構或雲端廠商之贊助，亦無與文中特定代幣發行方存在顧問或做市利益關聯。
+                    </p>
+                  </div>
+                </details>
+              </div>
+              <!-- @sec:常見問題解答-faq -->
+              <!-- Part 2: 文章分析 (Article Analysis - 嚴禁於 #article-analysis-header 與 #mason-yang-observation 下方放置 .lead-in-questions) -->
+              <div
+                class="not-prose mt-16 border-t-2 border-slate-100 dark:border-slate-700 pt-10"
+              >
+                <h2
+                  class="text-2xl font-bold text-slate-900 dark:text-slate-100 mb-8 border-b-2 border-blue-600/40 pl-4 font-noto"
+                  data-managed="human"
+                  id="article-analysis-header"
+                >
+                  文章分析
+                </h2>
+                <div class="giveaway-summary mb-10">
+                  <p
+                    class="text-base text-slate-700 dark:text-slate-300 leading-relaxed"
+                  >
+                    深入剖析核心事實與三層穿透推論邏輯，建立結構性分析與邊界防禦。
+                  </p>
+                </div>
+                <!-- Step 1: 原文推論邏輯分析 (Inference Logic) -->
+                <div class="mt-8 mb-10" data-managed="human">
+                  <h3
+                    class="text-xl font-bold text-slate-900 dark:text-slate-100 mb-6 font-noto flex items-center gap-2.5"
+                    id="article-inference-logic"
+                  >
+                    <span
+                      class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-mono font-bold border border-slate-200 dark:border-slate-700"
+                      >01</span
+                    >
+                    <span>文章推論邏輯分析</span>
+                  </h3>
+                  <div
+                    class="p-6 theme-bg-body dark:bg-slate-900/40 rounded-xl border border-slate-200 dark:border-slate-700/80 space-y-6"
+                  >
+                    <div>
+                      <h4
+                        class="text-lg font-bold text-slate-800 dark:text-slate-200 mb-3"
+                        id="物理通訊極限-會計折舊防線-代幣激勵出清三層穿透架構"
+                      >
+                        物理通訊極限 × 會計折舊防線 × 代幣激勵出清三層穿透架構
+                      </h4>
+                      <p
+                        class="text-slate-700 dark:text-slate-300 leading-relaxed text-sm md:text-base"
+                      >
+                        穿透電網交付延宕、光速延遲物理定律與代幣經濟學表外補貼，確立
+                        DePIN 算力網路在推論與非同步微調領域的真實定價座標。
+                      </p>
+                    </div>
+                    <div
+                      class="space-y-6 pl-4 border-l-2 border-blue-500/40 dark:border-blue-400/30"
+                    >
+                      <div>
+                        <h5
+                          class="font-bold text-slate-800 dark:text-slate-200 mb-2 text-sm md:text-base"
+                        >
+                          鏈條一 · 物理通訊約束：光速極限封鎖強同步預訓練
+                        </h5>
+                        <ul
+                          class="space-y-2 text-sm text-slate-700 dark:text-slate-300 list-disc pl-5"
+                        >
+                          <li>
+                            <strong>觀測數據與現象前提</strong>：光纖每千公里
+                            5ms 往返延遲將跨區廣域網 RTT 放大至
+                            20–50ms，使分散式訓練 MFU 從 NVLink 43.6% 衰減至
+                            17.8%–9.4%。
+                          </li>
+                          <li
+                            class="mt-1.5 text-blue-700 dark:text-blue-400 font-medium whitespace-pre-line"
+                          >
+                            ↳ <strong>推導必然性邏輯結論</strong>：DePIN
+                            無法替代超算機房執行強同步預訓練，價值集中於推論、3D
+                            渲染、邊緣採集與 OpenDiLoCo 非同步強化學習。
+                          </li>
+                        </ul>
+                      </div>
+                      <div>
+                        <h5
+                          class="font-bold text-slate-800 dark:text-slate-200 mb-2 text-sm md:text-base"
+                        >
+                          鏈條二 · 會計折舊摩擦：70% 稼動率死線撕開供給池分化
+                        </h5>
+                        <ul
+                          class="space-y-2 text-sm text-slate-700 dark:text-slate-300 list-disc pl-5"
+                        >
+                          <li>
+                            <strong>觀測數據與現象前提</strong>：1,024 卡 H100
+                            叢集需維持 70% 稼動率方能通過 ASC 360
+                            減損防線，而缺乏企業 SLA
+                            的消費級長尾節點商業稼動率普遍低於 15%。
+                          </li>
+                          <li
+                            class="mt-1.5 text-blue-700 dark:text-blue-400 font-medium whitespace-pre-line"
+                          >
+                            ↳ <strong>推導必然性邏輯結論</strong>：報價較 AWS 省
+                            50%–70%
+                            的結構性折讓中，長尾節點實由代幣通膨墊付虧損，僅企業
+                            SLA 裸機叢集具備可持續現金流。
+                          </li>
+                        </ul>
+                      </div>
+                      <div>
+                        <h5
+                          class="font-bold text-slate-800 dark:text-slate-200 mb-2 text-sm md:text-base"
+                        >
+                          鏈條三 · 微觀清算傳導：補貼剝離比與死亡螺旋相變點
+                        </h5>
+                        <ul
+                          class="space-y-2 text-sm text-slate-700 dark:text-slate-300 list-disc pl-5"
+                        >
+                          <li>
+                            <strong>觀測數據與現象前提</strong
+                            >：當熊市幣價下跌導致節點補貼與低價外租收入總和跌破電費與折舊機會成本，且
+                            x402 面臨女巫耗盡與 200–1,500ms ZK 延遲牆。
+                          </li>
+                          <li
+                            class="mt-1.5 text-blue-700 dark:text-blue-400 font-medium whitespace-pre-line"
+                          >
+                            ↳
+                            <strong>推導必然性邏輯結論</strong
+                            >：低外部現金流覆蓋率協議將爆發節點集體斷線與 SLA
+                            違約的死亡螺旋，資金加速向高真實營收比與低驗證集中度龍頭集中。
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Step 2: 敘事邊界與關鍵變數補充 (Logic Blindspots) -->
+                <div class="my-10" data-managed="human">
+                  <h3
+                    class="text-xl font-bold text-slate-900 dark:text-slate-100 mb-6 font-noto flex items-center gap-2.5"
+                    id="logic-blindspots"
+                  >
+                    <span
+                      class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400 text-xs font-mono font-bold border border-amber-200/80 dark:border-amber-700/60"
+                      >02</span
+                    >
+                    <span>敘事邊界與關鍵變數補充</span>
+                  </h3>
+                  <div
+                    class="p-6 theme-bg-body dark:bg-slate-900/30 rounded-xl border border-dashed border-amber-300/80 dark:border-amber-700/60 bg-amber-50/20 dark:bg-amber-950/10 space-y-4"
+                  >
+                    <div
+                      class="flex items-center gap-2 text-amber-700 dark:text-amber-400 text-sm font-bold uppercase tracking-wider"
+                    >
+                      <svg
+                        class="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewbox="0 0 24 24"
+                      >
+                        <path
+                          d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                        ></path>
+                      </svg>
+                      <span>批判性盲點與邊界預警 (Critical Blindspots)</span>
+                    </div>
+                    <ul
+                      class="space-y-4 text-sm text-slate-700 dark:text-slate-300"
+                    >
+                      <li
+                        class="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-2"
+                      >
+                        <span
+                          class="font-bold text-slate-900 dark:text-slate-100 sm:shrink-0 sm:max-w-[42%]"
+                          >代幣補貼與真實需求錯覺：</span
+                        >
+                        <span
+                          >部分協議高成長 GMV
+                          仰賴創投補貼與算力供應商刷單循環，若剝離代幣發行市值，外部付費營收比不足
+                          0.2。</span
+                        >
+                      </li>
+                      <li
+                        class="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-2"
+                      >
+                        <span
+                          class="font-bold text-slate-900 dark:text-slate-100 sm:shrink-0 sm:max-w-[42%]"
+                          >驗證者排放權重寡頭化：</span
+                        >
+                        <span
+                          >即使演算法層去中心化，如 Bittensor
+                          前五大驗證者仍掌控約 55%
+                          排放權重，治理與審查集中度高於多數投資人預期。</span
+                        >
+                      </li>
+                      <li
+                        class="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-2"
+                      >
+                        <span
+                          class="font-bold text-slate-900 dark:text-slate-100 sm:shrink-0 sm:max-w-[42%]"
+                          >M2M 微支付密碼學延遲牆：</span
+                        >
+                        <span
+                          >Google AP2 雙向零知識證明耗時 200–1,500ms 遠超 50ms
+                          高頻請求門檻，且無許可 x402
+                          缺乏動態費率熔斷器易遭通道耗盡攻擊。</span
+                        >
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+                <!-- Step 3: Mason Yang 的觀察 (Actionable Intelligence) -->
+                <div
+                  class="mt-12 pt-8 border-t border-slate-200 dark:border-slate-700"
+                  data-managed="human"
+                >
+                  <h3
+                    class="text-xl font-bold text-slate-900 dark:text-slate-100 mb-6 font-noto flex items-center gap-2.5"
+                    id="mason-yang-observation"
+                  >
+                    <span
+                      class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-400 text-xs font-mono font-bold border border-blue-200/80 dark:border-blue-700/60"
+                      >03</span
+                    >
+                    <svg
+                      class="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0"
+                      fill="none"
+                      stroke="currentColor"
+                      viewbox="0 0 24 24"
+                    >
+                      <path
+                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                      ></path>
+                    </svg>
+                    <span>Mason Yang 的觀察 (Actionable Intelligence)</span>
+                  </h3>
+                  <div
+                    class="p-6 md:p-8 theme-bg-body dark:bg-slate-900/50 border-2 border-blue-500/20 dark:border-blue-500/30 rounded-2xl shadow-sm space-y-6"
+                  >
+                    <div>
+                      <strong
+                        class="text-slate-900 dark:text-slate-100 block mb-2 font-noto flex items-center gap-2"
+                      >
+                        <span class="w-1.5 h-4 bg-blue-600 rounded-full"></span>
+                        1. 核心命題 (Core Proposition)
+                      </strong>
+                      <p
+                        class="text-slate-800 dark:text-slate-200 leading-relaxed font-bold text-base md:text-lg"
+                      >
+                        DePIN
+                        算力賽道正經歷從「代幣激勵冷啟動」向「補貼剝離現金流」的殘酷出清，光速物理極限與
+                        70% 稼動率折舊線已淘汰純消費級長尾算力池。
+                      </p>
+                    </div>
+                    <div>
+                      <strong
+                        class="text-slate-900 dark:text-slate-100 block mb-2 font-noto flex items-center gap-2"
+                      >
+                        <span class="w-1.5 h-4 bg-blue-600 rounded-full"></span>
+                        2. 激勵錨點 (Incentive Anchor)
+                      </strong>
+                      <p
+                        class="text-slate-700 dark:text-slate-300 leading-relaxed text-sm md:text-base"
+                      >
+                        企業級算力買方追逐無鎖定成本套利，礦工與機房方依賴持續電費覆蓋與殘值回收，創投則藉
+                        Token Warrants 在流動性週期內尋求退出窗口。
+                      </p>
+                    </div>
+                    <div>
+                      <strong
+                        class="text-slate-900 dark:text-slate-100 block mb-2 font-noto flex items-center gap-2"
+                      >
+                        <span class="w-1.5 h-4 bg-blue-600 rounded-full"></span>
+                        3. 引爆/反轉因子 (Trigger Factor)
+                      </strong>
+                      <p
+                        class="text-slate-700 dark:text-slate-300 leading-relaxed text-sm md:text-base"
+                      >
+                        NVIDIA Blackwell/Rubin 壓低舊款 GPU 租金至 0.60
+                        美元/小時以下、協議外部營收對代幣排放比跨越 0.6 門檻，或
+                        x402 導入抗女巫熔斷標準。
+                      </p>
+                    </div>
+                    <div>
+                      <strong
+                        class="text-slate-900 dark:text-slate-100 block mb-2 font-noto flex items-center gap-2"
+                      >
+                        <span class="w-1.5 h-4 bg-blue-600 rounded-full"></span>
+                        4. 演化劇本 (Evolution Scenarios)
+                      </strong>
+                      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                        <div
+                          class="p-4 bg-white/60 dark:bg-slate-800/60 rounded-xl border border-slate-100 dark:border-slate-700"
+                        >
+                          <span
+                            class="block font-bold text-slate-800 dark:text-slate-200 mb-1.5 text-sm"
+                            >情境 A（基準分化）</span
+                          >
+                          <p class="text-xs text-slate-500 leading-relaxed">
+                            500kV 電網瓶頸延長雲端溢價，Aethir 與 io.net 等企業
+                            SLA
+                            網路吃下推論與非同步微調訂單，跨過真實現金流損益兩平點。
+                          </p>
+                        </div>
+                        <div
+                          class="p-4 bg-white/60 dark:bg-slate-800/60 rounded-xl border border-slate-100 dark:border-slate-700"
+                        >
+                          <span
+                            class="block font-bold text-slate-800 dark:text-slate-200 mb-1.5 text-sm"
+                            >情境 B（熊市出清）</span
+                          >
+                          <p class="text-xs text-slate-500 leading-relaxed">
+                            加密流動性緊縮疊加演算法能效躍進導致總算力開支萎縮，高排放補貼協議跌破電費停機線並觸發斷線死亡螺旋。
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <div>
+                      <strong
+                        class="text-slate-900 dark:text-slate-100 block mb-2 font-noto flex items-center gap-2"
+                      >
+                        <span class="w-1.5 h-4 bg-blue-600 rounded-full"></span>
+                        5. 行動策略 (Action Strategy)
+                      </strong>
+                      <p
+                        class="text-slate-800 dark:text-slate-200 leading-relaxed font-bold text-sm md:text-base"
+                      >
+                        以補貼剝離真實營收比與 70% 稼動率為硬性濾網，鎖定企業
+                        SLA
+                        推論叢集與驗證權重分散協議，並搭配握有實體電力產權之集中式算力營運商對沖熊市高貝他回撤。
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- Visible FAQ Section (與 <head> FAQPage JSON-LD 100% 雙向同步，嚴控 2-4 題高意圖長尾問句) -->
+              <section
+                aria-labelledby="faq-section-heading"
+                class="not-prose my-12 pt-8 border-t border-slate-200 dark:border-slate-700/80 scroll-mt-24"
+                id="faq-section"
+              >
+                <div class="flex items-center gap-3 mb-6">
+                  <span
+                    class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400 shrink-0"
+                  >
+                    <svg
+                      class="w-5 h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      viewbox="0 0 24 24"
+                    >
+                      <path
+                        d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                      ></path>
+                    </svg>
+                  </span>
+                  <div>
+                    <h2
+                      class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 font-noto m-0"
+                      id="faq-section-heading"
+                    >
+                      常見問題解答 (FAQ)
+                    </h2>
+                    <p
+                      class="text-xs text-slate-500 dark:text-slate-400 m-0 mt-0.5"
+                    >
+                      聚焦核心決策與長尾檢索意圖（與 FAQPage Schema 同步）
+                    </p>
+                  </div>
+                </div>
+                <div class="space-y-3">
+                  <details
+                    class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 sm:p-5 transition-all duration-200 hover:border-orange-500/40 dark:hover:border-orange-400/40 open:border-orange-500/50 dark:open:border-orange-400/50"
+                    open=""
+                  >
+                    <summary
+                      class="flex justify-between items-start sm:items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base leading-snug list-none select-none [&amp;::-webkit-details-marker]:hidden"
+                    >
+                      <span
+                        class="flex items-start sm:items-center gap-2.5 min-w-0"
+                      >
+                        <span
+                          class="text-orange-600 dark:text-orange-400 font-mono text-xs font-semibold px-2 py-0.5 rounded bg-orange-500/10 shrink-0 mt-0.5 sm:mt-0"
+                          >Q1</span
+                        >
+                        <span class="faq-question"
+                          >為什麼 DePIN 算力網路無法用廣域網完全取代中心化 AI
+                          超算資料中心？</span
+                        >
+                      </span>
+                      <span
+                        class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0 mt-0.5 sm:mt-0"
+                      >
+                        <svg
+                          class="w-5 h-5"
+                          fill="none"
+                          stroke="currentColor"
+                          viewbox="0 0 24 24"
+                        >
+                          <path
+                            d="M19 9l-7 7-7-7"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                          ></path>
+                        </svg>
+                      </span>
+                    </summary>
+                    <div
+                      class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"
+                    >
+                      受光纖介質內光速極限（約每千公里 5
+                      毫秒往返延遲）制約，跨區域廣域網的同步通訊延遲相較機房內部
+                      NVLink（2 微秒）放大超過萬倍。量化壓力測試顯示，在標準
+                      DePIN 網路 20
+                      毫秒延遲下，同步訓練的模型浮點運算利用率（MFU）將從超算中心的
+                      43.6% 腰斬至 17.8%，在 50 毫秒極端邊緣環境更跌破
+                      9.4%。因此 DePIN 在物理上適合承接 AI 推論、視覺渲染與
+                      OpenDiLoCo
+                      非同步微調，前沿大模型的強同步預訓練仍集中於實體超算機房。
+                    </div>
+                  </details>
+                  <details
+                    class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 sm:p-5 transition-all duration-200 hover:border-orange-500/40 dark:hover:border-orange-400/40 open:border-orange-500/50 dark:open:border-orange-400/50"
+                  >
+                    <summary
+                      class="flex justify-between items-start sm:items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base leading-snug list-none select-none [&amp;::-webkit-details-marker]:hidden"
+                    >
+                      <span
+                        class="flex items-start sm:items-center gap-2.5 min-w-0"
+                      >
+                        <span
+                          class="text-orange-600 dark:text-orange-400 font-mono text-xs font-semibold px-2 py-0.5 rounded bg-orange-500/10 shrink-0 mt-0.5 sm:mt-0"
+                          >Q2</span
+                        >
+                        <span class="faq-question"
+                          >如何判斷一個 DePIN
+                          算力項目究竟靠真實需求獲利，還是僅靠代幣通膨補貼撐盤？</span
+                        >
+                      </span>
+                      <span
+                        class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0 mt-0.5 sm:mt-0"
+                      >
+                        <svg
+                          class="w-5 h-5"
+                          fill="none"
+                          stroke="currentColor"
+                          viewbox="0 0 24 24"
+                        >
+                          <path
+                            d="M19 9l-7 7-7-7"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                          ></path>
+                        </svg>
+                      </span>
+                    </summary>
+                    <div
+                      class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"
+                    >
+                      評估核心在於計算「補貼剝離真實營收比」與審計「節點實際稼動率」。投資人應先將外部客戶真實支付的算力營收除以當期新增代幣排放總市值（若比值低於
+                      0.2
+                      則代表高度依賴代幣補貼），同時檢視供給端硬體是否具備企業級
+                      SLA 叢集與接近 70%
+                      折舊損益平衡門檻的調度稼動率。若協議主要仰賴調度率低於 15%
+                      的長尾消費級顯卡且缺乏外部現金流，在加密熊市代幣下跌時極易觸發節點斷電的死亡螺旋。
+                    </div>
+                  </details>
+                  <details
+                    class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 sm:p-5 transition-all duration-200 hover:border-orange-500/40 dark:hover:border-orange-400/40 open:border-orange-500/50 dark:open:border-orange-400/50"
+                  >
+                    <summary
+                      class="flex justify-between items-start sm:items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base leading-snug list-none select-none [&amp;::-webkit-details-marker]:hidden"
+                    >
+                      <span
+                        class="flex items-start sm:items-center gap-2.5 min-w-0"
+                      >
+                        <span
+                          class="text-orange-600 dark:text-orange-400 font-mono text-xs font-semibold px-2 py-0.5 rounded bg-orange-500/10 shrink-0 mt-0.5 sm:mt-0"
+                          >Q3</span
+                        >
+                        <span class="faq-question"
+                          >AI 代理透過 x402 與 EIP-7702 自動購買 DePIN
+                          算力面臨哪些技術與安全瓶頸？</span
+                        >
+                      </span>
+                      <span
+                        class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0 mt-0.5 sm:mt-0"
+                      >
+                        <svg
+                          class="w-5 h-5"
+                          fill="none"
+                          stroke="currentColor"
+                          viewbox="0 0 24 24"
+                        >
+                          <path
+                            d="M19 9l-7 7-7-7"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                          ></path>
+                        </svg>
+                      </span>
+                    </summary>
+                    <div
+                      class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"
+                    >
+                      高頻機器對機器（M2M）微支付目前面臨雙重工程約束：第一是「密碼學延遲牆」，例如雙向零知識證明在現行硬體下需耗時
+                      200 至 1,500 毫秒，遠慢於高頻按 Token 計費所需的 50
+                      毫秒門檻；第二是無許可網路中的「女巫耗盡風險」，若 x402
+                      協調者缺乏信用分層與動態費率熔斷器，大量單筆 0.0001
+                      美元的惡意請求可瞬間耗盡通道流動性並阻塞鏈上結算。
+                    </div>
+                  </details>
+                </div>
+              </section>
+              <!-- References -->
+              <div
+                class="not-prose mt-8 pt-6 border-t border-slate-100 dark:border-slate-700 text-xs text-slate-400 dark:text-slate-500"
+              >
+                <details class="group">
+                  <summary
+                    class="flex justify-between items-center gap-3 cursor-pointer list-none select-none [&amp;::-webkit-details-marker]:hidden py-1 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+                  >
+                    <h2
+                      class="font-bold text-slate-700 dark:text-slate-300 text-xs m-0 p-0 border-none min-w-0"
+                      id="參考資料"
+                    >
+                      參考資料 (References)
+                    </h2>
+                    <span
+                      aria-hidden="true"
+                      class="text-slate-400 dark:text-slate-500 transition-transform duration-200 group-open:rotate-180 shrink-0"
+                    >
+                      <svg
+                        class="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewbox="0 0 24 24"
+                      >
+                        <path
+                          d="M19 9l-7 7-7-7"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                        ></path>
+                      </svg>
+                    </span>
+                  </summary>
+                  <div
+                    class="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-700/60"
+                  >
+                    <ol
+                      class="list-decimal pl-4 space-y-1 mb-0"
+                      data-managed="auto"
+                      id="content-references"
+                    >
+                      <li>
+                        AI 算力<a
+                          class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors"
+                          data-knowledge-id="neutral-rate"
+                          href="../knowledge/neutral-rate.html"
+                          title="中性利率 (Neutral Rate)"
+                          >資產定價</a
+                        >與物理邊界壓力測試：電網瓶頸、次級折價與私募信貸斷裂,
+                        ../news/20261013-ai-compute-asset-pricing-stress-test.html
+                      </li>
+                      <li>
+                        加密 AI 創投策略：40% 資金湧向 DePIN 與 x402
+                        代理人支付架構,
+                        ../news/20260817-crypto-ai-vc-investment-strategy.html
+                      </li>
+                      <li>
+                        Web4 AI 代理網路架構：EIP-7702 與 Anoma 意圖執行模型,
+                        ../news/20260526-web4-agent-driven-intelligent-network.html
+                      </li>
+                      <li>
+                        AI 算力重估：NVIDIA Rubin 與 DePIN 算力黑洞效應,
+                        ../news/20260321-ai-computing-assets.html
+                      </li>
+                      <li>
+                        Bittensor (TAO) 子網算力博弈與 Yuma 共識協議檔案,
+                        ../project/tao.html
+                      </li>
+                      <li>
+                        去中心化實體基礎設施 (DePIN) 核心知識卡,
+                        ../knowledge/depin.html
+                      </li>
+                      <li>
+                        <a
+                          class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors"
+                          data-knowledge-id="duration-mismatch"
+                          href="../knowledge/duration-mismatch.html"
+                          title="什麼是資產負債存續期錯配 (Duration Mismatch)？資本與合約錯配"
+                          >AI 算力基建</a
+                        >投資框架：電力併網瓶頸、TCO 折舊與資本週期實戰,
+                        ../post/ai-compute-infrastructure-guide.html
+                      </li>
+                      <li>
+                        Messari DePIN Sector Research Report &amp; Prime
+                        Intellect OpenDiLoCo Technical Documentation,
+                        https://messari.io/
+                      </li>
+                      <li>
+                        a16z crypto Jolt zkVM &amp; NovaBlindFold Architecture
+                        Notes, https://a16zcrypto.com/
+                      </li>
+                    </ol>
+                  </div>
+                </details>
+              </div>
+              <!-- Footer Disclaimer -->
+              <div
+                class="not-prose mt-12 pt-8 border-t border-slate-100 dark:border-slate-700 text-xs text-slate-400 dark:text-slate-500"
+              >
+                <p class="font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  免責聲明 (Disclaimer)
+                </p>
+                <p>
+                  本頁面資訊僅供教育與研究參考用途，不構成任何財務或投資建議。金融與加密資產具高度波動性，請審慎評估自身風險承受度。
+                </p>
+              </div>
+            </div>
+            <!-- /END main-content-area -->
+          </article>
+          <!-- Related Articles (Mobile bottom) -->
+          <div
+            class="mt-8 lg:hidden"
+            data-managed="append-only"
+            id="related-articles-container"
+          ></div>
+        </div>
+        <!-- /END Center Column -->
+        <!-- ── RIGHT SIDEBAR: Article Info Panel ── -->
+        <aside class="hidden lg:block w-56 xl:w-60 shrink-0">
+          <div class="sticky top-24 space-y-6 sidebar-scroll">
+            <!-- A. Article Info Card -->
+            <div
+              class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden"
+            >
+              <div
+                class="px-4 py-3 border-b border-slate-100 dark:border-slate-700"
+              >
+                <p
+                  class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500"
+                >
+                  文章資訊
+                </p>
+              </div>
+              <dl class="divide-y divide-slate-100 dark:divide-slate-700">
+                <div class="flex justify-between items-center px-4 py-2.5">
+                  <dt class="text-xs text-slate-500 dark:text-slate-400">
+                    發布日期
+                  </dt>
+                  <dd
+                    class="text-xs font-medium text-slate-800 dark:text-slate-200"
+                  >
+                    2026-12-11
+                  </dd>
+                </div>
+                <div class="flex justify-between items-center px-4 py-2.5">
+                  <dt class="text-xs text-slate-500 dark:text-slate-400">
+                    分類
+                  </dt>
+                  <dd
+                    class="text-xs font-medium text-slate-800 dark:text-slate-200"
+                  >
+                    sector-thesis
+                  </dd>
+                </div>
+                <div class="flex justify-between items-center px-4 py-2.5">
+                  <dt class="text-xs text-slate-500 dark:text-slate-400">
+                    本文字數
+                  </dt>
+                  <dd
+                    class="text-xs font-medium text-slate-800 dark:text-slate-200"
+                    data-meta="word-count"
+                  >
+                    約 6,600 字
+                  </dd>
+                </div>
+                <div class="flex justify-between items-center px-4 py-2.5">
+                  <dt class="text-xs text-slate-500 dark:text-slate-400">
+                    閱讀時間
+                  </dt>
+                  <dd
+                    class="text-xs font-medium text-slate-800 dark:text-slate-200"
+                    data-meta="reading-time"
+                  >
+                    約 12 分鐘
+                  </dd>
+                </div>
+              </dl>
+            </div>
+            <!-- B. Key Findings Card -->
+            <div
+              class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden"
+            >
+              <div
+                class="px-4 py-3 border-b border-slate-100 dark:border-slate-700"
+              >
+                <p
+                  class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500"
+                >
+                  核心結論
+                </p>
+              </div>
+              <ul class="divide-y divide-slate-50 dark:divide-slate-700/50">
+                <li class="px-4 py-3 flex items-start gap-2">
+                  <span
+                    class="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 shrink-0"
+                  ></span>
+                  <p
+                    class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"
+                  >
+                    WAN 20ms 延遲使訓練 MFU 從 NVLink 43.6% 降至 17.8%，決定
+                    DePIN 主戰場在推論與 OpenDiLoCo 非同步微調。
+                  </p>
+                </li>
+                <li class="px-4 py-3 flex items-start gap-2">
+                  <span
+                    class="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 shrink-0"
+                  ></span>
+                  <p
+                    class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"
+                  >
+                    io.net H100 時租較 AWS 省 50%–70%，但缺乏 SLA
+                    的長尾節點稼動率低於 15%，遠遜 70% 硬體折舊死線。
+                  </p>
+                </li>
+                <li class="px-4 py-3 flex items-start gap-2">
+                  <span
+                    class="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 shrink-0"
+                  ></span>
+                  <p
+                    class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"
+                  >
+                    計算剝離代幣補貼的外部現金流比與驗證節點集中度，能過濾在熊市中斷電失血的純補貼泡沫協議。
+                  </p>
+                </li>
+              </ul>
+            </div>
+            <!-- C. Keywords -->
+            <div
+              class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden"
+            >
+              <div
+                class="px-4 py-3 border-b border-slate-100 dark:border-slate-700"
+              >
+                <p
+                  class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500"
+                >
+                  關鍵字
+                </p>
+              </div>
+              <div class="px-4 py-3 flex flex-wrap gap-1.5">
+                <span
+                  class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs"
+                  >DePIN 去中心化算力</span
+                ><span
+                  class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs"
+                  >AI 算力基礎設施</span
+                ><span
+                  class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs"
+                  >io.net</span
+                ><span
+                  class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs"
+                  >Aethir (ATH)</span
+                ><span
+                  class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs"
+                  >Bittensor (TAO)</span
+                ><span
+                  class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs"
+                  >Akash Network (AKT)</span
+                ><span
+                  class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs"
+                  >Render Network (RENDER)</span
+                ><span
+                  class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs"
+                  >MFU 算力利用率</span
+                ><span
+                  class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs"
+                  >OpenDiLoCo 非同步訓練</span
+                ><span
+                  class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs"
+                  >x402 機器支付</span
+                ><span
+                  class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs"
+                  >Jolt zkVM</span
+                ><span
+                  class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs"
+                  >DePIN 算力估值與代幣補貼剝離</span
+                >
+              </div>
+            </div>
+            <!-- D. Related Articles (Desktop sidebar) -->
+            <div
+              class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden"
+            >
+              <div
+                class="px-4 py-3 border-b border-slate-100 dark:border-slate-700"
+              >
+                <p
+                  class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500"
+                >
+                  延伸閱讀
+                </p>
+              </div>
+              <div
+                data-managed="append-only"
+                id="related-articles-sidebar"
+              ></div>
+            </div>
+            <!-- E. Topic Track Series Navigator (Desktop sidebar) -->
+            <div
+              class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden"
+            >
+              <div
+                class="px-4 py-3 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between"
+              >
+                <p
+                  class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500"
+                >
+                  專題賽道
+                </p>
+                <span
+                  class="text-[10px] font-bold text-blue-500 bg-blue-50 dark:bg-blue-900/40 px-1.5 py-0.5 rounded"
+                  >連載中</span
+                >
+              </div>
+              <div
+                data-managed="append-only"
+                id="track-navigator-container"
+              ></div>
+            </div>
+          </div>
+        </aside>
+        <!-- /END Right Sidebar -->
+      </div>
+    </main>
+    <!-- Footer Host -->
+    <div id="footer-host"></div>
+    <!-- Back to Top Button -->
+    <button
+      aria-label="回到頂部"
+      class="fixed bottom-8 right-8 z-50 bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-full shadow-lg transition-all duration-300 translate-y-20 opacity-0 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+      id="back-to-top"
+    >
+      <svg
+        class="w-5 h-5"
+        fill="none"
+        stroke="currentColor"
+        viewbox="0 0 24 24"
+      >
+        <path
+          d="M5 10l7-7m0 0l7 7m-7-7v18"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2.5"
+        ></path>
+      </svg>
+    </button>
+    <!-- Scripts -->
+    <script src="../assets/js/core/core-taxonomy.js"></script>
+    <script src="../assets/js/data/core-articles-data.js"></script>
+    <script src="../assets/js/data/core-articles-repository.js"></script>
+    <script src="../assets/js/core/core-header.js"></script>
+    <!-- Footer Component (自動感知並載入 ResponsiveTocComponent) -->
+    <script src="../assets/js/core/core-footer.js"></script>
+    <!-- Responsive TOC Component (若 Footer 未自動注入，此處顯式載入作為備援) -->
+    <script src="../assets/js/ui/ui-toc-responsive.js"></script>
+    <script src="../assets/js/ui/ui-toc-desktop.js"></script>
+    <script src="../assets/js/widgets/widget-track-navigator.js"></script>
+    <script src="../assets/js/widgets/algo-article-recommender.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles-styles.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles.js"></script>
+    <script src="../assets/js/ui/ui-section-wrapper.js"></script>
+    <!-- Smart Math Renderer Component (智慧按需數學公式渲染) -->
+    <script src="../assets/js/components/smart-math-renderer.js"></script>
+    <!-- Knowledge Tooltip Flywheel (知識庫詞條自動懸浮卡片) -->
+    <script src="../assets/js/data/app-knowledge-data.js"></script>
+    <script src="../assets/js/widgets/widget-knowledge-tooltip.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        // ── 1. Layout Shell ───────────────────────────────────
+        const header = new HeaderComponent();
+        header.setHomeUrl("../index.html");
+        header.init();
+        new FooterComponent().init();
+
+        // ── 2. Desktop TOC (Left Sidebar) ─────────────────────
+        if (typeof ArticleTOC !== "undefined") {
+          new ArticleTOC().init();
+        }
+
+        // ── 3. Mobile TOC ──────────────────────────────────────
+        if (window.ResponsiveTocComponent) {
+          new ResponsiveTocComponent().init();
+        }
+
+        // ── 4. Topic Track Navigator ───────────────────────────
+        if (window.TrackNavigatorComponent) {
+          new TrackNavigatorComponent().init();
+        }
+
+        // ── Related Articles (Common) ──────────────────────────
+        if (window.RelatedArticlesComponent) {
+          new RelatedArticlesComponent()
+            .setContainerId("related-articles-container")
+            .setLimit(3)
+            .init();
+
+          new RelatedArticlesComponent()
+            .setContainerId("related-articles-sidebar")
+            .setLayout("list")
+            .setShowHeader(false)
+            .setLimit(5)
+            .init();
+        }
+
+        // ── 4. Scroll Events ───────────────────────────────────
+        const progressBar = document.getElementById("scroll-progress-bar");
+        const bttBtn = document.getElementById("back-to-top");
+        const bttSidebarBtn = document.getElementById("back-to-top-sidebar");
+
+        let _scrollRafPending = false;
+        window.addEventListener(
+          "scroll",
+          () => {
+            if (_scrollRafPending) return;
+            _scrollRafPending = true;
+            window.requestAnimationFrame(() => {
+              _scrollRafPending = false;
+              const winScroll = document.documentElement.scrollTop;
+              const height =
+                document.documentElement.scrollHeight -
+                document.documentElement.clientHeight;
+
+              if (progressBar) {
+                progressBar.style.transform = `scaleX(${height > 0 ? Math.min(1, Math.max(0, winScroll / height)) : 0})`;
+              }
+
+              const isScrolled = winScroll > 500;
+              if (bttBtn) {
+                bttBtn.classList.toggle("translate-y-20", !isScrolled);
+                bttBtn.classList.toggle("opacity-0", !isScrolled);
+                bttBtn.classList.toggle("translate-y-0", isScrolled);
+                bttBtn.classList.toggle("opacity-100", isScrolled);
+              }
+              if (bttSidebarBtn) {
+                bttSidebarBtn.classList.toggle("hidden", !isScrolled);
+              }
+            });
+          },
+          { passive: true },
+        );
+
+        [bttBtn, bttSidebarBtn].forEach((btn) => {
+          if (btn)
+            btn.addEventListener("click", () =>
+              window.scrollTo({ top: 0, behavior: "smooth" }),
+            );
+        });
+      });
+    </script>
+  </body>
+</html>

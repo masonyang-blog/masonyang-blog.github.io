@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script>
+        if (window.location.hostname === "masonyang-blog.github.io") {
+            const gtagScript = document.createElement("script");
+            gtagScript.async = true;
+            gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-4RKTYWVLXN";
+            document.head.appendChild(gtagScript);
+
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            gtag("js", new Date());
+            gtag("config", "G-4RKTYWVLXN");
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/brand/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/brand/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+
+    <title>什麼是 SIR 模型與基本再生數 (R0)？病毒傳播與引爆點臨界線</title>
+    <meta property="og:title" content="什麼是 SIR 模型與基本再生數 (R0)？病毒傳播與引爆點臨界線">
+    <meta name="twitter:title" content="什麼是 SIR 模型與基本再生數 (R0)？病毒傳播與引爆點臨界線">
+    <meta name="description" content="SIR 傳染病模型透過傳播率 β 與恢復率 γ 定義基本再生數 R0 = β / γ，揭示資訊與文化擴散的真正臨界生死線在於 R0 = 1，而非單次行銷曝光的起始規模。">
+    <meta property="og:description" content="SIR 傳染病模型透過傳播率 β 與恢復率 γ 定義基本再生數 R0 = β / γ，揭示資訊與文化擴散的真正臨界生死線在於 R0 = 1，而非單次行銷曝光的起始規模。">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://masonyang-blog.github.io/knowledge/sir-model-r0.html">
+    <meta name="keywords" content="SIR 模型, 基本再生數, R0, 病毒係數, 引爆點, 口碑飛輪, 知識百科">
+    <meta name="category" content="knowledge">
+    <meta name="topic" content="topic-personal">
+    <meta name="tags" content="mental-models, network-effects, viral-growth">
+    <link rel="canonical" href="https://masonyang-blog.github.io/knowledge/sir-model-r0.html">
+
+    <!-- Theme Core (Must be first to prevent FOUC) -->
+    <script src="../assets/js/core/core-theme.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#15202e' }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+
+    <!-- Custom Styles (Zero-Build Relative Paths) -->
+    <link rel="stylesheet" href="../assets/css/custom-tokens.css">
+    <link rel="stylesheet" href="../assets/css/custom-typography.css">
+    <link rel="stylesheet" href="../assets/css/custom-layout.css">
+    <link rel="stylesheet" href="../assets/css/custom-components.css">
+    <link rel="stylesheet" href="../assets/css/custom-article.css">
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        html { scroll-behavior: smooth; }
+        h2[id], h3[id], section[id] { scroll-margin-top: 6rem; }
+        .toc-sidebar::-webkit-scrollbar { width: 4px; }
+        .toc-sidebar::-webkit-scrollbar-track { background: transparent; }
+        .toc-sidebar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 2px; }
+
+        body[data-domain="neuro"] {
+            --domain-badge-bg: #ccfbf1;
+            --domain-badge-fg: #0f766e;
+            --domain-card-bg: rgba(240, 253, 250, 0.75);
+            --domain-card-border: rgba(94, 234, 212, 0.85);
+            --domain-accent-text: #0f766e;
+            --domain-ymyl-bg: #f8fafc;
+            --domain-ymyl-border: #e2e8f0;
+            --domain-ymyl-fg: #475569;
+        }
+        html.dark body[data-domain="neuro"] {
+            --domain-badge-bg: rgba(19, 78, 74, 0.5);
+            --domain-badge-fg: #5eead4;
+            --domain-card-bg: rgba(15, 23, 42, 0.7);
+            --domain-card-border: rgba(20, 184, 166, 0.55);
+            --domain-accent-text: #2dd4bf;
+            --domain-ymyl-bg: rgba(15, 23, 42, 0.55);
+            --domain-ymyl-border: #334155;
+            --domain-ymyl-fg: #94a3b8;
+        }
+        .domain-pill { background-color: var(--domain-badge-bg); color: var(--domain-badge-fg); }
+        .bluf-card { background-color: var(--domain-card-bg); border-color: var(--domain-card-border); }
+        .domain-accent-label { color: var(--domain-accent-text); }
+        .ymyl-banner { background-color: var(--domain-ymyl-bg); border-color: var(--domain-ymyl-border); color: var(--domain-ymyl-fg); }
+    </style>
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "TechArticle",
+        "DefinedTerm"
+      ],
+      "@id": "https://masonyang-blog.github.io/knowledge/sir-model-r0.html#article",
+      "isPartOf": {
+        "@id": "https://masonyang-blog.github.io/#website"
+      },
+      "author": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "publisher": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "headline": "SIR 傳染病模型與基本再生數 (R0)",
+      "name": "SIR 模型與基本再生數",
+      "alternateName": "SIR Model and Basic Reproduction Number R0",
+      "termCode": "sir-model-r0",
+      "description": "SIR 傳染病模型透過傳播率 β 與恢復率 γ 定義基本再生數 R0 = β / γ，揭示資訊與文化擴散的真正臨界生死線在於 R0 = 1，而非單次行銷曝光的起始規模。",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html#glossary",
+        "name": "Mason Yang Blog 跨領域知識百科",
+        "url": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+      },
+      "datePublished": "2026-12-11",
+      "dateModified": "2026-12-11",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://masonyang-blog.github.io/knowledge/sir-model-r0.html"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Compartmental models in epidemiology",
+          "sameAs": "https://en.wikipedia.org/wiki/Compartmental_models_in_epidemiology"
+        }
+      ],
+      "mentions": [
+        {
+          "@type": "Thing",
+          "name": "Basic reproduction number"
+        },
+        {
+          "@type": "Thing",
+          "name": "Viral marketing"
+        }
+      ],
+      "citation": [
+        {
+          "@type": "ScholarlyArticle",
+          "name": "A Contribution to the Mathematical Theory of Epidemics (Kermack & McKendrick, 1927)",
+          "url": "https://doi.org/10.1098/rspa.1927.0118"
+        },
+        {
+          "@type": "ScholarlyArticle",
+          "name": "Wikipedia — Compartmental models in epidemiology",
+          "url": "https://en.wikipedia.org/wiki/Compartmental_models_in_epidemiology"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://masonyang-blog.github.io/knowledge/sir-model-r0.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "為什麼砸大錢買廣告拉高初始曝光，內容還是無法自然破圈？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "因為決定系統能否自我維持擴散的不是初始流量規模，而是基本再生數 R0 = β / γ 是否跨過 1。只要 R0 = 0.95，無論初始導入多少付費曝光，每一輪傳播都會衰減，最終流量依然呈指數歸零；唯有讓 R0 > 1，微小的種子受眾才會進入自我裂變。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "高 R0 的爆紅內容是否一定對長期品牌經營有利？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不一定。若高 R0 是靠極端情緒煽動衝高短期傳播率 β，但同時伴隨極高的恢復遺忘率 γ，流量雖會瞬間爆發卻也迅速燃盡並耗損品牌信任度；長期經營更需要的是降低 γ、能被反覆查閱與長青留存的穩定擴散。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://masonyang-blog.github.io/#author",
+      "name": "Mason Yang",
+      "url": "https://masonyang-blog.github.io/about.html",
+      "jobTitle": "Independent Researcher",
+      "description": "專注於總體經濟、半導體產業鏈與認知神經科學的跨領域研究者。",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://masonyang-blog.github.io/logo.png"
+      },
+      "sameAs": [
+        "https://x.com/MasonYang16"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://masonyang-blog.github.io/#website",
+      "url": "https://masonyang-blog.github.io",
+      "name": "Mason Yang Blog"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://masonyang-blog.github.io/knowledge/sir-model-r0.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首頁",
+          "item": "https://masonyang-blog.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "知識百科",
+          "item": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "SIR 傳染病模型與基本再生數 (R0)",
+          "item": "https://masonyang-blog.github.io/knowledge/sir-model-r0.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+
+<body class="theme-bg-body text-slate-800 dark:bg-slate-900 dark:text-slate-200"
+    data-knowledge-id="sir-model-r0"
+    data-domain="neuro">
+
+    <!-- Scroll Progress Bar -->
+    <div id="scroll-progress-container" class="fixed top-0 left-0 w-full h-0.5 bg-transparent z-[60]">
+        <div id="scroll-progress-bar"
+            class="h-full bg-teal-500 w-full origin-left scale-x-0 transition-transform duration-150 ease-out"></div>
+    </div>
+
+    <!-- Header Host (Closed Shadow DOM Single Nav) -->
+    <div id="header-host"></div>
+
+    <!-- MAIN: Three-Column Layout -->
+    <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+            <!-- CENTER COLUMN -->
+            <div class="flex-1 min-w-0 lg:order-2">
+
+                <!-- 區塊 1：麵包屑與領域屬性列 -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <nav aria-label="Breadcrumb" class="flex text-sm text-slate-500 dark:text-slate-400 mb-6">
+<ol class="flex items-center space-x-1.5 flex-wrap">
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../index.html">首頁</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../apps/topic-knowledge/topic-knowledge.html">知識百科</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li aria-current="page" class="font-medium text-slate-900 dark:text-slate-100 truncate max-w-[180px]">SIR 傳染病模型與基本再生數 (R0)</li>
+</ol>
+</nav>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="domain-pill px-2.5 py-1 rounded-full text-xs font-bold tracking-wide">
+                            心智模型與決策數學
+                        </span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">
+                            最後更新：<time datetime="2026-12-11">2026-12-11</time>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 區塊 2-4：Hero Header Card + BLUF + YMYL -->
+                <header id="article-hero"
+                    class="theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-10 mb-6">
+                    <h1 class="text-2xl sm:text-3xl xl:text-4xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight leading-tight mb-3 font-noto">
+                        SIR 傳染病模型與基本再生數 (R0)
+                    </h1>
+                    <p class="text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                        為什麼某些內容砸大錢買廣告依然迅速冷卻，另一些觀念只有 50 位種子讀者卻能引爆全網自發擴散？
+                    </p>
+
+                <!-- 區塊 3：首屏核心定義卡 -->
+                <section id="key-facts" aria-label="核心定義與量化指標快查卡"
+                    class="bluf-card rounded-2xl border p-5 sm:p-6 mb-4 shadow-sm">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <h2 class="domain-accent-label text-xs font-bold uppercase tracking-widest">
+                            核心定義 (Answer-First / BLUF)
+                        </h2>
+                        <span class="text-xs font-mono text-slate-500 dark:text-slate-400">sir-model-r0</span>
+                    </div>
+                    <p class="text-sm sm:text-base text-slate-900 dark:text-slate-100 leading-relaxed font-medium mb-4">
+                        SIR 模型將群體劃分為易感者 S、傳播者 I 與恢復者 R，並以傳播率 β 除以恢復率 γ 得到基本再生數 R0 = β / γ；R0 = 1 是決定文化擴散或產品病毒傳播能否進入自我維持指數裂變的唯一數學門檻。
+                    </p>
+
+                    <!-- 3 關鍵量化/結構錨點 -->
+                    <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                            <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">核心表達式</dt>
+                            <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">R0 = β / γ</dd>
+                        </div>
+                        <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                            <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">引爆點生死線</dt>
+                            <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">R0 &gt; 1 自我維持裂變</dd>
+                        </div>
+                        <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                            <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">長期留存槓桿</dt>
+                            <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">提升社交貨幣 β、降低遺忘率 γ</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <!-- 區塊 4：YMYL 定位與免責提示條 -->
+                <aside id="ymyl-scope-banner" aria-label="研究範疇與免責提示"
+                    class="ymyl-banner rounded-xl border px-4 py-2.5 text-xs leading-relaxed mt-4 mb-0 flex items-start gap-2">
+                    <span class="font-bold shrink-0">研究範疇</span>
+                    <p class="m-0">本文為數學心智模型與資訊傳播動力學筆記，聚焦於產品病毒係數與內容擴散機制，非臨床流行病學醫療建議。</p>
+                </aside>
+                </header>
+
+                <!-- Mobile TOC -->
+                <details class="lg:hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 px-4 py-3 mb-6">
+                    <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center justify-between select-none">
+                        <span>頁面目錄 (Table of Contents)</span>
+                        <span class="text-slate-400 text-[11px] font-normal">展開 / 收合</span>
+                    </summary>
+                    <div id="toc-mobile-target" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 text-sm"></div>
+                </details>
+
+                <!-- Article Body Card -->
+                <article
+                    class="article-body theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-9 prose prose-slate dark:prose-invert max-w-none prose-base sm:prose-lg leading-relaxed prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-5 prose-h3:text-lg prose-h3:mt-7 prose-h3:mb-3 prose-a:text-teal-600 dark:prose-a:text-teal-400">
+
+                    <!-- 區塊 5：核心機制拆解與結構化對照表 -->
+                    <section class="mb-10">
+                        <h2 id="mechanism" class="not-prose indicator-h2">
+                            <span class="number-circle">1</span>
+                            <span class="title-main">SIR 模型如何運作？R0 = 1 的臨界相變生死線</span>
+                        </h2>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-6 mb-3">
+                            決定爆紅與文化擴散的不是單一推力，而是再生比值
+                        </h3>
+                        <p class="font-mono text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 text-center">dI/dt = &beta;SI - &gamma;I , &nbsp;&nbsp; R<sub>0</sub> = &beta; / &gamma;</p>
+                        <p>公式中的 <code>S</code> 是易感族群（尚未看過內容的潛在受眾），<code>I</code> 是已感染族群（正在幫忙轉發的讀者），<code>&beta;</code> 是傳播率，<code>&gamma;</code> 是恢復率（讀者失去興趣停止分享的速度）。<code>R<sub>0</sub></code> 代表平均每 1 個受眾能再帶來多少個新受眾。</p>
+                        <ol>
+                            <li><strong>步驟一（低於門檻的指數衰減）</strong>：只要 <code>R<sub>0</sub> = 0.95</code>，即使砸大錢買廣告拉高初始曝光，系統每輪淨傳播率仍小於 1，流量最終必呈指數衰減歸零。</li>
+                            <li><strong>步驟二（跨越 R0 = 1 生死線）</strong>：只要 <code>R<sub>0</sub> = 1.05</code>，即使起步只有 50 個種子讀者，傳播速率大於遺忘速率，系統會進入自我維持的指數級裂變。</li>
+                            <li><strong>步驟三（觸及潛在受眾上限）</strong>：裂變持續推進直到潛在易感族群 <code>S</code> 逐漸飽和，轉發動能才會自然平緩下來。</li>
+                        </ol>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-8 mb-3">
+                            不同 R0 與衰減率組合的傳播軌道對照
+                        </h3>
+                        <div class="not-prose overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mt-6">
+                            <table class="w-full min-w-[540px] text-left border-collapse theme-bg-card dark:bg-slate-800 text-sm">
+                                <thead class="bg-slate-50 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-700 text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                                    <tr>
+                                        <th class="py-3.5 px-4 font-bold">參數區間</th>
+                                        <th class="py-3.5 px-4 font-bold">擴散動力學特徵</th>
+                                        <th class="py-3.5 px-4 font-bold">對起始流量的依賴度</th>
+                                        <th class="py-3.5 px-4 font-bold">商業與內容判讀</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">R0 &lt; 1 (例如 0.95)</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">指數衰減歸零</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">極高（停止買量即斷崖）</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">缺乏自發轉發動機，不應盲目放大投放</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">高 R0 + 高 γ</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">脈衝式爆紅後迅速燃盡</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">低</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">情緒煽動文常見現象，易耗損品牌長期信任</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">R0 &gt; 1 + 低 γ</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">長青自我維持口碑飛輪</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">低（50 位種子即可啟動）</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">工具型長青內容與知識圖鑑的理想擴散型態</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- 區塊 6：實戰與決策意義 -->
+                    <section class="mb-10">
+                        <h2 id="why-it-matters" class="not-prose indicator-h2">
+                            <span class="number-circle">2</span>
+                            <span class="title-main">實戰中如何提早觀測與做出決策應對？</span>
+                        </h2>
+                        <div class="not-prose grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    優化社交貨幣 β 與延長壽命 γ
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    想讓深度研究自然破圈，重點不是到處洗版，而是優化 β（提高「社交貨幣」價值，讓讀者轉發時顯得自己有品味、有見識）並降低 γ（把文章做成可反覆查閱的長青工具或知識圖鑑，延長討論壽命）。
+                                </p>
+                            </div>
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    防範短命爆紅與品牌耗損
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    高 R0 若伴隨極高的遺忘率 γ（如純粹的情緒煽動文），雖會瞬間衝出驚人流量，但也會迅速燃盡並耗損信任度。結合 <a href="../knowledge/metcalfe-network-effect.html">梅特卡夫定律</a> 沉澱留存節點，才能把瞬時流量轉化為複利護城河。
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 常見誤區與紅隊檢核 -->
+                    <section id="faq-section" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80"
+                        aria-labelledby="faq-section-heading">
+                        <h2 id="faq-section-heading" class="indicator-h2 mb-4">
+                            <span class="number-circle">3</span>
+                            <span class="title-main">常見誤區與紅隊檢核 (FAQ)</span>
+                        </h2>
+                        <div class="space-y-3">
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors" open>
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">為什麼砸大錢買廣告拉高初始曝光，內容還是無法自然破圈？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    因為決定系統能否自我維持擴散的不是初始流量規模，而是基本再生數 R0 = β / γ 是否跨過 1。只要 R0 = 0.95，無論初始導入多少付費曝光，每一輪傳播都會衰減，最終流量依然呈指數歸零；唯有讓 R0 &gt; 1，微小的種子受眾才會進入自我裂變。
+                                </div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors">
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">高 R0 的爆紅內容是否一定對長期品牌經營有利？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    不一定。若高 R0 是靠極端情緒煽動衝高短期傳播率 β，但同時伴隨極高的恢復遺忘率 γ，流量雖會瞬間爆發卻也迅速燃盡並耗損品牌信任度；長期經營更需要的是降低 γ、能被反覆查閱與長青留存的穩定擴散。
+                                </div>
+                            </details>
+                        </div>
+                    </section>
+
+                    <!-- 區塊 7：站內知識圖譜與深度閱讀橋樑 -->
+                    <section id="hub-spoke-links" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="hub-spoke-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            站內深度研報與關聯詞條
+                        </h2>
+
+                        <div class="grid grid-cols-1 gap-3 mb-5">
+                            <a href="../post/topic-mental-models.html"
+                                class="block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 hover:border-teal-400 dark:hover:border-teal-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+                                    系列專題樞紐 (Hub)
+                                </span>
+                                <span class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 block">
+                                    心智模型與決策認知架構：數學函數圖鑑、賽局博弈與神經硬體防護總覽 →
+                                </span>
+                            </a>
+                        </div>
+
+                        <div class="mb-5">
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                                關聯知識詞條
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <a href="../knowledge/metcalfe-network-effect.html" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">梅特卡夫定律 (超線性護城河)</a>
+                                <a href="../knowledge/power-law-distribution.html" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">冪律分佈 (極端斯坦)</a>
+                                <a href="../knowledge/kelly-criterion.html" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">凱利公式 (最佳倉位管理)</a>
+                                <a href="../apps/topic-knowledge/topic-knowledge.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold domain-accent-label hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    返回知識百科總覽 →
+                                </a>
+                            </div>
+                        </div>
+
+                        <div id="related-articles-container" class="lg:hidden mt-4"></div>
+                    </section>
+
+                    <!-- 區塊 8：權威文獻出處與作者 E-E-A-T 卡 -->
+                    <section id="citations-author" class="not-prose pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="citations-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            權威文獻出處與作者資訊
+                        </h2>
+
+                        <div class="mb-6">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                                參考文獻與一手資料來源 (References)
+                            </h3>
+                            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                                <li><a href="https://doi.org/10.1098/rspa.1927.0118" target="_blank" rel="noopener noreferrer" class="text-teal-600 dark:text-teal-400 hover:underline">Kermack, W. O., &amp; McKendrick, A. G. (1927) — A Contribution to the Mathematical Theory of Epidemics</a></li>
+                                <li><a href="https://en.wikipedia.org/wiki/Compartmental_models_in_epidemiology" target="_blank" rel="noopener noreferrer" class="text-teal-600 dark:text-teal-400 hover:underline">Wikipedia — Compartmental Models in Epidemiology (SIR &amp; R0)</a></li>
+                            </ol>
+                        </div>
+
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <p class="text-sm font-bold text-slate-900 dark:text-slate-100 m-0">
+                                    作者：<a href="../about.html" class="hover:underline">Mason Yang</a>
+                                </p>
+                                <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 mb-0">
+                                    專注於總體經濟、AI 半導體供應鏈與高壓工作者認知科學研究。
+                                </p>
+                            </div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                                <span>修訂紀錄：</span><time datetime="2026-12-11">2026-12-11</time>
+                            </div>
+                        </div>
+                    </section>
+
+                </article>
+            </div>
+
+            <!-- LEFT STICKY SIDEBAR: Desktop TOC -->
+            <aside class="hidden lg:block w-56 xl:w-60 shrink-0 lg:order-1">
+                <div class="toc-sidebar sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+                    <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 px-1">
+                        目錄導覽
+                    </p>
+                    <div id="toc-desktop-host" class="text-sm"></div>
+                    <button id="back-to-top-sidebar"
+                        class="mt-8 hidden w-full text-left text-xs text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors px-1 py-1 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+                        </svg>
+                        回到頂部
+                    </button>
+                </div>
+            </aside>
+
+            <!-- RIGHT STICKY SIDEBAR -->
+            <aside class="hidden lg:block w-72 xl:w-80 shrink-0 lg:order-3">
+                <div class="sticky top-24 space-y-5">
+
+                    <!-- 實體資訊卡 -->
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+                            <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                                實體資訊卡
+                            </p>
+                        </div>
+                        <dl class="divide-y divide-slate-100 dark:divide-slate-700 text-xs">
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">所屬維度</dt>
+                                <dd class="font-medium text-slate-800 dark:text-slate-200">網路效應與病毒傳播</dd>
+                            </div>
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">核心表達式</dt>
+                                <dd class="font-mono font-medium text-slate-800 dark:text-slate-200">R0 = β / γ</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <!-- 閱讀母文 CTA -->
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-4 space-y-3">
+                        <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                            專題樞紐導覽
+                        </p>
+                        <a href="../post/topic-mental-models.html"
+                            class="block w-full text-center px-4 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition-colors">
+                            前往心智模型專題 Hub →
+                        </a>
+                        <div id="related-knowledge-sidebar-host" class="pt-2 border-t border-slate-100 dark:border-slate-700"></div>
+                    </div>
+
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <div id="footer-host"></div>
+
+    <button id="back-to-top"
+        class="fixed bottom-8 right-8 z-50 bg-teal-600 hover:bg-teal-700 text-white p-3 rounded-full shadow-lg transition-all duration-300 translate-y-20 opacity-0 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
+        aria-label="回到頂部">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+        </svg>
+    </button>
+
+    <!-- Scripts (Zero-Build Relative Paths) -->
+    <script src="../assets/js/core/core-header.js"></script>
+    <script src="../assets/js/core/core-footer.js"></script>
+    <script src="../assets/js/core/core-taxonomy.js"></script>
+    <script src="../assets/js/data/core-articles-data.js"></script>
+    <script src="../assets/js/data/core-articles-repository.js"></script>
+    <script src="../assets/js/data/app-knowledge-data.js"></script>
+    <script src="../assets/js/ui/ui-toc-responsive.js"></script>
+    <script src="../assets/js/ui/ui-toc-desktop.js"></script>
+    <script src="../assets/js/widgets/algo-article-recommender.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles-styles.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles.js"></script>
+    <script src="../assets/js/components/smart-math-renderer.js"></script>
+    <script src="../assets/js/widgets/widget-knowledge-tooltip.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            new HeaderComponent().setHomeUrl('../index.html').init();
+            new FooterComponent().init();
+
+            if (typeof ArticleTOC !== 'undefined') { new ArticleTOC().init(); }
+            if (window.ResponsiveTocComponent) { new ResponsiveTocComponent().init(); }
+
+            const progressBar = document.getElementById('scroll-progress-bar');
+            const bttBtn = document.getElementById('back-to-top');
+            const bttSidebarBtn = document.getElementById('back-to-top-sidebar');
+
+            let _scrollRafPending = false;
+            window.addEventListener('scroll', () => {
+                if (_scrollRafPending) return;
+                _scrollRafPending = true;
+                window.requestAnimationFrame(() => {
+                    _scrollRafPending = false;
+                    const winScroll = document.documentElement.scrollTop;
+                    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    if (progressBar) {
+                        progressBar.style.transform = `scaleX(${height > 0 ? Math.min(1, Math.max(0, winScroll / height)) : 0})`;
+                    }
+                    const isScrolled = winScroll > 500;
+                    if (bttBtn) {
+                        bttBtn.classList.toggle('translate-y-20', !isScrolled);
+                        bttBtn.classList.toggle('opacity-0', !isScrolled);
+                        bttBtn.classList.toggle('translate-y-0', isScrolled);
+                        bttBtn.classList.toggle('opacity-100', isScrolled);
+                    }
+                    if (bttSidebarBtn) {
+                        bttSidebarBtn.classList.toggle('hidden', !isScrolled);
+                    }
+                });
+            }, { passive: true });
+
+            [bttBtn, bttSidebarBtn].forEach(btn => {
+                if (btn) btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+            });
+
+            const knowledgeId = document.body.dataset.knowledgeId;
+            if (knowledgeId && window.RelatedArticlesComponent) {
+                const repo = window.CoreKnowledgeRepository;
+                const item = repo ? repo.getById(knowledgeId) : null;
+                const entityName = item ? item.title : '';
+
+                if (entityName) {
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-knowledge-sidebar-host')
+                        .setEntityName(entityName)
+                        .setLayout('list')
+                        .setLimit(5)
+                        .setShowHeader(false)
+                        .init();
+
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-articles-container')
+                        .setEntityName(entityName)
+                        .setLayout('grid')
+                        .setLimit(3)
+                        .setShowHeader(true)
+                        .init();
+                }
+            }
+        });
+    </script>
+
+</body>
+
+</html>

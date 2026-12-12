@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script>
+        if (window.location.hostname === "masonyang-blog.github.io") {
+            const gtagScript = document.createElement("script");
+            gtagScript.async = true;
+            gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-4RKTYWVLXN";
+            document.head.appendChild(gtagScript);
+
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            gtag("js", new Date());
+            gtag("config", "G-4RKTYWVLXN");
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/brand/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/brand/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+    <!--
+        ==========================================================================
+        [SEO & AEO] L2 ATOMIC KNOWLEDGE TEMPLATE (雙受眾 8 區塊黃金模板)
+        ==========================================================================
+        1. [Title]: 簡潔精準「中文名稱 (英文縮寫/全稱)」，嚴禁年份或品牌後綴。
+        2. [Description]: Answer-First 答案領先摘要，第一句直接給出第一原理定義。
+        3. [Meta]: 保留 category / topic / tags / keywords 以相容全站 SSOT 與 diff_inspector。
+        4. [Domain]: 於 <body> 設定 data-domain="finance" (半導體/金融投研) 或 "neuro" (認知/神經科學)。
+        ==========================================================================
+    -->
+    <title>什麼是納許均衡 (Nash Equilibrium)？台股機構賽局與換手拆解</title><meta content="什麼是納許均衡 (Nash Equilibrium)？台股機構賽局與換手拆解" property="og:title"/><meta content="納許均衡揭示當外資、投信、壽險、財團與官股在各自剛性目標函數下同時選擇自身最佳解時，市場無需任何密室串通便會自發湧現四幕洗盤與散戶籌碼清洗的賽局均衡。" property="og:description"/><meta content="article" property="og:type"/><meta content="https://masonyang-blog.github.io/knowledge/nash-equilibrium.html" property="og:url"/><meta content="什麼是納許均衡 (Nash Equilibrium)？台股機構賽局與換手拆解" name="twitter:title"/>
+    <meta name="description"
+        content="納許均衡揭示當外資、投信、壽險、財團與官股在各自剛性目標函數下同時選擇自身最佳解時，市場無需任何密室串通便會自發湧現四幕洗盤與散戶籌碼清洗的賽局均衡。">
+    <meta name="keywords" content="納許均衡, Nash Equilibrium, 機構賽局, mental-models, tw, 目標函數, 籌碼微結構, 多殺多清場, 知識百科">
+    <meta name="category" content="knowledge">
+    <meta name="topic" content="topic-personal">
+    <meta name="tags" content="mental-models, tw, chip-analysis">
+    <link rel="canonical" href="https://masonyang-blog.github.io/knowledge/nash-equilibrium.html">
+
+    <!-- Theme Core (Must be first to prevent FOUC) -->
+    <script src="../assets/js/core/core-theme.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#15202e' }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+
+    <!-- Custom Styles (Zero-Build Relative Paths) -->
+    <link rel="stylesheet" href="../assets/css/custom-tokens.css">
+    <link rel="stylesheet" href="../assets/css/custom-typography.css">
+    <link rel="stylesheet" href="../assets/css/custom-layout.css">
+    <link rel="stylesheet" href="../assets/css/custom-components.css">
+    <link rel="stylesheet" href="../assets/css/custom-article.css">
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        h2[id],
+        h3[id],
+        section[id] {
+            scroll-margin-top: 6rem;
+        }
+
+        .toc-sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .toc-sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .toc-sidebar::-webkit-scrollbar-thumb {
+            background: #e2e8f0;
+            border-radius: 2px;
+        }
+
+        /* Domain Theme Tokens: finance (科技藍/金融琥珀) vs neuro (柔和青綠/靜謐靛藍) */
+        body[data-domain="finance"] {
+            --domain-badge-bg: #dbeafe;
+            --domain-badge-fg: #1d4ed8;
+            --domain-card-bg: rgba(239, 246, 255, 0.7);
+            --domain-card-border: rgba(147, 197, 253, 0.85);
+            --domain-accent-text: #1d4ed8;
+            --domain-ymyl-bg: #f8fafc;
+            --domain-ymyl-border: #e2e8f0;
+            --domain-ymyl-fg: #475569;
+        }
+
+        html.dark body[data-domain="finance"] {
+            --domain-badge-bg: rgba(30, 58, 138, 0.45);
+            --domain-badge-fg: #93c5fd;
+            --domain-card-bg: rgba(15, 23, 42, 0.7);
+            --domain-card-border: rgba(30, 64, 175, 0.65);
+            --domain-accent-text: #60a5fa;
+            --domain-ymyl-bg: rgba(15, 23, 42, 0.55);
+            --domain-ymyl-border: #334155;
+            --domain-ymyl-fg: #94a3b8;
+        }
+
+        body[data-domain="neuro"] {
+            --domain-badge-bg: #ccfbf1;
+            --domain-badge-fg: #0f766e;
+            --domain-card-bg: rgba(240, 253, 250, 0.75);
+            --domain-card-border: rgba(94, 234, 212, 0.85);
+            --domain-accent-text: #0f766e;
+            --domain-ymyl-bg: #fffbeb;
+            --domain-ymyl-border: #fde68a;
+            --domain-ymyl-fg: #92400e;
+        }
+
+        html.dark body[data-domain="neuro"] {
+            --domain-badge-bg: rgba(19, 78, 74, 0.5);
+            --domain-badge-fg: #5eead4;
+            --domain-card-bg: rgba(15, 23, 42, 0.7);
+            --domain-card-border: rgba(17, 94, 89, 0.7);
+            --domain-accent-text: #2dd4bf;
+            --domain-ymyl-bg: rgba(120, 53, 15, 0.25);
+            --domain-ymyl-border: rgba(180, 83, 9, 0.6);
+            --domain-ymyl-fg: #fcd34d;
+        }
+
+        .domain-pill {
+            background-color: var(--domain-badge-bg);
+            color: var(--domain-badge-fg);
+        }
+
+        .bluf-card {
+            background-color: var(--domain-card-bg);
+            border-color: var(--domain-card-border);
+        }
+
+        .domain-accent-label {
+            color: var(--domain-accent-text);
+        }
+
+        .ymyl-banner {
+            background-color: var(--domain-ymyl-bg);
+            border-color: var(--domain-ymyl-border);
+            color: var(--domain-ymyl-fg);
+        }
+    </style>
+
+    <!--
+        ==========================================================================
+        [AI SCHEMA] JSON-LD (雙領域適配契約)
+        - A 組 (finance): "@type": ["TechArticle", "DefinedTerm"]
+        - B 組 (neuro):   "@type": ["Article", "DefinedTerm"] (嚴禁醫療專頁 Schema)，並必附 citation (ScholarlyArticle + DOI)
+        ==========================================================================
+    -->
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "TechArticle",
+        "DefinedTerm"
+      ],
+      "@id": "https://masonyang-blog.github.io/knowledge/nash-equilibrium.html#article",
+      "isPartOf": {
+        "@id": "https://masonyang-blog.github.io/#website"
+      },
+      "author": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "publisher": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "headline": "納許均衡與機構賽局 (Nash Equilibrium)",
+      "name": "納許均衡與機構賽局",
+      "alternateName": "Nash Equilibrium",
+      "termCode": "nash-equilibrium",
+      "description": "納許均衡指在非合作賽局中，所有參與者依各自目標函數同時選定最佳策略且單方面偏離無利可圖的穩定均衡，解釋了機構無須串通卻會同步高檔派發與觸發散戶 130% 融資清場的結構現象。",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html#glossary",
+        "name": "Mason Yang Blog 跨領域知識百科",
+        "url": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+      },
+      "datePublished": "2026-12-11",
+      "dateModified": "2026-12-11",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://masonyang-blog.github.io/knowledge/nash-equilibrium.html"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "納許均衡 (Nash Equilibrium)",
+          "sameAs": "https://en.wikipedia.org/wiki/Nash_equilibrium"
+        },
+        {
+          "@type": "Thing",
+          "name": "非合作賽局理論 (Non-cooperative Game Theory)",
+          "sameAs": "https://en.wikipedia.org/wiki/Non-cooperative_game_theory"
+        }
+      ],
+      "mentions": [
+        {
+          "@type": "Thing",
+          "name": "市場微結構 (Market Microstructure)",
+          "sameAs": "https://en.wikipedia.org/wiki/Market_microstructure"
+        },
+        {
+          "@type": "Thing",
+          "name": "約翰·納許 (John Forbes Nash Jr.)",
+          "sameAs": "https://en.wikipedia.org/wiki/John_Forbes_Nash_Jr."
+        }
+      ],
+      "citation": [
+        {
+          "@type": "Article",
+          "name": "台股融資斷頭與外資空單真相：官股護盤陷阱 × 機構賽局與落底五指標 — Mason Yang Blog",
+          "url": "https://masonyang-blog.github.io/news/20261208-taiwan-market-nash-equilibrium.html"
+        },
+        {
+          "@type": "Article",
+          "name": "政治動員與華爾街輿論操縱：人性弱點、隱蔽洗腦與清醒者幻覺 — Mason Yang Blog",
+          "url": "https://masonyang-blog.github.io/post/crowd-manipulation-wall-street-illusion.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://masonyang-blog.github.io/knowledge/nash-equilibrium.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "為何市場洗盤不需要機構密室串通就會一致發生？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "在非合作賽局的納許均衡中，外資（美元報酬與季報績效）、壽險（RBC 資本適足率與借券收益）、公司派（低融資成本）與官股（平緩下跌斜率）只要各自最大化自身目標函數，就會在同一流動性拐點自動同步做出高檔減碼或出借籌碼等對散戶不利的均衡選擇。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "官股行庫進場護盤時，為何反而不一定是散戶抄底訊號？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "官股的目標函數是防範系統性金融呆帳並壓低急跌斜率，而非替高檔散戶解套；在官方撐盤與守匯過程中，反而常替急於撤資的外資提供更佳的賣股價格與美元換匯流動性。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "個人投資者如何跳出機構納許均衡的收割區間？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "散戶相較機構唯一的結構優勢是沒有季報排名與強制贖回壓力；只要戒除融資與股票質押避開 130% 追繳線，並追蹤槓桿清洗倍數與外資四維相位差背離，即可避免成為退場流動性。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://masonyang-blog.github.io/#author",
+      "name": "Mason Yang",
+      "url": "https://masonyang-blog.github.io/about.html",
+      "jobTitle": "Independent Researcher",
+      "description": "專注於總體經濟、半導體產業鏈與認知神經科學的跨領域研究者。",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://masonyang-blog.github.io/logo.png"
+      },
+      "sameAs": [
+        "https://x.com/MasonYang16"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://masonyang-blog.github.io/#website",
+      "url": "https://masonyang-blog.github.io",
+      "name": "Mason Yang Blog"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://masonyang-blog.github.io/knowledge/nash-equilibrium.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首頁",
+          "item": "https://masonyang-blog.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "知識百科",
+          "item": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "納許均衡與機構賽局 (Nash Equilibrium)",
+          "item": "https://masonyang-blog.github.io/knowledge/nash-equilibrium.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+
+<body class="theme-bg-body text-slate-800 dark:bg-slate-900 dark:text-slate-200"
+    data-knowledge-id="nash-equilibrium"
+    data-domain="finance">
+
+    <!-- Scroll Progress Bar -->
+    <div id="scroll-progress-container" class="fixed top-0 left-0 w-full h-0.5 bg-transparent z-[60]">
+        <div id="scroll-progress-bar"
+            class="h-full bg-blue-500 w-full origin-left scale-x-0 transition-transform duration-150 ease-out"></div>
+    </div>
+
+    <!-- Header Host (Closed Shadow DOM Single Nav) -->
+    <div id="header-host"></div>
+
+    <!-- MAIN: Three-Column Layout (lg+: [Left TOC] [Article] [Right Sidebar], DOM order: Main first for AEO) -->
+    <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+            <!-- ─────────────────────────────────────────
+                 CENTER COLUMN: 8-Block Golden Flow (Visual Order 2)
+            ───────────────────────────────────────── -->
+            <div class="flex-1 min-w-0 lg:order-2">
+
+                <!-- ── 區塊 1：麵包屑與領域屬性列 (Breadcrumb & Taxonomy) ── -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <nav aria-label="Breadcrumb" class="flex text-sm text-slate-500 dark:text-slate-400 mb-6">
+<ol class="flex items-center space-x-1.5 flex-wrap">
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../index.html">首頁</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../apps/topic-knowledge/topic-knowledge.html">知識百科</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li aria-current="page" class="font-medium text-slate-900 dark:text-slate-100 truncate max-w-[180px]">納許均衡與機構賽局 (Nash Equilibrium)</li>
+</ol>
+</nav>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                <span class="domain-pill px-2.5 py-1 rounded-full text-xs font-bold tracking-wide">
+                    賽局與籌碼結構
+                </span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">
+                    最後更新：<time datetime="2026-12-11">2026-12-11</time>
+                </span>
+            </div>
+        </div>
+
+                <!-- ── 區塊 2-4：Hero Header Card + BLUF + YMYL ── -->
+                <header id="article-hero"
+                    class="theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-10 mb-6">
+                    <h1
+                        class="text-2xl sm:text-3xl xl:text-4xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight leading-tight mb-3 font-noto">
+                        納許均衡與機構賽局 (Nash Equilibrium)
+                    </h1>
+                    <p class="text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                        市場洗盤從來不需要密室合謀；只要各路機構遵循剛性目標函數追求自身最佳解，就會自發鎖入四幕籌碼收割均衡。
+                    </p>
+
+                <!-- ── 區塊 3：首屏核心定義卡 (Answer-First / BLUF Box + 3 量化指標條) ── -->
+                <section id="key-facts" aria-label="核心定義與量化指標快查卡"
+                    class="bluf-card rounded-2xl border p-5 sm:p-6 mb-4 shadow-sm">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <h2 class="domain-accent-label text-xs font-bold uppercase tracking-widest">
+                            核心定義 (Answer-First / BLUF)
+                        </h2>
+                        <span class="text-xs font-mono text-slate-500 dark:text-slate-400">nash-equilibrium</span>
+                    </div>
+                    <p class="text-sm sm:text-base text-slate-900 dark:text-slate-100 leading-relaxed font-medium mb-4">
+                        納許均衡指在非合作賽局中，所有參與者依各自目標函數同時選定最佳策略且單方面偏離無利可圖的穩定均衡，解釋了機構無須串通卻會同步高檔派發與觸發散戶 130% 融資清場的結構現象。
+                    </p>
+
+                    <!-- 3 關鍵量化錨點 (Key Metrics Strip) -->
+                    <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                            <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">槓桿清洗目標倍數</dt>
+                            <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">1.3–1.5 倍</dd>
+                        </div>
+                        <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                            <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">融資強制追繳線</dt>
+                            <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">130% 維持率</dd>
+                        </div>
+                        <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                            <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">四幕換手演進週期</dt>
+                            <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">派發→清場→鎖碼→重啟</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <!-- ── 區塊 4：YMYL 定位與免責提示條 (Conditional Scope Banner) ── -->
+                <!--
+                    [領域切換規則]
+                    - neuro:   「本文為神經科學文獻整理與高壓工作者認知維護筆記，僅供教育參考，不構成醫療診斷或治療建議。」
+                    - finance: 「本文為產業機制與財務指標研究筆記，非個別標的買賣建議。」
+                -->
+                <aside id="ymyl-scope-banner" aria-label="研究範疇與免責提示"
+                    class="ymyl-banner rounded-xl border px-4 py-2.5 text-xs leading-relaxed mt-4 mb-0 flex items-start gap-2">
+                    <span class="font-bold shrink-0">研究範疇</span>
+                    <p class="m-0">本文為賽局理論與資本市場微結構研究筆記，僅供教育與策略分析參考，非個別標的買賣建議。</p>
+                </aside>
+                </header>
+
+                <!-- ── Mobile < 1024px 降級規則：標題下方單行折疊條 (<details>) TOC ── -->
+                <details class="lg:hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 px-4 py-3 mb-6">
+                    <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center justify-between select-none">
+                        <span>頁面目錄 (Table of Contents)</span>
+                        <span class="text-slate-400 text-[11px] font-normal">展開 / 收合</span>
+                    </summary>
+                    <div id="toc-mobile-target" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 text-sm"></div>
+                </details>
+
+                <!-- ── Article Body Card ── -->
+                <article
+                    class="article-body theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-9 prose prose-slate dark:prose-invert max-w-none prose-base sm:prose-lg leading-relaxed prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-5 prose-h3:text-lg prose-h3:mt-7 prose-h3:mb-3 prose-a:text-blue-600 dark:prose-a:text-blue-400">
+
+                    <!-- ── 區塊 5：核心機制拆解與結構化對照表 (Mechanism & Comparison Table) ── -->
+                    <section class="mb-10">
+                        <h2 id="mechanism" class="not-prose indicator-h2">
+                            <span class="number-circle">1</span>
+                            <span class="title-main">納許均衡與機構賽局如何運作？底層因果鏈與狀態對照</span>
+                        </h2>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-6 mb-3">
+                            底層因果鏈如何一步步傳導與放大？
+                        </h3>
+                        <p>將急殺歸因於神秘大戶操控會阻礙對微結構的客觀審計。當全球流動性由寬轉緊，場內六大機構各自執行法定與績效目標函數，便會自動聯立演化為高確定性的四幕籌碼換手：</p>
+                        <ol>
+                            <li><strong>步驟一（目標函數分歧與高檔派發）</strong>：外資為鎖定美元報酬與季報績效在高檔同步現貨倒貨與期指佈空；壽險出借權值股賺取借券費並對沖匯損；公司派則藉 GDR 或高轉換價可轉債完成高溢價變現。</li>
+                            <li><strong>步驟二（官方緩衝反成退場流動性）</strong>：當加權回落、台幣逼近 33 元防線，官股行庫逆勢護盤與限空令旨在平緩斜率而非替散戶解套，客觀上替撤退外資提供了更佳賣價與換匯流動性。</li>
+                            <li><strong>步驟三（130% 槓桿清場與籌碼真空鎖碼）</strong>：主力與量化基金反手貫破關鍵支撐觸發散戶 130% 融資追繳清場；直到槓桿清洗達 1.3–1.5 倍、籌碼流向千張大戶後，財團方啟動庫藏股與 CBAS 低位鎖碼重啟循環。</li>
+                        </ol>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-8 mb-3">
+                            不同狀態／世代的關鍵差異如何判讀？
+                        </h3>
+                        <!-- 原生 HTML <table> 包覆於 overflow-x-auto 容器，確保行動端不破版 -->
+                        <div class="not-prose overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mt-6">
+                            <table class="w-full min-w-[540px] text-left border-collapse theme-bg-card dark:bg-slate-800 text-sm">
+                                <thead class="bg-slate-50 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-700 text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                                    <tr>
+                                        <th class="py-3.5 px-4 font-bold">場內資金勢力</th>
+                                        <th class="py-3.5 px-4 font-bold">核心目標函數</th>
+                                        <th class="py-3.5 px-4 font-bold">流動性緊縮期最佳均衡策略</th>
+                                        <th class="py-3.5 px-4 font-bold">對一般投資人的微結構衝擊</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+<tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors"><td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">外資與對沖基金</td><td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">最大化美元風險調整後報酬</td><td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">現貨賣超 + 期指空單 + 借券 + 換匯</td><td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">四維抽水鎖死權值股反彈</td></tr>
+<tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors"><td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">壽險金控 (22 兆部位)</td><td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">守住 RBC / TW-ICS 與匯兌防線</td><td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">高檔實現股票利得 + 大量出借權值股</td><td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">供給空方彈藥且牽制匯率升值</td></tr>
+<tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors"><td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">公司派與財團</td><td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">極小化融資成本與跨週期變現</td><td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">高檔現金增資，破淨後執行庫藏股</td><td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">絕不在半山腰替散戶護盤</td></tr>
+<tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors"><td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">官股與監理機關</td><td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">防範金融系統呆帳與平緩跌勢</td><td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">逆勢護盤買超、拋匯阻貶與限空令</td><td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">買盤反成大戶高檔換匯逃生門</td></tr>
+</tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- ── 區塊 6：實戰與決策意義 (Why It Matters — 獨特資訊增益區) ── -->
+                    <section class="mb-10">
+                        <h2 id="why-it-matters" class="not-prose indicator-h2">
+                            <span class="number-circle">2</span>
+                            <span class="title-main">實戰中如何提早觀測與做出決策應對？</span>
+                        </h2>
+                        <div class="not-prose grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    如何從數據或訊號提早觀測與驗證？
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    盯緊「五維微結構儀表板」：波段槓桿清洗倍數（是否達 1.3–1.5 倍）、外資期現借券四維相位差背離、集保千張大戶與總股東人數剪刀差、庫藏股實質執行率，以及 M1B 與 M2 貨幣剪刀差。
+                                </p>
+                            </div>
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    這對實戰決策與風控有什麼實質影響？
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    散戶唯一贏過機構的結構優勢在於沒有季報排名與強制贖回壓力。戒除融資與股票質押遠離 130% 追繳線，不隨官股護盤新聞盲目抄底，才能躲過第二幕清場並在第三幕籌碼真空期跟隨大戶左側布局。
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ── 常見誤區與紅隊檢核 (2–3 題 FAQ，與 <head> FAQPage JSON-LD 100% 同步) ── -->
+                    <section id="faq-section" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80"
+                        aria-labelledby="faq-section-heading">
+                        <h2 id="faq-section-heading" class="indicator-h2 mb-4">
+                            <span class="number-circle">3</span>
+                            <span class="title-main">常見誤區與紅隊檢核 (FAQ)</span>
+                        </h2>
+                        <div class="space-y-3">
+<details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors" open><summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&amp;::-webkit-details-marker]:hidden"><span class="faq-question">為何市場洗盤不需要機構密室串通就會一致發生？</span><span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></span></summary><div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">在非合作賽局的納許均衡中，外資（美元報酬與季報績效）、壽險（RBC 資本適足率與借券收益）、公司派（低融資成本）與官股（平緩下跌斜率）只要各自最大化自身目標函數，就會在同一流動性拐點自動同步做出高檔減碼或出借籌碼等對散戶不利的均衡選擇。</div></details><details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors"><summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&amp;::-webkit-details-marker]:hidden"><span class="faq-question">官股行庫進場護盤時，為何反而不一定是散戶抄底訊號？</span><span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></span></summary><div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">官股的目標函數是防範系統性金融呆帳並壓低急跌斜率，而非替高檔散戶解套；在官方撐盤與守匯過程中，反而常替急於撤資的外資提供更佳的賣股價格與美元換匯流動性。</div></details><details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors"><summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&amp;::-webkit-details-marker]:hidden"><span class="faq-question">個人投資者如何跳出機構納許均衡的收割區間？</span><span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></span></summary><div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">散戶相較機構唯一的結構優勢是沒有季報排名與強制贖回壓力；只要戒除融資與股票質押避開 130% 追繳線，並追蹤槓桿清洗倍數與外資四維相位差背離，即可避免成為退場流動性。</div></details>
+</div>
+                    </section>
+
+                    <!-- ── 區塊 7：站內知識圖譜與深度閱讀橋樑 (Hub & Spoke Internal Links) ── -->
+                    <section id="hub-spoke-links" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="hub-spoke-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            站內深度研報與關聯詞條
+                        </h2>
+
+                        <!-- 主推母文卡 (1–2 張大卡，使用完整描述性標題錨點) -->
+                        <div class="grid grid-cols-1 gap-3 mb-5">
+                            <a href="../news/20261208-taiwan-market-nash-equilibrium.html"
+                                class="block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+                                    深度研報延伸 (Spoke)
+                                </span>
+                                <span class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 block">
+                                    台股融資斷頭與外資空單真相：官股護盤陷阱 × 機構賽局與落底五指標 →
+                                </span>
+                            </a>
+                        </div>
+
+                        <!-- 關聯前置 / 後續詞條 (3–4 個小標籤卡) -->
+                        <div class="mb-5">
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                                關聯知識詞條
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <a href="../knowledge/market-microstructure.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    市場微結構 (Market Microstructure)
+                                </a>
+                                <a href="../knowledge/margin-maintenance-ratio.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    融資維持率與 130% 追繳線
+                                </a>
+                                <a href="../knowledge/short-selling-ban.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    限空令與流動性真空
+                                </a>
+                                <a href="../apps/topic-knowledge/topic-knowledge.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold domain-accent-label hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    返回知識百科總覽 →
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- 動態關聯文章補強 (Mobile / Tablet Bottom) -->
+                        <div id="related-articles-container" class="lg:hidden mt-4"></div>
+                    </section>
+
+                    <!-- ── 區塊 8：權威文獻出處與作者 E-E-A-T 卡 (Citations & Author Card) ── -->
+                    <section id="citations-author" class="not-prose pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="citations-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            權威文獻出處與作者資訊
+                        </h2>
+
+                        <!-- 參考文獻清單 (References) -->
+                        <div class="mb-6">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                                參考文獻與一手資料來源 (References)
+                            </h3>
+                            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+<li><a href="../news/20261208-taiwan-market-nash-equilibrium.html" class="text-blue-600 dark:text-blue-400 hover:underline">台股融資斷頭與外資空單真相：官股護盤陷阱 × 機構賽局與落底五指標 — Mason Yang Blog</a></li><li><a href="../post/crowd-manipulation-wall-street-illusion.html" class="text-blue-600 dark:text-blue-400 hover:underline">政治動員與華爾街輿論操縱：人性弱點、隱蔽洗腦與清醒者幻覺 — Mason Yang Blog</a></li>
+</ol>
+                        </div>
+
+                        <!-- 作者與版本資訊卡 (Author E-E-A-T Card) -->
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <p class="text-sm font-bold text-slate-900 dark:text-slate-100 m-0">
+                                    作者：<a href="../about.html" class="hover:underline">Mason Yang</a>
+                                </p>
+                                <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 mb-0">
+                                    專注於總體經濟、AI 半導體供應鏈與高壓工作者認知科學研究。
+                                </p>
+                            </div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                                <span>修訂紀錄：</span><time datetime="2026-12-11">2026-12-11</time>
+                            </div>
+                        </div>
+                    </section>
+
+                </article>
+            </div>
+            <!-- /END Left / Main Column -->
+
+            <!-- ─────────────────────────────────────────
+                 LEFT STICKY SIDEBAR: Desktop TOC (Desktop >= 1024px, Visual Order 1)
+            ───────────────────────────────────────── -->
+            <aside class="hidden lg:block w-56 xl:w-60 shrink-0 lg:order-1">
+                <div class="toc-sidebar sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+                    <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 px-1">
+                        目錄導覽
+                    </p>
+                    <div id="toc-desktop-host" class="text-sm"></div>
+                    <button id="back-to-top-sidebar"
+                        class="mt-8 hidden w-full text-left text-xs text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors px-1 py-1 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+                        </svg>
+                        回到頂部
+                    </button>
+                </div>
+            </aside>
+
+            <!-- ─────────────────────────────────────────
+                 RIGHT STICKY SIDEBAR (Desktop >= 1024px, Visual Order 3)
+            ───────────────────────────────────────── -->
+            <aside class="hidden lg:block w-72 xl:w-80 shrink-0 lg:order-3">
+                <div class="sticky top-24 space-y-5">
+
+                    <!-- 1. 實體資訊卡 (領域標籤 / 關鍵數值) -->
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+                            <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                                實體資訊卡
+                            </p>
+                        </div>
+                        <dl class="divide-y divide-slate-100 dark:divide-slate-700 text-xs">
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">領域標籤</dt>
+                                <dd class="font-medium text-slate-800 dark:text-slate-200">交易與分析</dd>
+                            </div>
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">關鍵數值</dt>
+                                <dd class="font-mono font-medium text-slate-800 dark:text-slate-200">1.3–1.5x 清洗倍數</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <!-- 3. 閱讀母文 CTA + 相關研報反查 -->
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-4 space-y-3">
+                        <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                            閱讀母文 CTA
+                        </p>
+                        <a href="../news/20261208-taiwan-market-nash-equilibrium.html"
+                            class="block w-full text-center px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors">
+                            前往深度研報母文 →
+                        </a>
+                        <div id="related-knowledge-sidebar-host" class="pt-2 border-t border-slate-100 dark:border-slate-700"></div>
+                    </div>
+
+                </div>
+            </aside>
+            <!-- /END Right Sticky Sidebar -->
+
+        </div>
+    </main>
+
+    <!-- Footer Host (Closed Shadow DOM) -->
+    <div id="footer-host"></div>
+
+    <!-- Back to Top Button -->
+    <button id="back-to-top"
+        class="fixed bottom-8 right-8 z-50 bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-full shadow-lg transition-all duration-300 translate-y-20 opacity-0 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+        aria-label="回到頂部">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+        </svg>
+    </button>
+
+    <!-- Scripts (Zero-Build Relative Paths) -->
+    <script src="../assets/js/core/core-header.js"></script>
+    <script src="../assets/js/core/core-footer.js"></script>
+    <script src="../assets/js/core/core-taxonomy.js"></script>
+    <script src="../assets/js/data/core-articles-data.js"></script>
+    <script src="../assets/js/data/core-articles-repository.js"></script>
+    <script src="../assets/js/data/app-knowledge-data.js"></script>
+    <script src="../assets/js/ui/ui-toc-responsive.js"></script>
+    <script src="../assets/js/ui/ui-toc-desktop.js"></script>
+    <script src="../assets/js/widgets/algo-article-recommender.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles-styles.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles.js"></script>
+    <script src="../assets/js/components/smart-math-renderer.js"></script>
+    <script src="../assets/js/widgets/widget-knowledge-tooltip.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Header & Footer (Closed Shadow DOM)
+            new HeaderComponent().setHomeUrl('../index.html').init();
+            new FooterComponent().init();
+
+            // TOC
+            if (typeof ArticleTOC !== 'undefined') { new ArticleTOC().init(); }
+            if (window.ResponsiveTocComponent) { new ResponsiveTocComponent().init(); }
+
+            // Scroll Events
+            const progressBar = document.getElementById('scroll-progress-bar');
+            const bttBtn = document.getElementById('back-to-top');
+            const bttSidebarBtn = document.getElementById('back-to-top-sidebar');
+
+            let _scrollRafPending = false;
+            window.addEventListener('scroll', () => {
+                if (_scrollRafPending) return;
+                _scrollRafPending = true;
+                window.requestAnimationFrame(() => {
+                    _scrollRafPending = false;
+                    const winScroll = document.documentElement.scrollTop;
+                    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    if (progressBar) {
+                        progressBar.style.transform = `scaleX(${height > 0 ? Math.min(1, Math.max(0, winScroll / height)) : 0})`;
+                    }
+                    const isScrolled = winScroll > 500;
+                    if (bttBtn) {
+                        bttBtn.classList.toggle('translate-y-20', !isScrolled);
+                        bttBtn.classList.toggle('opacity-0', !isScrolled);
+                        bttBtn.classList.toggle('translate-y-0', isScrolled);
+                        bttBtn.classList.toggle('opacity-100', isScrolled);
+                    }
+                    if (bttSidebarBtn) {
+                        bttSidebarBtn.classList.toggle('hidden', !isScrolled);
+                    }
+                });
+            }, { passive: true });
+
+            [bttBtn, bttSidebarBtn].forEach(btn => {
+                if (btn) btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+            });
+
+            // Related Articles Logic (Keyword-based)
+            const knowledgeId = document.body.dataset.knowledgeId;
+            if (knowledgeId && window.RelatedArticlesComponent) {
+                const repo = window.CoreKnowledgeRepository;
+                const item = repo ? repo.getById(knowledgeId) : null;
+                const entityName = item ? item.title : '';
+
+                if (entityName) {
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-knowledge-sidebar-host')
+                        .setEntityName(entityName)
+                        .setLayout('list')
+                        .setLimit(5)
+                        .setShowHeader(false)
+                        .init();
+
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-articles-container')
+                        .setEntityName(entityName)
+                        .setLayout('grid')
+                        .setLimit(3)
+                        .setShowHeader(true)
+                        .init();
+                }
+            }
+        });
+    </script>
+
+</body>
+
+</html>
