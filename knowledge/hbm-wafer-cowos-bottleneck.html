@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script>
+        if (window.location.hostname === "masonyang-blog.github.io") {
+            const gtagScript = document.createElement("script");
+            gtagScript.async = true;
+            gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-4RKTYWVLXN";
+            document.head.appendChild(gtagScript);
+
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            gtag("js", new Date());
+            gtag("config", "G-4RKTYWVLXN");
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/brand/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/brand/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+
+    <title>什麼是 HBM 晶圓吞噬與封裝瓶頸 (HBM / CoWoS)？晶圓倍率解析</title>
+    <meta property="og:title" content="什麼是 HBM 晶圓吞噬與封裝瓶頸 (HBM / CoWoS)？晶圓倍率解析">
+    <meta name="twitter:title" content="什麼是 HBM 晶圓吞噬與封裝瓶頸 (HBM / CoWoS)？晶圓倍率解析">
+    <meta name="description"
+        content="高頻寬記憶體 (HBM) 因 8 至 16 層垂直堆疊、TSV 矽穿孔佔位、邏輯基礎晶粒擴大與多層良率損耗，單位儲存容量消耗標準型 DRAM 2.5 至 3 倍以上晶圓面積；疊加每顆 AI 加速器搭載 6 至 8 顆 HBM 鎖死台積電 CoWoS 先進封裝產能，從物理層面壓縮通用記憶體供給彈性並重塑上游定價權。">
+    <meta property="og:description"
+        content="高頻寬記憶體 (HBM) 因 8 至 16 層垂直堆疊、TSV 矽穿孔佔位、邏輯基礎晶粒擴大與多層良率損耗，單位儲存容量消耗標準型 DRAM 2.5 至 3 倍以上晶圓面積；疊加每顆 AI 加速器搭載 6 至 8 顆 HBM 鎖死台積電 CoWoS 先進封裝產能，從物理層面壓縮通用記憶體供給彈性並重塑上游定價權。">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://masonyang-blog.github.io/knowledge/hbm-wafer-cowos-bottleneck.html">
+    <meta name="keywords"
+        content="AI 基礎設施, 半導體供應鏈, HBM 高頻寬記憶體, TSMC CoWoS, SK 海力士, 美光, 晶圓吞噬乘數, TSV 矽穿孔, 先進封裝產能, DRAM 產能排擠, 記憶體位元供給彈性">
+    <meta name="category" content="playbook-engineering">
+    <meta name="topic" content="topic-ai">
+    <meta name="tags" content="compute-infra, financial-analysis">
+    <link rel="canonical" href="https://masonyang-blog.github.io/knowledge/hbm-wafer-cowos-bottleneck.html">
+
+    <!-- Theme Core (Must be first to prevent FOUC) -->
+    <script src="../assets/js/core/core-theme.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#15202e' }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+
+    <!-- Custom Styles (Zero-Build Relative Paths) -->
+    <link rel="stylesheet" href="../assets/css/custom-tokens.css">
+    <link rel="stylesheet" href="../assets/css/custom-typography.css">
+    <link rel="stylesheet" href="../assets/css/custom-layout.css">
+    <link rel="stylesheet" href="../assets/css/custom-components.css">
+    <link rel="stylesheet" href="../assets/css/custom-article.css">
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        h2[id],
+        h3[id],
+        section[id] {
+            scroll-margin-top: 6rem;
+        }
+
+        .toc-sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .toc-sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .toc-sidebar::-webkit-scrollbar-thumb {
+            background: #e2e8f0;
+            border-radius: 2px;
+        }
+
+        body[data-domain="finance"] {
+            --domain-badge-bg: #dbeafe;
+            --domain-badge-fg: #1d4ed8;
+            --domain-card-bg: rgba(239, 246, 255, 0.7);
+            --domain-card-border: rgba(147, 197, 253, 0.85);
+            --domain-accent-text: #1d4ed8;
+            --domain-ymyl-bg: #f8fafc;
+            --domain-ymyl-border: #e2e8f0;
+            --domain-ymyl-fg: #475569;
+        }
+
+        html.dark body[data-domain="finance"] {
+            --domain-badge-bg: rgba(30, 58, 138, 0.45);
+            --domain-badge-fg: #93c5fd;
+            --domain-card-bg: rgba(15, 23, 42, 0.7);
+            --domain-card-border: rgba(30, 64, 175, 0.65);
+            --domain-accent-text: #60a5fa;
+            --domain-ymyl-bg: rgba(15, 23, 42, 0.55);
+            --domain-ymyl-border: #334155;
+            --domain-ymyl-fg: #94a3b8;
+        }
+
+        .domain-pill {
+            background-color: var(--domain-badge-bg);
+            color: var(--domain-badge-fg);
+        }
+
+        .bluf-card {
+            background-color: var(--domain-card-bg);
+            border-color: var(--domain-card-border);
+        }
+
+        .domain-accent-label {
+            color: var(--domain-accent-text);
+        }
+
+        .ymyl-banner {
+            background-color: var(--domain-ymyl-bg);
+            border-color: var(--domain-ymyl-border);
+            color: var(--domain-ymyl-fg);
+        }
+    </style>
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "TechArticle",
+        "DefinedTerm"
+      ],
+      "@id": "https://masonyang-blog.github.io/knowledge/hbm-wafer-cowos-bottleneck.html#article",
+      "isPartOf": {
+        "@id": "https://masonyang-blog.github.io/#website"
+      },
+      "author": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "publisher": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "headline": "HBM 晶圓吞噬與封裝瓶頸 (HBM / CoWoS)",
+      "name": "HBM 晶圓吞噬與封裝瓶頸",
+      "alternateName": "HBM Wafer Consumption & CoWoS Packaging Bottleneck",
+      "termCode": "hbm-wafer-cowos-bottleneck",
+      "description": "高頻寬記憶體 (HBM) 因 8 至 16 層垂直堆疊、TSV 矽穿孔佔位、邏輯基礎晶粒擴大與多層良率損耗，單位儲存容量消耗標準型 DRAM 2.5 至 3 倍以上晶圓面積；疊加每顆 AI 加速器搭載 6 至 8 顆 HBM 鎖死台積電 CoWoS 先進封裝產能，從物理層面壓縮通用記憶體供給彈性並重塑上游定價權。",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html#glossary",
+        "name": "Mason Yang Blog 跨領域知識百科",
+        "url": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+      },
+      "datePublished": "2026-12-06",
+      "dateModified": "2026-12-07",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://masonyang-blog.github.io/knowledge/hbm-wafer-cowos-bottleneck.html"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "High Bandwidth Memory"
+        }
+      ],
+      "mentions": [
+        {
+          "@type": "Thing",
+          "name": "Through-silicon via"
+        },
+        {
+          "@type": "Thing",
+          "name": "TSMC"
+        },
+        {
+          "@type": "Thing",
+          "name": "Semiconductor industry"
+        }
+      ],
+      "citation": [
+        {
+          "@type": "CreativeWork",
+          "name": "JEDEC JESD235 High Bandwidth Memory (HBM) DRAM Standard",
+          "url": "https://www.jedec.org/standards-documents/docs/jesd235"
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "TSMC 3DFabric & CoWoS Advanced Packaging Technology Overview",
+          "url": "https://3dfabric.tsmc.com/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://masonyang-blog.github.io/knowledge/hbm-wafer-cowos-bottleneck.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "為何每產出 1 位元 HBM 會吞噬標準型 DRAM 的 2.5 至 3 倍晶圓面積？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "因為 HBM 採 8 層、12 層乃至 16 層晶粒垂直堆疊，必須在每層 DRAM 晶粒上貫穿大量矽穿孔（TSV）並留設訊號隔離區，同時配備面積更大的邏輯基礎晶粒（Base Die）；疊加多層鍵合與已知良好晶粒（KGD）的累積良率損耗，使相同容量下 HBM 消耗的先進製程晶圓面積高達標準型 DDR5 的 2.5 至 3 倍以上。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "HBM 堆疊擴張如何同步鎖死台積電 CoWoS 與標準型記憶體供給？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "每顆次世代 AI 加速器動輒搭載 6 至 8 顆 HBM，必須透過台積電 CoWoS 等大面積矽中介層完成高密度整合，直接消耗先進封裝與測試配額；在記憶體原廠潔淨室與曝光機台有限的前提下，晶圓投片全面向高毛利 HBM 傾斜，從物理端實質壓縮標準型 DRAM 與消費級 NAND 的位元產出增速。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "投資人應如何分辨 HBM 實體瓶頸延續與重複下單反轉？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "應同步追蹤三組硬數據：第一，上游記憶體原廠高階產品組合佔比與毛利率是否維持連續兩季以上季增；第二，記憶體現貨價與季度合約價的價差是否收斂；第三，上游原廠庫存天數（DIO）是否止跌，而下游 ODM 組裝廠與通路商 DIO 是否雙雙突破過去五年歷史均值。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://masonyang-blog.github.io/#author",
+      "name": "Mason Yang",
+      "url": "https://masonyang-blog.github.io/about.html",
+      "jobTitle": "Independent Researcher",
+      "description": "專注於總體經濟、半導體產業鏈與認知神經科學的跨領域研究者。",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://masonyang-blog.github.io/logo.png"
+      },
+      "sameAs": [
+        "https://x.com/MasonYang16"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://masonyang-blog.github.io/#website",
+      "url": "https://masonyang-blog.github.io",
+      "name": "Mason Yang Blog"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://masonyang-blog.github.io/knowledge/hbm-wafer-cowos-bottleneck.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首頁",
+          "item": "https://masonyang-blog.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "知識百科",
+          "item": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "HBM 晶圓吞噬與封裝瓶頸 (HBM / CoWoS)",
+          "item": "https://masonyang-blog.github.io/knowledge/hbm-wafer-cowos-bottleneck.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+
+<body class="theme-bg-body text-slate-800 dark:bg-slate-900 dark:text-slate-200"
+    data-knowledge-id="hbm-wafer-cowos-bottleneck"
+    data-domain="finance">
+
+    <!-- Scroll Progress Bar -->
+    <div id="scroll-progress-container" class="fixed top-0 left-0 w-full h-0.5 bg-transparent z-[60]">
+        <div id="scroll-progress-bar"
+            class="h-full bg-blue-500 w-full origin-left scale-x-0 transition-transform duration-150 ease-out"></div>
+    </div>
+
+    <!-- Header Host (Closed Shadow DOM Single Nav) -->
+    <div id="header-host"></div>
+
+    <!-- MAIN: Three-Column Layout (lg+: [Left TOC] [Article] [Right Sidebar], DOM order: Main first for AEO) -->
+    <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+            <!-- CENTER COLUMN: 8-Block Golden Flow (Visual Order 2) -->
+            <div class="flex-1 min-w-0 lg:order-2">
+
+                <!-- ── 區塊 1：麵包屑與領域屬性列 ── -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <nav aria-label="Breadcrumb" class="flex text-sm text-slate-500 dark:text-slate-400 mb-6">
+<ol class="flex items-center space-x-1.5 flex-wrap">
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../index.html">首頁</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../apps/topic-knowledge/topic-knowledge.html">知識百科</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li aria-current="page" class="font-medium text-slate-900 dark:text-slate-100 truncate max-w-[180px]">HBM 晶圓吞噬與封裝瓶頸 (HBM / CoWoS)</li>
+</ol>
+</nav>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                <span class="domain-pill px-2.5 py-1 rounded-full text-xs font-bold tracking-wide">
+                    AI 半導體 / 供給經濟學
+                </span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">
+                    最後更新：<time datetime="2026-12-07">2026-12-07</time>
+                </span>
+            </div>
+        </div>
+
+                <!-- ── 區塊 2-4：Hero Header Card + BLUF + YMYL ── -->
+                <header id="article-hero"
+                    class="theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-10 mb-6">
+                    <h1
+                        class="text-2xl sm:text-3xl xl:text-4xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight leading-tight mb-3 font-noto">
+                        HBM 晶圓吞噬與封裝瓶頸 (HBM / CoWoS)
+                    </h1>
+                    <p class="text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                        解析高頻寬記憶體 (HBM) 如何透過晶圓面積倍數消耗與台積電 CoWoS 封裝鎖單，從物理端壓縮標準型 DRAM 供給彈性並重塑上游定價權。
+                    </p>
+
+                <!-- ── 區塊 3：首屏核心定義卡 (BLUF + 3 量化指標條) ── -->
+                <section id="key-facts" aria-label="核心定義與量化指標快查卡"
+                    class="bluf-card rounded-2xl border p-5 sm:p-6 mb-4 shadow-sm">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <h2 class="domain-accent-label text-xs font-bold uppercase tracking-widest">
+                            核心定義 (Answer-First / BLUF)
+                        </h2>
+                        <span class="text-xs font-mono text-slate-500 dark:text-slate-400">hbm-wafer-cowos-bottleneck</span>
+                    </div>
+                    <p class="text-sm sm:text-base text-slate-900 dark:text-slate-100 leading-relaxed font-medium mb-4">
+                        高頻寬記憶體 (HBM) 因 8 至 16 層垂直堆疊、TSV 矽穿孔佔位、邏輯基礎晶粒擴大與累積良率損耗，單位儲存容量消耗標準型 DDR5 約 2.5 至 3 倍以上晶圓面積；疊加每顆 AI 加速器搭載 6 至 8 顆 HBM 鎖死台積電 CoWoS 先進封裝產能，從物理層面壓縮通用記憶體位元供給彈性。
+                    </p>
+
+                    <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                            <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">晶圓吞噬倍率 (R_wafer)</dt>
+                            <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">2.5×–3.0× DDR5</dd>
+                        </div>
+                        <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                            <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">單晶片 CoWoS 堆疊</dt>
+                            <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">6–8 顆 HBM</dd>
+                        </div>
+                        <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                            <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">跳價稼動率臨界</dt>
+                            <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">≥ 85%–90%</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <!-- ── 區塊 4：YMYL 定位與免責提示條 ── -->
+                <aside id="ymyl-scope-banner" aria-label="研究範疇與免責提示"
+                    class="ymyl-banner rounded-xl border px-4 py-2.5 text-xs leading-relaxed mt-4 mb-0 flex items-start gap-2">
+                    <span class="font-bold shrink-0">範疇聲明</span>
+                    <p class="m-0">本文為半導體產業物理機制與財務指標研究筆記，僅供教育與研究參考，非個別標的買賣或投資建議。</p>
+                </aside>
+                </header>
+
+                <!-- ── Mobile < 1024px 降級規則：標題下方單行折疊條 (<details>) TOC ── -->
+                <details class="lg:hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 px-4 py-3 mb-6">
+                    <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center justify-between select-none">
+                        <span>頁面目錄 (Table of Contents)</span>
+                        <span class="text-slate-400 text-[11px] font-normal">展開 / 收合</span>
+                    </summary>
+                    <div id="toc-mobile-target" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 text-sm"></div>
+                </details>
+
+                <!-- ── Article Body Card ── -->
+                <article
+                    class="article-body theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-9 prose prose-slate dark:prose-invert max-w-none prose-base sm:prose-lg leading-relaxed prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-5 prose-h3:text-lg prose-h3:mt-7 prose-h3:mb-3 prose-a:text-blue-600 dark:prose-a:text-blue-400">
+
+                    <!-- ── 區塊 5：核心機制拆解與結構化對照表 ── -->
+                    <section class="mb-10">
+                        <h2 id="mechanism" class="not-prose indicator-h2">
+                            <span class="number-circle">1</span>
+                            <span class="title-main">為何 HBM 會吞噬標準型 DRAM 產能？雙重物理瓶頸拆解</span>
+                        </h2>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-6 mb-3">
+                            晶圓面積懲罰與 CoWoS 封裝如何鎖死市場供給？
+                        </h3>
+                        <p>
+                            在單座晶圓廠潔淨室與曝光機台總面積（<code>W<sub>total</sub></code>）固定之約束下，三大記憶體原廠（SK 海力士、三星、美光）將產能轉往 HBM 時，並非 1:1 替換，而是遵循雙重物理鎖死傳導鏈：
+                        </p>
+                        <ol>
+                            <li><strong>步驟一（晶圓面積懲罰）</strong>：每層 HBM DRAM 晶粒須貫穿數千條微米級矽穿孔（TSV）並留設訊號隔離區，加上底部邏輯基礎晶粒（Base Die）面積擴大，顯著拉低有效儲存密度。</li>
+                            <li><strong>步驟二（堆疊良率折損）</strong>：由 8 層演進至 12 層與 16 層垂直鍵合時，任何一層熱壓鍵合或已知良好晶粒（KGD）測試失效都會拖累整顆報廢，放大晶圓消耗乘數（<code>R<sub>wafer</sub> = (1 + α<sub>BaseDie</sub> + α<sub>TSV</sub>) / η<sub>stack</sub> ≥ 2.5×–3.0×</code>）。</li>
+                            <li><strong>步驟三（CoWoS 雙咽喉耦合）</strong>：單顆次世代 AI 加速器須整合 6 至 8 顆 HBM 於台積電 CoWoS 大面積矽中介層上，使原廠投片優先鎖定高毛利長約，直接壓縮標準型 DDR5 與消費級 NAND 供給（<code>ΔQ<sub>DRAM</sub> = −R<sub>wafer</sub> · ΔQ<sub>HBM</sub></code>）。</li>
+                        </ol>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-8 mb-3">
+                            DDR5、HBM3E 與 HBM4 的晶圓消耗與毛利差異在哪？
+                        </h3>
+                        <div class="not-prose overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mt-6">
+                            <table class="w-full min-w-[600px] text-left border-collapse theme-bg-card dark:bg-slate-800 text-sm">
+                                <thead class="bg-slate-50 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-700 text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                                    <tr>
+                                        <th class="py-3.5 px-4 font-bold">比較維度</th>
+                                        <th class="py-3.5 px-4 font-bold">標準型 DDR5</th>
+                                        <th class="py-3.5 px-4 font-bold">HBM3E (8-Hi / 12-Hi)</th>
+                                        <th class="py-3.5 px-4 font-bold">HBM4 (12-Hi / 16-Hi)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">單位位元晶圓消耗比</td>
+                                        <td class="py-3.5 px-4 font-mono text-slate-700 dark:text-slate-300">1.0×（基準）</td>
+                                        <td class="py-3.5 px-4 font-mono text-slate-700 dark:text-slate-300">2.5× – 3.0×</td>
+                                        <td class="py-3.5 px-4 font-mono text-slate-700 dark:text-slate-300">≥ 3.0×（Base Die 客製邏輯化）</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">封裝製程瓶頸</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">傳統打線 / 覆晶封裝，產能彈性高</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">CoWoS-S / CoWoS-L 矽中介層與 TC-NCF / MR-MUF 鍵合</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">2048-bit 介面、代工廠邏輯製程 Base Die 與混合鍵合</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">良率與散熱挑戰</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">成熟製程單片封裝，良率損耗低</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">12 層垂直對位與 KGD 篩選，單層失效即整顆報廢</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">16 層微凸塊間距微縮與極端熱通量管理門檻倍增</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">對原廠毛利影響</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">隨現貨與合約報價劇烈循環</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">長約鎖量鎖價，單位毛利顯著高於標準 DRAM</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">深度綁定客戶客製化邏輯底層，議價權與轉換成本最高</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- ── 區塊 6：實戰觀測與決策意義 ── -->
+                    <section class="mb-10">
+                        <h2 id="why-it-matters" class="not-prose indicator-h2">
+                            <span class="number-circle">2</span>
+                            <span class="title-main">實戰中如何追蹤瓶頸延續與拐點反轉？</span>
+                        </h2>
+                        <div class="not-prose grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    該追蹤哪些財報與產能數據來驗證瓶頸？
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    追蹤三大記憶體原廠法說會揭露的 HBM 晶圓配額佔比與高階產品毛利率是否連續兩季以上季增，並同步檢核台積電 CoWoS 月產能擴充進度、標準型 DRAM 現貨價與季度合約價剪刀差，以及上游原廠與下游 ODM 的庫存週轉天數（DIO）變化。
+                                </p>
+                            </div>
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    產能排擠對估值定價與部位風控有何實質影響？
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    具備高良率 TSV 堆疊認證與長約保護的瓶頸龍頭（SK 海力士、美光、台積電）在稼動率跨過 85%–90% 後享有產品組合與漲價雙重槓桿；反之須避開缺乏技術認證的二線跟漲標的，並提防多層良率突然突破或北美 CSP CapEx 放緩時被吞噬晶圓逆向釋放的供給反殺。
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ── 常見誤區與紅隊檢核 (FAQ，與 JSON-LD 100% 同步) ── -->
+                    <section id="faq-section" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80"
+                        aria-labelledby="faq-section-heading">
+                        <h2 id="faq-section-heading" class="indicator-h2 mb-4">
+                            <span class="number-circle">3</span>
+                            <span class="title-main">常見誤區與紅隊檢核 (FAQ)</span>
+                        </h2>
+                        <div class="space-y-3">
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors" open>
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">為何每產出 1 位元 HBM 會吞噬標準型 DRAM 的 2.5 至 3 倍晶圓面積？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    因為 HBM 採 8 層、12 層乃至 16 層晶粒垂直堆疊，必須在每層 DRAM 晶粒上貫穿大量矽穿孔（TSV）並留設訊號隔離區，同時配備面積更大的邏輯基礎晶粒（Base Die）；疊加多層鍵合與已知良好晶粒（KGD）的累積良率損耗，使相同容量下 HBM 消耗的先進製程晶圓面積高達標準型 DDR5 的 2.5 至 3 倍以上。
+                                </div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors">
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">HBM 堆疊擴張如何同步鎖死台積電 CoWoS 與標準型記憶體供給？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    每顆次世代 AI 加速器動輒搭載 6 至 8 顆 HBM，必須透過台積電 CoWoS 等大面積矽中介層完成高密度整合，直接消耗先進封裝與測試配額；在記憶體原廠潔淨室與曝光機台有限的前提下，晶圓投片全面向高毛利 HBM 傾斜，從物理端實質壓縮標準型 DRAM 與消費級 NAND 的位元產出增速。
+                                </div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors">
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">投資人應如何分辨 HBM 實體瓶頸延續與重複下單反轉？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    應同步追蹤三組硬數據：第一，上游記憶體原廠高階產品組合佔比與毛利率是否維持連續兩季以上季增；第二，記憶體現貨價與季度合約價的價差是否收斂；第三，上游原廠庫存天數（DIO）是否止跌，而下游 ODM 組裝廠與通路商 DIO 是否雙雙突破過去五年歷史均值。
+                                </div>
+                            </details>
+                        </div>
+                    </section>
+
+                    <!-- ── 區塊 7：站內知識圖譜與深度閱讀橋樑 ── -->
+                    <section id="hub-spoke-links" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="hub-spoke-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            站內深度研報與關聯詞條
+                        </h2>
+
+                        <div class="grid grid-cols-1 gap-3 mb-5">
+                            <a href="../post/ai-capacity-crowding-out-hbm-mlcc.html"
+                                class="block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+                                    深度研報延伸 (Spoke)
+                                </span>
+                                <span class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 block">
+                                    AI 產能排擠經濟學：HBM 與高階 MLCC 缺貨與利潤剪刀差 →
+                                </span>
+                            </a>
+                            <a href="../post/ai-semiconductor-earnings-checklist.html"
+                                class="block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+                                    實戰財報檢核 (Spoke)
+                                </span>
+                                <span class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 block">
+                                    AI 半導體財報週實戰檢核表：如何判讀產能瓶頸與庫存拐點 →
+                                </span>
+                            </a>
+                        </div>
+
+                        <div class="mb-5">
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                                關聯知識詞條
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <a href="../knowledge/double-booking-bullwhip.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    重複下單與長鞭效應 (Double Booking &amp; Bullwhip)
+                                </a>
+                                <a href="../knowledge/capacity-crowding-out.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    產能排擠效應 (Capacity Crowding-Out)
+                                </a>
+                                <a href="../apps/topic-knowledge/topic-knowledge.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold domain-accent-label hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    返回知識百科總覽 →
+                                </a>
+                            </div>
+                        </div>
+
+                        <div id="related-articles-container" class="lg:hidden mt-4"></div>
+                    </section>
+
+                    <!-- ── 區塊 8：權威文獻出處與作者 E-E-A-T 卡 ── -->
+                    <section id="citations-author" class="not-prose pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="citations-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            權威文獻出處與作者資訊
+                        </h2>
+
+                        <div class="mb-6">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                                參考文獻與一手資料來源 (References)
+                            </h3>
+                            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                                <li>
+                                    JEDEC Solid State Technology Association —
+                                    <a href="https://www.jedec.org/standards-documents/docs/jesd235" target="_blank" rel="noopener noreferrer"
+                                        class="text-blue-600 dark:text-blue-400 hover:underline">
+                                        JESD235 High Bandwidth Memory (HBM) DRAM Standard
+                                    </a>
+                                </li>
+                                <li>
+                                    TSMC 3DFabric Technology —
+                                    <a href="https://3dfabric.tsmc.com/" target="_blank" rel="noopener noreferrer"
+                                        class="text-blue-600 dark:text-blue-400 hover:underline">
+                                        CoWoS Advanced Packaging &amp; Silicon Interposer Architecture
+                                    </a>
+                                </li>
+                            </ol>
+                        </div>
+
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <p class="text-sm font-bold text-slate-900 dark:text-slate-100 m-0">
+                                    作者：<a href="../about.html" class="hover:underline">Mason Yang</a>
+                                </p>
+                                <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 mb-0">
+                                    專注於總體經濟、AI 半導體供應鏈與高壓工作者認知科學研究。
+                                </p>
+                            </div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                                <span>修訂紀錄：</span><time datetime="2026-12-07">2026-12-07</time>
+                            </div>
+                        </div>
+                    </section>
+
+                </article>
+            </div>
+            <!-- /END Left / Main Column -->
+
+            <!-- ─────────────────────────────────────────
+                 LEFT STICKY SIDEBAR: Desktop TOC (Visual Order 1)
+            ───────────────────────────────────────── -->
+            <aside class="hidden lg:block w-56 xl:w-60 shrink-0 lg:order-1">
+                <div class="toc-sidebar sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+                    <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 px-1">
+                        目錄導覽
+                    </p>
+                    <div id="toc-desktop-host" class="text-sm"></div>
+                    <button id="back-to-top-sidebar"
+                        class="mt-8 hidden w-full text-left text-xs text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors px-1 py-1 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+                        </svg>
+                        回到頂部
+                    </button>
+                </div>
+            </aside>
+
+            <!-- ─────────────────────────────────────────
+                 RIGHT STICKY SIDEBAR (Desktop >= 1024px, Visual Order 3)
+            ───────────────────────────────────────── -->
+            <aside class="hidden lg:block w-72 xl:w-80 shrink-0 lg:order-3">
+                <div class="sticky top-24 space-y-5">
+
+                    <!-- 1. 實體資訊卡 -->
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+                            <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                                實體資訊卡
+                            </p>
+                        </div>
+                        <dl class="divide-y divide-slate-100 dark:divide-slate-700 text-xs">
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">領域標籤</dt>
+                                <dd class="font-medium text-slate-800 dark:text-slate-200">AI 半導體基建</dd>
+                            </div>
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">關鍵數值</dt>
+                                <dd class="font-mono font-medium text-slate-800 dark:text-slate-200">2.5×–3.0× 晶圓倍率</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <!-- 3. 閱讀母文 CTA + 相關研報反查 -->
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-4 space-y-3">
+                        <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                            閱讀母文 CTA
+                        </p>
+                        <a href="../post/ai-capacity-crowding-out-hbm-mlcc.html"
+                            class="block w-full text-center px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors">
+                            前往深度研報母文 →
+                        </a>
+                        <div id="related-knowledge-sidebar-host" class="pt-2 border-t border-slate-100 dark:border-slate-700"></div>
+                    </div>
+
+                </div>
+            </aside>
+            <!-- /END Right Sticky Sidebar -->
+
+        </div>
+    </main>
+
+    <!-- Footer Host (Closed Shadow DOM) -->
+    <div id="footer-host"></div>
+
+    <!-- Back to Top Button -->
+    <button id="back-to-top"
+        class="fixed bottom-8 right-8 z-50 bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-full shadow-lg transition-all duration-300 translate-y-20 opacity-0 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+        aria-label="回到頂部">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+        </svg>
+    </button>
+
+    <!-- Scripts (Zero-Build Relative Paths) -->
+    <script src="../assets/js/core/core-header.js"></script>
+    <script src="../assets/js/core/core-footer.js"></script>
+    <script src="../assets/js/core/core-taxonomy.js"></script>
+    <script src="../assets/js/data/core-articles-data.js"></script>
+    <script src="../assets/js/data/core-articles-repository.js"></script>
+    <script src="../assets/js/data/app-knowledge-data.js"></script>
+    <script src="../assets/js/ui/ui-toc-responsive.js"></script>
+    <script src="../assets/js/ui/ui-toc-desktop.js"></script>
+    <script src="../assets/js/widgets/algo-article-recommender.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles-styles.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles.js"></script>
+    <script src="../assets/js/components/smart-math-renderer.js"></script>
+    <script src="../assets/js/widgets/widget-knowledge-tooltip.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            new HeaderComponent().setHomeUrl('../index.html').init();
+            new FooterComponent().init();
+
+            if (typeof ArticleTOC !== 'undefined') { new ArticleTOC().init(); }
+            if (window.ResponsiveTocComponent) { new ResponsiveTocComponent().init(); }
+
+            const progressBar = document.getElementById('scroll-progress-bar');
+            const bttBtn = document.getElementById('back-to-top');
+            const bttSidebarBtn = document.getElementById('back-to-top-sidebar');
+
+            let _scrollRafPending = false;
+            window.addEventListener('scroll', () => {
+                if (_scrollRafPending) return;
+                _scrollRafPending = true;
+                window.requestAnimationFrame(() => {
+                    _scrollRafPending = false;
+                    const winScroll = document.documentElement.scrollTop;
+                    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    if (progressBar) {
+                        progressBar.style.transform = `scaleX(${height > 0 ? Math.min(1, Math.max(0, winScroll / height)) : 0})`;
+                    }
+                    const isScrolled = winScroll > 500;
+                    if (bttBtn) {
+                        bttBtn.classList.toggle('translate-y-20', !isScrolled);
+                        bttBtn.classList.toggle('opacity-0', !isScrolled);
+                        bttBtn.classList.toggle('translate-y-0', isScrolled);
+                        bttBtn.classList.toggle('opacity-100', isScrolled);
+                    }
+                    if (bttSidebarBtn) {
+                        bttSidebarBtn.classList.toggle('hidden', !isScrolled);
+                    }
+                });
+            }, { passive: true });
+
+            [bttBtn, bttSidebarBtn].forEach(btn => {
+                if (btn) btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+            });
+
+            const knowledgeId = document.body.dataset.knowledgeId;
+            if (knowledgeId && window.RelatedArticlesComponent) {
+                const repo = window.CoreKnowledgeRepository;
+                const item = repo ? repo.getById(knowledgeId) : null;
+                const entityName = item ? item.title : '';
+
+                if (entityName) {
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-knowledge-sidebar-host')
+                        .setEntityName(entityName)
+                        .setLayout('list')
+                        .setLimit(5)
+                        .setShowHeader(false)
+                        .init();
+
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-articles-container')
+                        .setEntityName(entityName)
+                        .setLayout('grid')
+                        .setLimit(3)
+                        .setShowHeader(true)
+                        .init();
+                }
+            }
+        });
+    </script>
+
+</body>
+
+</html>

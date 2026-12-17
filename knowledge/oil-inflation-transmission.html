@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hant">
+<head>
+<!-- Google tag (gtag.js) -->
+<script>
+        if (window.location.hostname === "masonyang-blog.github.io") {
+            const gtagScript = document.createElement("script");
+            gtagScript.async = true;
+            gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-4RKTYWVLXN";
+            document.head.appendChild(gtagScript);
+
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            gtag("js", new Date());
+            gtag("config", "G-4RKTYWVLXN");
+        }
+    </script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="../favicon.ico" rel="icon" sizes="any"/>
+<link href="../assets/images/brand/favicon-32x32.png" rel="icon" sizes="32x32" type="image/png"/>
+<link href="../assets/images/brand/favicon-16x16.png" rel="icon" sizes="16x16" type="image/png"/>
+<link href="../apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+
+<title>什麼是原油通膨傳導 (Oil Inflation Lag)？時滯陷阱與成本轉嫁</title><meta content="什麼是原油通膨傳導 (Oil Inflation Lag)？時滯陷阱與成本轉嫁" property="og:title"/><meta content="原油通膨傳導是指上游油價衝擊透過四階段時滯向終端物價與貨幣政策擴散的動態機制：0至2週反映於汽油與航油、1至3個月推升貨運與核心PPI、6至12個月固化為薪資與服務業黏性，最終撞上12至18個月的聯準會利率時滯陷阱。" property="og:description"/><meta content="article" property="og:type"/><meta content="https://masonyang-blog.github.io/knowledge/oil-inflation-transmission.html" property="og:url"/><meta content="什麼是原油通膨傳導 (Oil Inflation Lag)？時滯陷阱與成本轉嫁" name="twitter:title"/>
+<meta content="原油通膨傳導是指上游油價衝擊透過四階段時滯向終端物價與貨幣政策擴散的動態機制：0至2週反映於汽油與航油、1至3個月推升貨運與核心PPI、6至12個月固化為薪資與服務業黏性，最終撞上12至18個月的聯準會利率時滯陷阱。" name="description"/>
+<meta content="原油通膨傳導, Oil Inflation Transmission, crude oil, 生產者物價指數 (PPI), 消費者物價指數 (CPI), 泰勒規則, 實質利率陷阱, 工資物價螺旋, 貨幣政策時滯, 二次通膨傳導路徑" name="keywords"/>
+<meta content="playbook-engineering" name="category"/>
+<meta content="topic-macro" name="topic"/>
+<meta content="crude-oil, macro-economy, fed" name="tags"/>
+<link href="https://masonyang-blog.github.io/knowledge/oil-inflation-transmission.html" rel="canonical"/>
+<!-- Theme Core (Must be first to prevent FOUC) -->
+<script src="../assets/js/core/core-theme.js"></script>
+<!-- Tailwind CSS -->
+<script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#15202e' }
+                    }
+                }
+            }
+        }
+    </script>
+<script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+<!-- Custom Styles (Zero-Build Relative Paths) -->
+<link href="../assets/css/custom-tokens.css" rel="stylesheet"/>
+<link href="../assets/css/custom-typography.css" rel="stylesheet"/>
+<link href="../assets/css/custom-layout.css" rel="stylesheet"/>
+<link href="../assets/css/custom-components.css" rel="stylesheet"/>
+<link href="../assets/css/custom-article.css" rel="stylesheet"/>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+TC:wght@400;500;700&amp;family=Roboto+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        h2[id],
+        h3[id],
+        section[id] {
+            scroll-margin-top: 6rem;
+        }
+
+        .toc-sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .toc-sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .toc-sidebar::-webkit-scrollbar-thumb {
+            background: #e2e8f0;
+            border-radius: 2px;
+        }
+
+        /* Domain Theme Tokens: finance (科技藍/金融琥珀) vs neuro (柔和青綠/靜謐靛藍) */
+        body[data-domain="finance"] {
+            --domain-badge-bg: #dbeafe;
+            --domain-badge-fg: #1d4ed8;
+            --domain-card-bg: rgba(239, 246, 255, 0.7);
+            --domain-card-border: rgba(147, 197, 253, 0.85);
+            --domain-accent-text: #1d4ed8;
+            --domain-ymyl-bg: #f8fafc;
+            --domain-ymyl-border: #e2e8f0;
+            --domain-ymyl-fg: #475569;
+        }
+
+        html.dark body[data-domain="finance"] {
+            --domain-badge-bg: rgba(30, 58, 138, 0.45);
+            --domain-badge-fg: #93c5fd;
+            --domain-card-bg: rgba(15, 23, 42, 0.7);
+            --domain-card-border: rgba(30, 64, 175, 0.65);
+            --domain-accent-text: #60a5fa;
+            --domain-ymyl-bg: rgba(15, 23, 42, 0.55);
+            --domain-ymyl-border: #334155;
+            --domain-ymyl-fg: #94a3b8;
+        }
+
+        body[data-domain="neuro"] {
+            --domain-badge-bg: #ccfbf1;
+            --domain-badge-fg: #0f766e;
+            --domain-card-bg: rgba(240, 253, 250, 0.75);
+            --domain-card-border: rgba(94, 234, 212, 0.85);
+            --domain-accent-text: #0f766e;
+            --domain-ymyl-bg: #fffbeb;
+            --domain-ymyl-border: #fde68a;
+            --domain-ymyl-fg: #92400e;
+        }
+
+        html.dark body[data-domain="neuro"] {
+            --domain-badge-bg: rgba(19, 78, 74, 0.5);
+            --domain-badge-fg: #5eead4;
+            --domain-card-bg: rgba(15, 23, 42, 0.7);
+            --domain-card-border: rgba(17, 94, 89, 0.7);
+            --domain-accent-text: #2dd4bf;
+            --domain-ymyl-bg: rgba(120, 53, 15, 0.25);
+            --domain-ymyl-border: rgba(180, 83, 9, 0.6);
+            --domain-ymyl-fg: #fcd34d;
+        }
+
+        .domain-pill {
+            background-color: var(--domain-badge-bg);
+            color: var(--domain-badge-fg);
+        }
+
+        .bluf-card {
+            background-color: var(--domain-card-bg);
+            border-color: var(--domain-card-border);
+        }
+
+        .domain-accent-label {
+            color: var(--domain-accent-text);
+        }
+
+        .ymyl-banner {
+            background-color: var(--domain-ymyl-bg);
+            border-color: var(--domain-ymyl-border);
+            color: var(--domain-ymyl-fg);
+        }
+    </style>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "TechArticle",
+        "DefinedTerm"
+      ],
+      "@id": "https://masonyang-blog.github.io/knowledge/oil-inflation-transmission.html#article",
+      "isPartOf": {
+        "@id": "https://masonyang-blog.github.io/#website"
+      },
+      "author": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "publisher": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "headline": "原油通膨傳導與政策時滯 (Oil Inflation Transmission)",
+      "name": "原油通膨傳導與政策時滯",
+      "alternateName": "Oil Inflation Transmission",
+      "termCode": "oil-inflation-transmission",
+      "description": "原油通膨傳導是指上游油價衝擊透過四階段時滯向終端物價與貨幣政策擴散的動態機制：0至2週反映於汽油與航油、1至3個月推升貨運與核心PPI、6至12個月固化為薪資與服務業黏性，最終撞上12至18個月的聯準會利率時滯陷阱。",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html#glossary",
+        "name": "Mason Yang Blog 跨領域知識百科",
+        "url": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+      },
+      "datePublished": "2026-12-11",
+      "dateModified": "2026-12-11",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://masonyang-blog.github.io/knowledge/oil-inflation-transmission.html"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "原油通膨傳導"
+        },
+        {
+          "@type": "Thing",
+          "name": "通貨膨脹",
+          "sameAs": "https://en.wikipedia.org/wiki/Inflation"
+        }
+      ],
+      "mentions": [
+        {
+          "@type": "Thing",
+          "name": "生產者物價指數 (PPI)"
+        },
+        {
+          "@type": "Thing",
+          "name": "泰勒規則 (Taylor Rule)",
+          "sameAs": "https://en.wikipedia.org/wiki/Taylor_rule"
+        },
+        {
+          "@type": "Thing",
+          "name": "聯邦準備理事會 (Fed)"
+        }
+      ],
+      "citation": [
+        {
+          "@type": "Article",
+          "name": "美國二次通膨燃燒，CPI 3.8% 與 PPI 6% 引爆聯準會政策兩難 — Mason Yang Blog 實證報告",
+          "url": "https://masonyang-blog.github.io/news/20260513-us-inflation-oil-rates-analysis.html"
+        },
+        {
+          "@type": "Article",
+          "name": "能源通膨傳導與跨資產衝擊框架 — Mason Yang Blog 長青框架",
+          "url": "https://masonyang-blog.github.io/post/oil-inflation-cross-asset-framework.html"
+        },
+        {
+          "@type": "Article",
+          "name": "原油地緣風險溢價定價 × 霍爾木茲權力租金、通膨傳導與避險模型 — Mason Yang Blog",
+          "url": "https://masonyang-blog.github.io/post/crude-oil-geopolitics-pricing-framework.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://masonyang-blog.github.io/knowledge/oil-inflation-transmission.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "原油漲價需要多久才會傳導至核心通膨與服務業物價？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "實證顯示傳導呈階梯式遞延：0至2週立即推升汽油與航空燃油，1至3個月透過運費附加費與石化原料反映至核心 PPI，3至6個月擴散至食品與耐用品，6至12個月以上才會穿透為薪資補漲、房租與保險等具高度向下黏性的核心服務通膨。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "為什麼央行依據油價與通膨數據升息容易落入過度緊縮陷阱？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "因為高利率對實體經濟的抑制存在12至18個月時滯，且升息本身無法在短期內增加一桶實體原油供給；當通膨升速快於名目利率導致實質利率下滑時，央行依泰勒規則被迫在物價高點加碼緊縮，反而在能源成本回落時疊加出經濟超調衰退。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "追蹤原油通膨傳導時應優先觀察哪幾個領先指標？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "核心領先指標為核心 PPI 年增率與頭條 CPI 的剪刀差、海運貨櫃與航空燃油附加費報價，以及長天期公債殖利率推升的貿易商庫存融資成本。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://masonyang-blog.github.io/#author",
+      "name": "Mason Yang",
+      "url": "https://masonyang-blog.github.io/about.html",
+      "jobTitle": "Independent Researcher",
+      "description": "專注於總體經濟、半導體產業鏈與認知神經科學的跨領域研究者。",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://masonyang-blog.github.io/logo.png"
+      },
+      "sameAs": [
+        "https://x.com/MasonYang16"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://masonyang-blog.github.io/#website",
+      "url": "https://masonyang-blog.github.io",
+      "name": "Mason Yang Blog"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://masonyang-blog.github.io/knowledge/oil-inflation-transmission.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首頁",
+          "item": "https://masonyang-blog.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "知識百科",
+          "item": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "原油通膨傳導與政策時滯 (Oil Inflation Transmission)",
+          "item": "https://masonyang-blog.github.io/knowledge/oil-inflation-transmission.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body class="theme-bg-body text-slate-800 dark:bg-slate-900 dark:text-slate-200" data-domain="finance" data-knowledge-id="oil-inflation-transmission">
+<!-- Scroll Progress Bar -->
+<div class="fixed top-0 left-0 w-full h-0.5 bg-transparent z-[60]" id="scroll-progress-container">
+<div class="h-full bg-blue-500 w-full origin-left scale-x-0 transition-transform duration-150 ease-out" id="scroll-progress-bar"></div>
+</div>
+<!-- Header Host (Closed Shadow DOM Single Nav) -->
+<div id="header-host"></div>
+<!-- MAIN: Three-Column Layout (lg+: [Left TOC] [Article] [Right Sidebar], DOM order: Main first for AEO) -->
+<main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+<div class="flex flex-col lg:flex-row gap-8 items-start">
+<!-- ─────────────────────────────────────────
+                 CENTER COLUMN: 8-Block Golden Flow (Visual Order 2)
+            ───────────────────────────────────────── -->
+<div class="flex-1 min-w-0 lg:order-2">
+<!-- ── 區塊 1：麵包屑與領域屬性列 (Breadcrumb & Taxonomy) ── -->
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+<nav aria-label="Breadcrumb" class="flex text-sm text-slate-500 dark:text-slate-400 mb-6">
+<ol class="flex items-center space-x-1.5 flex-wrap">
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../index.html">首頁</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../apps/topic-knowledge/topic-knowledge.html">知識百科</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li aria-current="page" class="font-medium text-slate-900 dark:text-slate-100 truncate max-w-[180px]">原油通膨傳導與政策時滯 (Oil Inflation Transmission)</li>
+</ol>
+</nav>
+<div class="flex flex-wrap items-center gap-2.5">
+<span class="domain-pill px-2.5 py-1 rounded-full text-xs font-bold tracking-wide">宏觀金融</span>
+<span class="text-xs text-slate-500 dark:text-slate-400">
+                    最後更新：<time datetime="2026-12-11">2026-12-11</time>
+</span>
+</div>
+</div>
+<!-- ── 區塊 2-4：Hero Header Card + BLUF + YMYL ── -->
+<header class="theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-10 mb-6" id="article-hero">
+<h1 class="text-2xl sm:text-3xl xl:text-4xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight leading-tight mb-3 font-noto">原油通膨傳導與政策時滯 (Oil Inflation Transmission)</h1>
+<p class="text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-6">把油價波動當成即時反映的單線公式，往往會在政策與價格轉折點雙面受損。看懂從上游生產者物價到央行利率時滯的錯位節奏，才是捕捉二次通膨與經濟超調拐點的關鍵。</p>
+<!-- ── 區塊 3：首屏核心定義卡 (Answer-First / BLUF Box + 3 量化指標條) ── -->
+<section aria-label="核心定義與量化指標快查卡" class="bluf-card rounded-2xl border p-5 sm:p-6 mb-4 shadow-sm" id="key-facts">
+<div class="flex items-center justify-between gap-2 mb-3">
+<h2 class="domain-accent-label text-xs font-bold uppercase tracking-widest">
+                            核心定義 (Answer-First / BLUF)
+                        </h2>
+<span class="text-xs font-mono text-slate-500 dark:text-slate-400">oil-inflation-transmission</span>
+</div>
+
+<p class="text-sm sm:text-base text-slate-900 dark:text-slate-100 leading-relaxed font-medium mb-4">原油價格衝擊沿「終端燃料（0至2週）轉向物流與化工PPI（1至3個月）、零售商品（3至6個月）與薪資服務黏性（6至12個月以上）」階梯擴散，並與12至18個月貨幣政策時滯產生錯位的宏觀傳導鏈。</p>
+<!-- 3 關鍵量化錨點 (Key Metrics Strip) -->
+<dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+<div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+<dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">上游轉嫁窗口</dt>
+<dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">0–3 個月 (汽油 / PPI)</dd>
+</div>
+<div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+<dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">服務薪資黏性</dt>
+<dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">6–12 個月+ (房租 / 工資)</dd>
+</div>
+<div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+<dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">貨幣政策時滯</dt>
+<dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">12–18 個月 (利率超調)</dd>
+</div>
+</dl>
+</section>
+<!-- ── 區塊 4：YMYL 定位與免責提示條 (Conditional Scope Banner) ── -->
+
+<aside aria-label="研究範疇與免責提示" class="ymyl-banner rounded-xl border px-4 py-2.5 text-xs leading-relaxed mt-4 mb-0 flex items-start gap-2" id="ymyl-scope-banner">
+<span class="font-bold shrink-0">研究範疇</span>
+<p class="m-0">本文為產業機制與總經財務指標研究筆記，僅供教育與研究參考，非個別標的買賣建議。</p>
+</aside>
+</header>
+<!-- ── Mobile < 1024px 降級規則：標題下方單行折疊條 (<details>) TOC ── -->
+<details class="lg:hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 px-4 py-3 mb-6">
+<summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center justify-between select-none">
+<span>頁面目錄 (Table of Contents)</span>
+<span class="text-slate-400 text-[11px] font-normal">展開 / 收合</span>
+</summary>
+<div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 text-sm" id="toc-mobile-target"></div>
+</details>
+<!-- ── Article Body Card ── -->
+<article class="article-body theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-9 prose prose-slate dark:prose-invert max-w-none prose-base sm:prose-lg leading-relaxed prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-5 prose-h3:text-lg prose-h3:mt-7 prose-h3:mb-3 prose-a:text-blue-600 dark:prose-a:text-blue-400">
+<!-- ── 區塊 5：核心機制拆解與結構化對照表 (Mechanism & Comparison Table) ── -->
+<section class="mb-10">
+<h2 class="not-prose indicator-h2" id="mechanism">
+<span class="number-circle">1</span>
+<span class="title-main">原油通膨傳導與政策時滯如何發生？底層因果鏈與狀態對照</span>
+</h2>
+<h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-6 mb-3">
+                            底層因果鏈如何一步步傳導與放大？
+                        </h3>
+<p>原油對總體物價體系具備顯著的「非對稱引導」效應：油價飆升時企業快速將燃料附加費與石化原料漲幅轉嫁至出廠價，油價回檔時勞動力薪資補償與合約租金卻高度僵固，致使二次通膨黏性長期停留在央行目標之上。</p>
+<ol>
+<li><strong>步驟一（即時燃料與上游點火）</strong>：油價上衝在 0 至 2 週內直接推高汽油與航空燃油價格，並於 1 至 3 個月內透過運費附加費與化工塑料原料全面推升核心 PPI（極端波段可突破 6%）。</li>
+<li><strong>步驟二（中下游擴散與實質利率陷阱）</strong>：3 至 6 個月滲透至超市食品與耐用品，6 至 12 個月固化為工資物價螺旋與服務業黏性（CPI 站穩 3.8% 附近）；當名目升息落後通膨使實質利率 r = i - π 滑落，央行依泰勒規則被迫過度升息。</li>
+<li><strong>步驟三（高息去庫存與超調反噬）</strong>：貨幣緊縮對實體經濟存在 12 至 18 個月延遲抑制，且高息無法直接產出一桶原油，最終在高庫存融資成本迫使貿易商釋出現貨與需求降溫之際引爆經濟超調衰退。</li>
+</ol>
+<h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-8 mb-3">
+                            不同狀態／世代的關鍵差異如何判讀？
+                        </h3>
+<!-- 原生 HTML <table> 包覆於 overflow-x-auto 容器，確保行動端不破版 -->
+<div class="not-prose overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mt-6">
+<table class="w-full min-w-[540px] text-left border-collapse theme-bg-card dark:bg-slate-800 text-sm">
+<thead class="bg-slate-50 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-700 text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300">
+<tr>
+<th class="py-3.5 px-4 font-bold">傳導階段</th>
+<th class="py-3.5 px-4 font-bold">時間窗口</th>
+<th class="py-3.5 px-4 font-bold">核心觀測指標</th>
+<th class="py-3.5 px-4 font-bold">市場定價常見誤區</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+<tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+<td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">即時與物流階段</td>
+<td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">0–3 個月</td>
+<td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">汽油、航油與核心 PPI</td>
+<td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">誤當作一次性能源雜訊</td>
+</tr>
+<tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+<td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">中游商品擴散</td>
+<td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">3–6 個月</td>
+<td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">食品、塑料與耐用品價格</td>
+<td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">低估毛利擠壓轉嫁延續性</td>
+</tr>
+<tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+<td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">二輪服務黏性</td>
+<td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">6–12 個月+</td>
+<td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">薪資補償、房租與保險</td>
+<td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">見油價回落即押注快速降息</td>
+</tr>
+<tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors"><td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">政策超調出清</td><td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">12–18 個月</td><td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">實質利率與庫存融資成本</td><td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">忽視滯後緊縮引發經濟休克</td></tr></tbody>
+</table>
+</div>
+</section>
+<!-- ── 區塊 6：實戰與決策意義 (Why It Matters — 獨特資訊增益區) ── -->
+<section class="mb-10">
+<h2 class="not-prose indicator-h2" id="why-it-matters">
+<span class="number-circle">2</span>
+<span class="title-main">實戰中如何提早觀測與做出決策應對？</span>
+</h2>
+<div class="not-prose grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
+<div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+<h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    如何從數據或訊號提早觀測與驗證？
+                                </h3>
+<p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">同步追蹤布蘭特原油三個月移動均價、美國核心 PPI 與頭條 CPI 的剪刀差、海運貨櫃與航空燃油附加費報價，以及十年期美債殖利率推升的貿易商庫存融資成本。</p>
+</div>
+<div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+<h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    這對實戰決策與風控有什麼實質影響？
+                                </h3>
+<p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">當核心 PPI 領先 CPI 躍升且尚未觸發需求破壞時，應縮短債券久期並配置抗通膨現金流；當累積緊縮邁入 12 至 18 個月窗口且高息迫使現貨去庫存時，則需提防經濟超調並預備切換防禦資產。</p>
+</div>
+</div>
+</section>
+<!-- ── 常見誤區與紅隊檢核 (2–3 題 FAQ，與 <head> FAQPage JSON-LD 100% 同步) ── -->
+<section aria-labelledby="faq-section-heading" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80" id="faq-section">
+<h2 class="indicator-h2 mb-4" id="faq-section-heading">
+<span class="number-circle">3</span>
+<span class="title-main">常見誤區與紅隊檢核 (FAQ)</span>
+</h2>
+<div class="space-y-3"><details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors" open=""><summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&amp;::-webkit-details-marker]:hidden"><span class="faq-question">原油漲價需要多久才會傳導至核心通膨與服務業物價？</span><span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></span></summary><div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">實證顯示傳導呈階梯式遞延：0至2週立即推升汽油與航空燃油，1至3個月透過運費附加費與石化原料反映至核心 PPI，3至6個月擴散至食品與耐用品，6至12個月以上才會穿透為薪資補漲、房租與保險等具高度向下黏性的核心服務通膨。</div></details><details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors"><summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&amp;::-webkit-details-marker]:hidden"><span class="faq-question">為什麼央行依據油價與通膨數據升息容易落入過度緊縮陷阱？</span><span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></span></summary><div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">因為高利率對實體經濟的抑制存在12至18個月時滯，且升息本身無法在短期內增加一桶實體原油供給；當通膨升速快於名目利率導致實質利率下滑時，央行依泰勒規則被迫在物價高點加碼緊縮，反而在能源成本回落時疊加出經濟超調衰退。</div></details><details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors"><summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&amp;::-webkit-details-marker]:hidden"><span class="faq-question">追蹤原油通膨傳導時應優先觀察哪幾個領先指標？</span><span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></span></summary><div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">核心領先指標為核心 PPI 年增率與頭條 CPI 的剪刀差、海運貨櫃與航空燃油附加費報價，以及長天期公債殖利率推升的貿易商庫存融資成本。</div></details></div>
+</section>
+<!-- ── 區塊 7：站內知識圖譜與深度閱讀橋樑 (Hub & Spoke Internal Links) ── -->
+<section class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80" id="hub-spoke-links">
+<h2 class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4" id="hub-spoke-heading">
+                            站內深度研報與關聯詞條
+                        </h2>
+<!-- 主推母文卡 (1–2 張大卡，使用完整描述性標題錨點) -->
+<div class="grid grid-cols-1 gap-3 mb-5">
+<a class="block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors" href="../post/oil-inflation-cross-asset-framework.html">
+<span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+                                    深度研報延伸 (Spoke)
+                                </span>
+<span class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 block">能源通膨傳導與跨資產衝擊框架：政策時滯、日圓套息與油金幣定價矩陣 →</span>
+</a>
+</div>
+<!-- 關聯前置 / 後續詞條 (3–4 個小標籤卡) -->
+<div class="mb-5">
+<p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                                關聯知識詞條
+                            </p>
+<div class="flex flex-wrap gap-2">
+<a class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors" href="../knowledge/hormuz-geopolitical-premium.html">荷姆茲海峽地緣溢價</a>
+<a class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors" href="../knowledge/oil-demand-destruction.html">原油需求破壞閾值</a>
+<a class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors" href="../knowledge/knl-macro-cpi.html">消費者物價指數 (CPI)</a>
+<a class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold domain-accent-label hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors" href="../apps/topic-knowledge/topic-knowledge.html">
+                                    返回知識百科總覽 →
+                                </a>
+</div>
+</div>
+<!-- 動態關聯文章補強 (Mobile / Tablet Bottom) -->
+<div class="lg:hidden mt-4" id="related-articles-container"></div>
+</section>
+<!-- ── 區塊 8：權威文獻出處與作者 E-E-A-T 卡 (Citations & Author Card) ── -->
+<section class="not-prose pt-6 border-t border-slate-200 dark:border-slate-700/80" id="citations-author">
+<h2 class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4" id="citations-heading">
+                            權威文獻出處與作者資訊
+                        </h2>
+<!-- 參考文獻清單 (References) -->
+<div class="mb-6">
+<h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                                參考文獻與一手資料來源 (References)
+                            </h3>
+<ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300"><li><a class="text-blue-600 dark:text-blue-400 hover:underline" href="../news/20260513-us-inflation-oil-rates-analysis.html">美國二次通膨燃燒，CPI 3.8% 與 PPI 6% 引爆聯準會政策兩難 — Mason Yang Blog 實證報告</a></li><li><a class="text-blue-600 dark:text-blue-400 hover:underline" href="../post/oil-inflation-cross-asset-framework.html">能源通膨傳導與跨資產衝擊框架 — Mason Yang Blog 長青框架</a></li><li><a class="text-blue-600 dark:text-blue-400 hover:underline" href="../post/crude-oil-geopolitics-pricing-framework.html">原油地緣風險溢價定價 × 霍爾木茲權力租金、通膨傳導與避險模型 — Mason Yang Blog</a></li></ol>
+</div>
+<!-- 作者與版本資訊卡 (Author E-E-A-T Card) -->
+<div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div>
+<p class="text-sm font-bold text-slate-900 dark:text-slate-100 m-0">
+                                    作者：<a class="hover:underline" href="../about.html">Mason Yang</a>
+</p>
+<p class="text-xs text-slate-600 dark:text-slate-400 mt-1 mb-0">
+                                    專注於總體經濟、AI 半導體供應鏈與高壓工作者認知科學研究。
+                                </p>
+</div>
+<div class="text-xs text-slate-500 dark:text-slate-400 shrink-0">
+<span>修訂紀錄：</span><time datetime="2026-12-11">2026-12-11</time>
+</div>
+</div>
+</section>
+</article>
+</div>
+<!-- /END Left / Main Column -->
+<!-- ─────────────────────────────────────────
+                 LEFT STICKY SIDEBAR: Desktop TOC (Desktop >= 1024px, Visual Order 1)
+            ───────────────────────────────────────── -->
+<aside class="hidden lg:block w-56 xl:w-60 shrink-0 lg:order-1">
+<div class="toc-sidebar sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+<p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 px-1">
+                        目錄導覽
+                    </p>
+<div class="text-sm" id="toc-desktop-host"></div>
+<button class="mt-8 hidden w-full text-left text-xs text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors px-1 py-1 flex items-center gap-1.5" id="back-to-top-sidebar">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M5 10l7-7m0 0l7 7m-7-7v18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+                        回到頂部
+                    </button>
+</div>
+</aside>
+<!-- ─────────────────────────────────────────
+                 RIGHT STICKY SIDEBAR (Desktop >= 1024px, Visual Order 3)
+            ───────────────────────────────────────── -->
+<aside class="hidden lg:block w-72 xl:w-80 shrink-0 lg:order-3">
+<div class="sticky top-24 space-y-5">
+<!-- 1. 實體資訊卡 (領域標籤 / 關鍵數值) -->
+<div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+<div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+<p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                                實體資訊卡
+                            </p>
+</div>
+<dl class="divide-y divide-slate-100 dark:divide-slate-700 text-xs">
+<div class="flex justify-between items-center px-4 py-2.5">
+<dt class="text-slate-500 dark:text-slate-400">領域標籤</dt>
+<dd class="font-medium text-slate-800 dark:text-slate-200">宏觀經濟</dd>
+</div>
+<div class="flex justify-between items-center px-4 py-2.5">
+<dt class="text-slate-500 dark:text-slate-400">關鍵數值</dt>
+<dd class="font-mono font-medium text-slate-800 dark:text-slate-200">0–18M 雙向時滯</dd>
+</div>
+</dl>
+</div>
+<!-- 3. 閱讀母文 CTA + 相關研報反查 -->
+<div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-4 space-y-3">
+<p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                            閱讀母文 CTA
+                        </p>
+<a class="block w-full text-center px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors" href="../post/oil-inflation-cross-asset-framework.html">
+                            前往深度研報母文 →
+                        </a>
+<div class="pt-2 border-t border-slate-100 dark:border-slate-700" id="related-knowledge-sidebar-host"></div>
+</div>
+</div>
+</aside>
+<!-- /END Right Sticky Sidebar -->
+</div>
+</main>
+<!-- Footer Host (Closed Shadow DOM) -->
+<div id="footer-host"></div>
+<!-- Back to Top Button -->
+<button aria-label="回到頂部" class="fixed bottom-8 right-8 z-50 bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-full shadow-lg transition-all duration-300 translate-y-20 opacity-0 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2" id="back-to-top">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M5 10l7-7m0 0l7 7m-7-7v18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+</svg>
+</button>
+<!-- Scripts (Zero-Build Relative Paths) -->
+<script src="../assets/js/core/core-header.js"></script>
+<script src="../assets/js/core/core-footer.js"></script>
+<script src="../assets/js/core/core-taxonomy.js"></script>
+<script src="../assets/js/data/core-articles-data.js"></script>
+<script src="../assets/js/data/core-articles-repository.js"></script>
+<script src="../assets/js/data/app-knowledge-data.js"></script>
+<script src="../assets/js/ui/ui-toc-responsive.js"></script>
+<script src="../assets/js/ui/ui-toc-desktop.js"></script>
+<script src="../assets/js/widgets/algo-article-recommender.js"></script>
+<script src="../assets/js/widgets/widget-related-articles-styles.js"></script>
+<script src="../assets/js/widgets/widget-related-articles.js"></script>
+<script src="../assets/js/components/smart-math-renderer.js"></script>
+<script src="../assets/js/widgets/widget-knowledge-tooltip.js"></script>
+<script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Header & Footer (Closed Shadow DOM)
+            new HeaderComponent().setHomeUrl('../index.html').init();
+            new FooterComponent().init();
+
+            // TOC
+            if (typeof ArticleTOC !== 'undefined') { new ArticleTOC().init(); }
+            if (window.ResponsiveTocComponent) { new ResponsiveTocComponent().init(); }
+
+            // Scroll Events
+            const progressBar = document.getElementById('scroll-progress-bar');
+            const bttBtn = document.getElementById('back-to-top');
+            const bttSidebarBtn = document.getElementById('back-to-top-sidebar');
+
+            let _scrollRafPending = false;
+            window.addEventListener('scroll', () => {
+                if (_scrollRafPending) return;
+                _scrollRafPending = true;
+                window.requestAnimationFrame(() => {
+                    _scrollRafPending = false;
+                    const winScroll = document.documentElement.scrollTop;
+                    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    if (progressBar) {
+                        progressBar.style.transform = `scaleX(${height > 0 ? Math.min(1, Math.max(0, winScroll / height)) : 0})`;
+                    }
+                    const isScrolled = winScroll > 500;
+                    if (bttBtn) {
+                        bttBtn.classList.toggle('translate-y-20', !isScrolled);
+                        bttBtn.classList.toggle('opacity-0', !isScrolled);
+                        bttBtn.classList.toggle('translate-y-0', isScrolled);
+                        bttBtn.classList.toggle('opacity-100', isScrolled);
+                    }
+                    if (bttSidebarBtn) {
+                        bttSidebarBtn.classList.toggle('hidden', !isScrolled);
+                    }
+                });
+            }, { passive: true });
+
+            [bttBtn, bttSidebarBtn].forEach(btn => {
+                if (btn) btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+            });
+
+            // Related Articles Logic (Keyword-based)
+            const knowledgeId = document.body.dataset.knowledgeId;
+            if (knowledgeId && window.RelatedArticlesComponent) {
+                const repo = window.CoreKnowledgeRepository;
+                const item = repo ? repo.getById(knowledgeId) : null;
+                const entityName = item ? item.title : '';
+
+                if (entityName) {
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-knowledge-sidebar-host')
+                        .setEntityName(entityName)
+                        .setLayout('list')
+                        .setLimit(5)
+                        .setShowHeader(false)
+                        .init();
+
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-articles-container')
+                        .setEntityName(entityName)
+                        .setLayout('grid')
+                        .setLimit(3)
+                        .setShowHeader(true)
+                        .init();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

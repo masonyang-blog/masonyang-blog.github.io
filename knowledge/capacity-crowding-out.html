@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script>
+        if (window.location.hostname === "masonyang-blog.github.io") {
+            const gtagScript = document.createElement("script");
+            gtagScript.async = true;
+            gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-4RKTYWVLXN";
+            document.head.appendChild(gtagScript);
+
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            gtag("js", new Date());
+            gtag("config", "G-4RKTYWVLXN");
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/brand/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/brand/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+
+    <title>什麼是產能排擠 (Capacity Crowding-Out)？閾值與利潤剪刀差</title>
+    <meta name="description"
+        content="什麼是產能排擠效應 (Capacity Crowding-Out)？高毛利且倍數耗用晶圓與燒結產能的 AI 特規零組件（如 HBM 耗用 2.5 至 3 倍晶圓、高規 MLCC 佔用倍數燒結工時），會在稼動率跨過 85%–90% 閾值時引發標準品斷層漲價與上下游利潤剪刀差。">
+    <meta name="keywords" content="產能排擠效應, Capacity Crowding-Out, 利潤剪刀差, Profit Margin Scissors, AI 產能排擠, HBM, 高階 MLCC, 木桶效應, 重複下單, DIO 庫存天數">
+    <meta name="category" content="playbook-engineering">
+    <meta name="topic" content="topic-ai">
+    <link rel="canonical" href="https://masonyang-blog.github.io/knowledge/capacity-crowding-out.html">
+
+    <!-- Theme Core (Must be first to prevent FOUC) -->
+    <script src="../assets/js/core/core-theme.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#15202e' }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="../assets/css/custom-tokens.css">
+    <link rel="stylesheet" href="../assets/css/custom-typography.css">
+    <link rel="stylesheet" href="../assets/css/custom-layout.css">
+    <link rel="stylesheet" href="../assets/css/custom-components.css">
+    <link rel="stylesheet" href="../assets/css/custom-article.css">
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        h2[id],
+        h3[id],
+        section[id] {
+            scroll-margin-top: 6rem;
+        }
+
+        .toc-sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .toc-sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .toc-sidebar::-webkit-scrollbar-thumb {
+            background: #e2e8f0;
+            border-radius: 2px;
+        }
+    </style>
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://masonyang-blog.github.io/knowledge/capacity-crowding-out.html#article",
+      "isPartOf": {
+        "@id": "https://masonyang-blog.github.io/#website"
+      },
+      "author": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "publisher": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "headline": "產能排擠效應 (Capacity Crowding-Out)",
+      "description": "什麼是產能排擠效應 (Capacity Crowding-Out)？高毛利且倍數耗用晶圓與燒結產能的 AI 特規零組件（如 HBM 耗用 2.5 至 3 倍晶圓、高規 MLCC 佔用倍數燒結工時），會在稼動率跨過 85%–90% 閾值時引發標準品斷層漲價與上下游利潤剪刀差。",
+      "datePublished": "2026-12-04",
+      "dateModified": "2026-12-04",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://masonyang-blog.github.io/knowledge/capacity-crowding-out.html"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Semiconductor industry"
+        }
+      ],
+      "mentions": [
+        {
+          "@type": "Thing",
+          "name": "High Bandwidth Memory"
+        },
+        {
+          "@type": "Thing",
+          "name": "Capital expenditure"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://masonyang-blog.github.io/knowledge/capacity-crowding-out.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "什麼是產能排擠效應？為何高階 AI 零組件會引發標準品同步缺貨？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "產能排擠效應是指製造商在潔淨室、晶圓投片與高階燒結爐總產能受限的前提下，優先將產線傾斜給高毛利特規產品（例如 HBM 消耗標準型 DRAM 2.5 至 3 倍晶圓面積，百千瓦機櫃使高規 MLCC 單機破萬顆並佔用倍數燒結工時），進而實質壓縮標準型記憶體與通用料號供給的結構性現象。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "產能排擠何時會觸發非線性跳價？利潤剪刀差如何影響上下游？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "當上游特規與通用產能利用率跨過 85% 至 90% 臨界閾值，且關鍵元件在整機 BOM 成本佔比低於 1% 至 2% 卻攸關整機交付（木桶效應）時，報價將進入跳躍式賣方定價。在雲端巨頭資本支出剛性上限內，上游瓶頸廠享稼動率與 ASP 雙重槓桿，下游採 Cost-Plus 模式的 L6–L11 組裝廠則因存貨佔款與利息費用墊高而面臨毛利率百分比稀釋。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "投資人應追蹤哪些量化閾值來預判產能排擠週期反轉？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "實戰應同步監控四組領先指標：第一，現貨價率先轉弱且季度合約價滯漲；第二，上游原廠 DIO 止跌同時下游 ODM 與代理通路商 DIO 雙雙突破過去五年歷史均值（重複下單顯影）；第三，北美 CSP 資本支出季增率鈍化且強調折舊效率；第四，標的毛利率是否連續兩季以上季增。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://masonyang-blog.github.io/#author",
+      "name": "Mason Yang",
+      "url": "https://masonyang-blog.github.io/about.html",
+      "jobTitle": "Investment Researcher",
+      "description": "專注於總體經濟、股市分析與 Web3 領域的研究者。",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://masonyang-blog.github.io/logo.png"
+      },
+      "sameAs": [
+        "https://x.com/MasonYang16"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://masonyang-blog.github.io/#website",
+      "url": "https://masonyang-blog.github.io",
+      "name": "Mason Yang Blog",
+      "publisher": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      }
+    },
+    {
+      "@type": "DefinedTerm",
+      "@id": "https://masonyang-blog.github.io/knowledge/capacity-crowding-out.html#defined-term",
+      "name": "產能排擠效應",
+      "alternateName": "Capacity Crowding-Out & Profit Margin Scissors",
+      "description": "在製造端物理產能受限與資本支出總預算封頂下，高毛利、高單位產線耗用的瓶頸零組件擠壓標準品供給，藉 BOM 不對稱木桶效應奪取非線性定價權，並撕裂上游擴張、下游稀釋之利潤剪刀差的供應鏈經濟機制。",
+      "termCode": "capacity-crowding-out",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html#glossary",
+        "name": "Mason Yang Blog 投資與加密知識庫",
+        "url": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://masonyang-blog.github.io/knowledge/capacity-crowding-out.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首頁",
+          "item": "https://masonyang-blog.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "知識百科",
+          "item": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "產能排擠效應 (Capacity Crowding-Out)",
+          "item": "https://masonyang-blog.github.io/knowledge/capacity-crowding-out.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+
+<body class="theme-bg-body text-slate-800 dark:bg-slate-900 dark:text-slate-200" data-knowledge-id="capacity-crowding-out">
+
+    <!-- Scroll Progress Bar -->
+    <div id="scroll-progress-container" class="fixed top-0 left-0 w-full h-0.5 bg-transparent z-[60]">
+        <div id="scroll-progress-bar" class="h-full bg-blue-500 w-full origin-left scale-x-0 transition-transform duration-150 ease-out"></div>
+    </div>
+
+    <!-- Header Host -->
+    <div id="header-host"></div>
+
+    <!-- MAIN: Three-Column Layout (lg+: [Left TOC] [Article] [Right Sidebar]) -->
+    <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex flex-col lg:flex-row gap-8">
+
+            <!-- LEFT SIDEBAR: Desktop TOC -->
+            <aside class="hidden lg:block w-56 xl:w-60 shrink-0">
+                <div class="toc-sidebar sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+                    <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 px-1">
+                        目錄導覽</p>
+                    <div id="toc-desktop-host"></div>
+                    <button id="back-to-top-sidebar"
+                        class="mt-8 hidden w-full text-left text-xs text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors px-1 py-1 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+                        </svg>
+                        回到頂部
+                    </button>
+                </div>
+            </aside>
+
+            <!-- CENTER: Article Content -->
+            <div class="flex-1 min-w-0">
+
+                <!-- Breadcrumb -->
+                <nav aria-label="Breadcrumb" class="flex text-sm text-slate-500 dark:text-slate-400 mb-6">
+<ol class="flex items-center space-x-1.5 flex-wrap">
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../index.html">首頁</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../apps/topic-knowledge/topic-knowledge.html">知識百科</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li aria-current="page" class="font-medium text-slate-900 dark:text-slate-100 truncate max-w-[180px]">產能排擠效應 (Capacity Crowding-Out)</li>
+</ol>
+</nav>
+
+                <!-- Hero Header Card & GEO Key Facts Card -->
+                <header id="article-hero"
+                    class="theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-10 mb-6">
+                    <div class="flex flex-wrap items-center gap-2.5 mb-5">
+                        <span
+                            class="px-2.5 py-1 bg-violet-100 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300 rounded-full text-xs font-bold uppercase tracking-wide">
+                            INFRA
+                        </span>
+                        <span
+                            class="px-2.5 py-1 bg-slate-100 dark:bg-slate-700/70 text-slate-700 dark:text-slate-200 rounded-full text-xs font-semibold">
+                            難度：進階
+                        </span>
+                        <span class="text-sm text-slate-500 dark:text-slate-400">
+                            最後更新：<time datetime="2026-12-04">2026-12-04</time>
+                        </span>
+                        <span class="text-slate-300 dark:text-slate-600" aria-hidden="true">·</span>
+                        <span class="text-sm text-slate-500 dark:text-slate-400">
+                            閱讀時間：約 6 分鐘
+                        </span>
+                    </div>
+                    <h1
+                        class="text-2xl md:text-3xl xl:text-4xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight leading-tight mb-4 font-noto">
+                        產能排擠效應 (Capacity Crowding-Out)
+                    </h1>
+                    <p class="text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                        當算力擴張撞上潔淨室、先進封裝與高階燒結爐的物理天花板，市場常見的「雲端巨頭加碼投資、全供應鏈同步受惠」線性假設便會失效。懂得辨識產能排擠閾值與利潤剪刀差，才能避開表面營收膨脹卻實質承壓的組裝陷阱。
+                    </p>
+
+                    <!-- GEO Key Facts Card -->
+                    <section id="key-facts" aria-label="核心定義與參數快查卡"
+                        class="rounded-xl border border-violet-200/80 dark:border-violet-800/60 bg-violet-50/50 dark:bg-slate-900/60 p-5">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h2 class="text-xs font-bold uppercase tracking-widest text-violet-700 dark:text-violet-300">
+                                GEO 核心定義與參數快查 (Key Facts)
+                            </h2>
+                            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">capacity-crowding-out</span>
+                        </div>
+                        <dl class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-sm">
+                            <div class="md:col-span-2 rounded-lg bg-white/80 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 p-3.5">
+                                <dt class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">一句話定義 (Definition)</dt>
+                                <dd class="text-slate-800 dark:text-slate-100 leading-relaxed font-medium">在製造產能受限且客戶資本支出總預算封頂的條件下，高毛利與高單位產能消耗的特規零組件排擠標準品供給，並藉極端不對稱的 BOM 權重奪取定價權，形成上游毛利擴張、下游毛利率稀釋的供應鏈分化機制。</dd>
+                            </div>
+                            <div class="rounded-lg bg-white/80 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 p-3.5">
+                                <dt class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">核心公式 / 判讀閾值 (Formula &amp; Thresholds)</dt>
+                                <dd class="text-slate-800 dark:text-slate-100 font-mono text-xs md:text-sm leading-relaxed">晶圓吞噬倍率 = 2.5×–3.0× (HBM vs. DRAM)；跳價臨界：稼動率 ≥ 85%–90% 且 BOM 佔比 &lt; 1%–2%；反轉警示：下游 DIO &gt; 五年均值</dd>
+                            </div>
+                            <div class="rounded-lg bg-white/80 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 p-3.5">
+                                <dt class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">主要應用情境 (Use Case)</dt>
+                                <dd class="text-slate-800 dark:text-slate-100 leading-relaxed">AI 伺服器供應鏈定價權拆解（HBM、高階 MLCC vs. ODM 組裝）、第二供應商轉單辨識與重複下單拐點預警</dd>
+                            </div>
+                        </dl>
+                    </section>
+                </header>
+
+                <!-- Mobile TOC Target -->
+                <div id="toc-mobile-target" class="lg:hidden mb-6"></div>
+
+                <!-- Article Body Card -->
+                <article
+                    class="article-body theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-10 prose prose-slate dark:prose-invert max-w-none prose-lg leading-relaxed prose-headings:font-bold prose-h2:text-3xl prose-h2:mt-16 prose-h2:mb-10 prose-h3:text-xl prose-h3:mt-12 prose-h3:mb-6 prose-a:text-blue-600 dark:prose-a:text-blue-400 prose-blockquote:border-blue-500 prose-blockquote:bg-blue-50 dark:prose-blockquote:bg-blue-900/20 prose-blockquote:rounded-r-lg prose-blockquote:not-italic">
+
+                    <!-- 1. Why it Matters -->
+                    <section class="mb-12">
+                        <h2 id="importance" class="not-prose indicator-h2">
+                            <span class="number-circle">1</span>
+                            <span class="title-main">為什麼這個知識很重要？</span>
+                        </h2>
+                        <p>資本市場在解讀硬體擴產週期時，經常把盤面輪動簡化為低基期補漲行情。從第一性原理觀察，當算力軍備競賽跨入實體交付階段，最先啟動估值重估的永遠是物理供給彈性最低的產能瓶頸。無論是高頻寬記憶體（HBM）吞噬標準型 DRAM 晶圓面積，還是百千瓦機櫃拉長高階陶瓷電容（MLCC）燒結工時，背後均指向同一套有限產能配額重新分配與定價權轉移法則。</p>
+                        <div
+                            class="not-prose theme-bg-body dark:bg-slate-900/50 border border-violet-200 dark:border-violet-800/50 p-6 rounded-xl">
+                            <h4 class="font-bold text-slate-800 dark:text-slate-200 mb-2">核心價值</h4>
+                            <p class="text-slate-600 dark:text-slate-400 text-sm">
+                                釐清「產能排擠倍率」、「85%–90% 跳價臨界點」與「利潤剪刀差（Profit Margin Scissors）」，能幫助投資者精準區分收取產能稀缺稅的上游定價者與承擔營運資金膨脹代價的下游組裝廠。
+                            </p>
+                        </div>
+                    </section>
+
+                    <!-- 2. Impact on Yield/Risk -->
+                    <section class="mb-12">
+                        <h2 id="impact" class="not-prose indicator-h2">
+                            <span class="number-circle">2</span>
+                            <span class="title-main">對投資收益與風險的影響</span>
+                        </h2>
+                        <div class="not-prose grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                            <div
+                                class="theme-bg-body dark:bg-slate-800/70 p-6 rounded-2xl border border-emerald-200/80 dark:border-emerald-800/60 flex flex-col h-full">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <div
+                                        class="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shrink-0"
+                                        aria-hidden="true">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                                        </svg>
+                                    </div>
+                                    <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100">收益影響 (Yield)</h3>
+                                </div>
+                                <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed flex-grow">
+                                    鎖定高階特規料號佔比攀升、且具認證護城河的上游原廠與合格第二供應商（Second Source）。每一分稼動率提升都會攤薄巨額設備折舊，疊加產品組合向高毛利料號位移與現貨合約溢價，形成營業利益率加速擴張的雙重收益槓桿。
+                                </p>
+                            </div>
+                            <div
+                                class="theme-bg-body dark:bg-slate-800/70 p-6 rounded-2xl border border-rose-200/80 dark:border-rose-800/60 flex flex-col h-full">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <div
+                                        class="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-300 flex items-center justify-center shrink-0"
+                                        aria-hidden="true">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                                        </svg>
+                                    </div>
+                                    <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100">風險影響 (Risk)</h3>
+                                </div>
+                                <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed flex-grow">
+                                    規避兩類高危估值陷阱：第一，採成本加成（Cost-Plus）模式的下游 L6–L11 組裝廠，元件漲價推高名目營收的同時墊高存貨佔款、應收帳款與融資利息，實質稀釋毛利率百分比；第二，僅憑標準品漲價傳聞跟漲、缺乏高階認證與連續兩季毛利率季增驗證的二線廠商。
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 3. 5W1H Analysis & Quantitative Thresholds -->
+                    <section class="mb-12">
+                        <h2 id="5w1h" class="not-prose indicator-h2">
+                            <span class="number-circle">3</span>
+                            <span class="title-main">深入解析：5W1H 模型與定量公式</span>
+                        </h2>
+                        <div
+                            class="responsive-card-table not-prose overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mt-6">
+                            <table class="w-full min-w-[540px] text-left border-collapse theme-bg-card dark:bg-slate-800">
+                                <tbody class="text-sm">
+                                    <tr
+                                        class="border-b border-slate-100 dark:border-slate-700 group hover:theme-bg-body dark:hover:bg-slate-700/50 transition-colors">
+                                        <td data-label="維度"
+                                            class="py-4 px-6 w-32 whitespace-nowrap font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider bg-slate-50/50 dark:bg-slate-800/50">
+                                            Who / What</td>
+                                        <td data-label="解析" class="py-4 px-6 text-slate-800 dark:text-slate-300"><strong>主體與定義：</strong>
+                                            上游瓶頸廠（記憶體原廠與高階被動元件大廠）將有限晶圓與燒結產能優先配置給高毛利 AI 特規品，導致標準品供給萎縮並由上游收取「產能稀缺稅」。</td>
+                                    </tr>
+                                    <tr
+                                        class="border-b border-slate-100 dark:border-slate-700 group hover:theme-bg-body dark:hover:bg-slate-700/50 transition-colors">
+                                        <td data-label="維度"
+                                            class="py-4 px-6 w-32 font-bold text-slate-500 uppercase tracking-wider bg-slate-50/50 dark:bg-slate-800/50">
+                                            When</td>
+                                        <td data-label="解析" class="py-4 px-6 text-slate-800 dark:text-slate-300"><strong>發生時機：</strong>
+                                            單晶片功耗跨過 700W–1,000W、整櫃突破 100kW，且上游特規產能利用率跨過 85%–90% 臨界點的交期擠兌窗口。</td>
+                                    </tr>
+                                    <tr
+                                        class="border-b border-slate-100 dark:border-slate-700 group hover:theme-bg-body dark:hover:bg-slate-700/50 transition-colors">
+                                        <td data-label="維度"
+                                            class="py-4 px-6 w-32 font-bold text-slate-500 uppercase tracking-wider bg-slate-50/50 dark:bg-slate-800/50">
+                                            Where</td>
+                                        <td data-label="解析" class="py-4 px-6 text-slate-800 dark:text-slate-300"><strong>發生場域：</strong>
+                                            先進製程晶圓廠、CoWoS 先進封裝產線、高階車規／伺服器 MLCC 燒結產線與 L6–L11 系統組裝供應鏈。</td>
+                                    </tr>
+                                    <tr
+                                        class="border-b border-slate-100 dark:border-slate-700 group hover:theme-bg-body dark:hover:bg-slate-700/50 transition-colors">
+                                        <td data-label="維度"
+                                            class="py-4 px-6 w-32 font-bold text-slate-500 uppercase tracking-wider bg-slate-50/50 dark:bg-slate-800/50">
+                                            Why</td>
+                                        <td data-label="解析" class="py-4 px-6 text-slate-800 dark:text-slate-300"><strong>根本原因：</strong>
+                                            物理耗用倍數（HBM 耗用 2.5×–3.0× 晶圓面積；AI 機櫃使高規 MLCC 單機破萬顆且燒結工時倍增）疊加 BOM 佔比低於 1%–2% 的木桶效應。</td>
+                                    </tr>
+                                    <tr class="group hover:theme-bg-body dark:hover:bg-slate-700/50 transition-colors">
+                                        <td data-label="維度"
+                                            class="py-4 px-6 w-32 font-bold text-slate-500 uppercase tracking-wider bg-slate-50/50 dark:bg-slate-800/50">
+                                            How</td>
+                                        <td data-label="解析" class="py-4 px-6 text-slate-800 dark:text-slate-300"><strong>運作機制：</strong>
+                                            依循「高毛利優先配額 → 通用料號供給萎縮 → 恐慌性第二供應商轉單 → 報價非線性跳升與上下游利潤剪刀差」四段路徑傳導。</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="not-prose mt-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-5 space-y-3">
+                            <h3 class="text-base font-bold text-slate-900 dark:text-slate-100">核心量化模型與閾值門檻</h3>
+                            <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                                在單一週期北美 CSP 資本支出總預算存在剛性上限（<code>B<sub>CapEx</sub></code>）的約束下，供應鏈上下游的毛利分化遵循利潤剪刀差傳導式：
+                            </p>
+                            <div class="overflow-x-auto rounded-lg bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 px-4 py-3 text-center font-mono text-xs md:text-sm text-slate-800 dark:text-slate-100">
+                                Utilization<sub>AI</sub> ≥ 85%–90% ∧ (BOM<sub>Component</sub> / BOM<sub>Server</sub>) &lt; 2% ⇒ ΔMargin<sub>Upstream</sub> &gt; 0 , ΔMargin%<sub>ODM</sub> &lt; 0
+                            </div>
+                            <ul class="space-y-1.5 text-sm text-slate-600 dark:text-slate-300 list-disc pl-5">
+                                <li><strong>晶圓面積排擠倍率</strong>：同等儲存容量下，HBM 因邏輯基礎晶粒（Base Die）擴大、TSV 佔位與多層堆疊良率損耗，耗用標準型 DRAM 的 <strong>2.5 至 3 倍</strong>以上晶圓面積並鎖死先進封裝產能。</li>
+                                <li><strong>高規 MLCC 燒結倍數</strong>：單櫃功耗突破 <strong>100kW</strong> 帶來劇烈瞬態電流變化（<code>di/dt</code>），推升 X6S/X7R/NP0 等級 MLCC 單機用量突破萬顆（對比通用伺服器數千顆），大幅拉長精密堆疊與燒結爐佔用工時。</li>
+                                <li><strong>非線性跳價門檻</strong>：當產能利用率跨過 <strong>85%–90%</strong> 且缺料將卡住價值數十萬美元整機交付時，客戶對交期的敏感度壓倒價格彈性，現貨與合約報價進入跳躍式上漲。</li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <!-- 4. Mental Model / Association -->
+                    <section class="mb-12">
+                        <h2 id="association" class="not-prose indicator-h2">
+                            <span class="number-circle">4</span>
+                            <span class="title-main">聯想與市場連動</span>
+                        </h2>
+                        <p>當你看到「AI 算力零組件交期拉長、標準品與高階特規品同步喊漲」時，大腦應立即建立以下條件反射神經連結：</p>
+                        <div class="not-prose space-y-6 mt-8">
+                            <div class="theme-bg-body dark:bg-slate-900/40 border border-indigo-200 dark:border-indigo-800/50 p-5 rounded-xl">
+                                <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-2 flex items-center gap-2.5">
+                                    <span class="w-3 h-3 rounded-full bg-indigo-500 inline-block shrink-0"></span>
+                                    <span>訊號觸發 (Trigger)</span>
+                                </h3>
+                                <p class="text-slate-600 dark:text-slate-400 text-sm">
+                                    龍頭原廠產能利用率跨過 85%–90% 並縮減通用料號產出（例如記憶體大廠轉投 HBM、日韓 MLCC 大廠優先配給車規與 AI 伺服器料號），引發雲端客戶與代工廠啟動第二供應商認證轉單。
+                                </p>
+                            </div>
+                            <div class="theme-bg-body dark:bg-slate-900/40 border border-indigo-200 dark:border-indigo-800/50 p-5 rounded-xl">
+                                <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-2 flex items-center gap-2.5">
+                                    <span class="w-3 h-3 rounded-full bg-indigo-300 dark:bg-indigo-600 inline-block shrink-0"></span>
+                                    <span>市場反應 (Reaction)</span>
+                                </h3>
+                                <p class="text-slate-600 dark:text-slate-400 text-sm">
+                                    定價權向上游瓶頸環節集中，帶動具備高階產品矩陣的領先廠與合格轉單承接者毛利率結構性跳升；同步地，下游組裝代工廠在名目營收放大表象下出現營運資金佔款攀升與毛利率百分比承壓。一旦後期現貨價率先轉弱且下游與通路商 DIO 突破五年歷史均值，週期便步入重複下單反噬階段。
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 5. Actionable Advice -->
+                    <section class="mb-12">
+                        <h2 id="action" class="not-prose indicator-h2">
+                            <span class="number-circle">5</span>
+                            <span class="title-main">建議行動指南</span>
+                        </h2>
+                        <div class="not-prose grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+                            <div
+                                class="p-5 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-100 dark:border-blue-800/50">
+                                <span class="block text-xs font-bold text-blue-600 dark:text-blue-400 uppercase mb-2">觀察
+                                    (Observe)</span>
+                                <p class="text-sm font-medium text-slate-800 dark:text-slate-200">同步追蹤四大先行指標：記憶體／標準品 MLCC 現貨價與合約價收斂速度、上游原廠與下游 ODM／通路商庫存天數（DIO）相對五年均值位階，以及北美 CSP 資本支出季增率。</p>
+                            </div>
+                            <div
+                                class="p-5 bg-amber-50 dark:bg-amber-900/20 rounded-xl border border-amber-100 dark:border-amber-800/50">
+                                <span
+                                    class="block text-xs font-bold text-amber-600 dark:text-amber-400 uppercase mb-2">判斷
+                                    (Judge)</span>
+                                <p class="text-sm font-medium text-slate-800 dark:text-slate-200">檢核標的財報中「高階料號佔比實質提升」與「毛利率連續兩季以上季增」兩項硬條件；若現貨轉弱同時下游 DIO 突破五年均值，即判定進入重複下單警示區。</p>
+                            </div>
+                            <div
+                                class="p-5 bg-emerald-50 dark:bg-emerald-900/20 rounded-xl border border-emerald-100 dark:border-emerald-800/50">
+                                <span
+                                    class="block text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase mb-2">執行
+                                    (Execute)</span>
+                                <p class="text-sm font-medium text-slate-800 dark:text-slate-200">配置聚焦具備物理供給瓶頸與轉單承接資格的上游龍頭，避開缺認證護城河的二線跟風股與受營運資金稀釋的純組裝環節；觸發 DIO 位階反轉訊號時依紀律降倉。</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 6. Semantic Context -->
+                    <section class="mb-12">
+                        <h2 id="semantic-context" class="not-prose indicator-h2">
+                            <span class="number-circle">6</span>
+                            <span class="title-main">知識實體關聯圖 (Semantic Context)</span>
+                        </h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">
+                            探索「產能排擠效應」與站內算力資本週期、電力併網瓶頸及推論經濟學等核心節點的拓撲連動關係（雙擊節點可直接跳轉對應知識詞條）：
+                        </p>
+                        <div id="knowledge-graph-container"
+                            class="not-prose w-full min-h-[380px] rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-slate-50/50 dark:bg-slate-900/50 mt-4">
+                        </div>
+                    </section>
+
+                    <!-- Visible FAQ Section -->
+                    <section id="faq-section" class="not-prose my-12 pt-8 border-t border-slate-200 dark:border-slate-700/80 scroll-mt-24" aria-labelledby="faq-section-heading">
+                        <div class="flex items-center gap-3 mb-6">
+                            <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400 shrink-0">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            </span>
+                            <div>
+                                <h2 id="faq-section-heading" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 font-noto m-0">常見問題解答 (FAQ)</h2>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 m-0 mt-0.5">聚焦核心決策與長尾檢索意圖（與 FAQPage Schema 同步）</p>
+                            </div>
+                        </div>
+                        <div class="space-y-3">
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 sm:p-5 transition-all duration-200 hover:border-orange-500/40 dark:hover:border-orange-400/40 open:border-orange-500/50 dark:open:border-orange-400/50" open>
+                                <summary class="flex justify-between items-start sm:items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base leading-snug list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="flex items-start sm:items-center gap-2.5 min-w-0">
+                                        <span class="text-orange-600 dark:text-orange-400 font-mono text-xs font-semibold px-2 py-0.5 rounded bg-orange-500/10 shrink-0 mt-0.5 sm:mt-0">Q1</span>
+                                        <span class="faq-question">什麼是產能排擠效應？為何高階 AI 零組件會引發標準品同步缺貨？</span>
+                                    </span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0 mt-0.5 sm:mt-0">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    產能排擠效應是指製造商在潔淨室、晶圓投片與高階燒結爐總產能受限的前提下，優先將產線傾斜給高毛利特規產品（例如 HBM 消耗標準型 DRAM 2.5 至 3 倍晶圓面積，百千瓦機櫃使高規 MLCC 單機破萬顆並佔用倍數燒結工時），進而實質壓縮標準型記憶體與通用料號供給的結構性現象。
+                                </div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 sm:p-5 transition-all duration-200 hover:border-orange-500/40 dark:hover:border-orange-400/40 open:border-orange-500/50 dark:open:border-orange-400/50">
+                                <summary class="flex justify-between items-start sm:items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base leading-snug list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="flex items-start sm:items-center gap-2.5 min-w-0">
+                                        <span class="text-orange-600 dark:text-orange-400 font-mono text-xs font-semibold px-2 py-0.5 rounded bg-orange-500/10 shrink-0 mt-0.5 sm:mt-0">Q2</span>
+                                        <span class="faq-question">產能排擠何時會觸發非線性跳價？利潤剪刀差如何影響上下游？</span>
+                                    </span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0 mt-0.5 sm:mt-0">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    當上游特規與通用產能利用率跨過 85% 至 90% 臨界閾值，且關鍵元件在整機 BOM 成本佔比低於 1% 至 2% 卻攸關整機交付（木桶效應）時，報價將進入跳躍式賣方定價。在雲端巨頭資本支出剛性上限內，上游瓶頸廠享稼動率與 ASP 雙重槓桿，下游採 Cost-Plus 模式的 L6–L11 組裝廠則因存貨佔款與利息費用墊高而面臨毛利率百分比稀釋。
+                                </div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 sm:p-5 transition-all duration-200 hover:border-orange-500/40 dark:hover:border-orange-400/40 open:border-orange-500/50 dark:open:border-orange-400/50">
+                                <summary class="flex justify-between items-start sm:items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base leading-snug list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="flex items-start sm:items-center gap-2.5 min-w-0">
+                                        <span class="text-orange-600 dark:text-orange-400 font-mono text-xs font-semibold px-2 py-0.5 rounded bg-orange-500/10 shrink-0 mt-0.5 sm:mt-0">Q3</span>
+                                        <span class="faq-question">投資人應追蹤哪些量化閾值來預判產能排擠週期反轉？</span>
+                                    </span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0 mt-0.5 sm:mt-0">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    實戰應同步監控四組領先指標：第一，現貨價率先轉弱且季度合約價滯漲；第二，上游原廠 DIO 止跌同時下游 ODM 與代理通路商 DIO 雙雙突破過去五年歷史均值（重複下單顯影）；第三，北美 CSP 資本支出季增率鈍化且強調折舊效率；第四，標的毛利率是否連續兩季以上季增。
+                                </div>
+                            </details>
+                        </div>
+                    </section>
+
+                    <!-- Knowledge Hub CTA -->
+                    <div class="not-prose mt-8 pt-6 border-t border-slate-100 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400">
+                        <p>
+                            想系統性探索更多投資與算力核心詞條？前往
+                            <a href="../apps/topic-knowledge/topic-knowledge.html"
+                                class="text-violet-600 dark:text-violet-400 font-bold hover:underline">知識百科總覽 (Knowledge Hub)</a>
+                            查閱完整圖譜與分類索引；欲掌握本詞條在供應鏈實戰中的個股財報應用，請閱讀母文
+                            <a href="../post/ai-capacity-crowding-out-hbm-mlcc.html"
+                                class="text-violet-600 dark:text-violet-400 font-bold hover:underline">《AI 產能排擠經濟學：HBM 與高階 MLCC 缺貨與利潤剪刀差》</a>。
+                        </p>
+                    </div>
+
+                    <!-- Footer Disclaimer -->
+                    <div
+                        class="not-prose mt-12 pt-8 border-t border-slate-100 dark:border-slate-700 text-xs text-slate-400 dark:text-slate-500">
+                        <p class="font-bold text-slate-700 dark:text-slate-300 mb-1">免責聲明 (Disclaimer)</p>
+                        <p>本頁面資訊僅供教育與研究參考用途，不構成任何財務或投資建議。金融與科技硬體供應鏈週期具高度波動性，請審慎評估自身風險承受度。</p>
+                    </div>
+
+                </article>
+
+                <!-- Related Articles & Research Backlinks (Mobile / Tablet Bottom) -->
+                <section aria-label="實戰研報與延伸閱讀"
+                    class="mt-8 lg:hidden theme-bg-card dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-5">
+                    <div class="mb-3">
+                        <h2 class="text-sm font-bold uppercase tracking-widest text-slate-700 dark:text-slate-200">
+                            實戰研報與延伸閱讀
+                        </h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                            引用本詞條之站內深度研報與關聯概念反查
+                        </p>
+                    </div>
+                    <div id="related-articles-container"></div>
+                </section>
+
+            </div>
+            <!-- /END Center Column -->
+
+            <!-- RIGHT SIDEBAR: Article Info Panel -->
+            <aside class="hidden lg:block w-56 xl:w-60 shrink-0">
+                <div class="sticky top-24 space-y-4">
+
+                    <!-- A. Article Meta Card -->
+                    <div
+                        class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+                            <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                                知識資訊</p>
+                        </div>
+                        <dl class="divide-y divide-slate-100 dark:divide-slate-700">
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-xs text-slate-500 dark:text-slate-400">更新日期</dt>
+                                <dd class="text-xs font-medium text-slate-800 dark:text-slate-200">2026-12-04</dd>
+                            </div>
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-xs text-slate-500 dark:text-slate-400">領域分類</dt>
+                                <dd class="text-xs font-medium text-slate-800 dark:text-slate-200">基礎設施</dd>
+                            </div>
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-xs text-slate-500 dark:text-slate-400">詞條難度</dt>
+                                <dd class="text-xs font-medium text-slate-800 dark:text-slate-200">進階</dd>
+                            </div>
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-xs text-slate-500 dark:text-slate-400">閱讀時間</dt>
+                                <dd class="text-xs font-medium text-slate-800 dark:text-slate-200">約 6 分鐘</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <!-- B. Key Findings Card -->
+                    <div
+                        class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+                            <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                                核心重點</p>
+                        </div>
+                        <ul class="divide-y divide-slate-50 dark:divide-slate-700/50">
+                            <li class="px-4 py-3 flex items-start gap-2">
+                                <span class="w-1.5 h-1.5 bg-violet-500 rounded-full mt-1.5 shrink-0"></span>
+                                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">HBM 耗用標準 DRAM 2.5–3 倍晶圓面積，100kW 機櫃使高規 MLCC 單機破萬顆並倍增燒結工時，物理端壓縮通用料號供給。</p>
+                            </li>
+                            <li class="px-4 py-3 flex items-start gap-2">
+                                <span class="w-1.5 h-1.5 bg-violet-500 rounded-full mt-1.5 shrink-0"></span>
+                                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">稼動率跨過 85%–90% 疊加 BOM 佔比 &lt; 1%–2% 的木桶效應，觸發賣方跳價與上下游利潤剪刀差。</p>
+                            </li>
+                            <li class="px-4 py-3 flex items-start gap-2">
+                                <span class="w-1.5 h-1.5 bg-violet-500 rounded-full mt-1.5 shrink-0"></span>
+                                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">現貨率先轉弱且下游 ODM／通路商 DIO 突破五年均值，是辨識重複下單與週期反轉的核心開關。</p>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- C. Related Articles & Research Backlinks (Desktop sidebar) -->
+                    <div id="related-articles-sidebar"
+                        class="theme-bg-card dark:bg-slate-800 rounded-xl border border-violet-200/70 dark:border-violet-800/50 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700 bg-violet-50/40 dark:bg-violet-950/20">
+                            <p class="text-xs font-bold uppercase tracking-widest text-violet-700 dark:text-violet-300">
+                                實戰研報與延伸閱讀</p>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                                引用本詞條之深度研報反查</p>
+                        </div>
+                        <div id="related-knowledge-sidebar-host"></div>
+                    </div>
+
+                </div>
+            </aside>
+            <!-- /END Right Sidebar -->
+
+        </div>
+    </main>
+
+    <!-- Footer Host -->
+    <div id="footer-host"></div>
+
+    <!-- Back to Top Button -->
+    <button id="back-to-top"
+        class="fixed bottom-8 right-8 z-50 bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-full shadow-lg transition-all duration-300 translate-y-20 opacity-0 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+        aria-label="回到頂部">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18">
+            </path>
+        </svg>
+    </button>
+
+    <!-- Scripts -->
+    <script src="../assets/js/core/core-header.js"></script>
+    <script src="../assets/js/core/core-footer.js"></script>
+    <script src="../assets/js/core/core-taxonomy.js"></script>
+    <script src="../assets/js/data/core-articles-data.js"></script>
+    <script src="../assets/js/data/core-articles-repository.js"></script>
+    <script src="../assets/js/data/app-knowledge-data.js"></script>
+    <script src="../assets/js/ui/ui-toc-responsive.js"></script>
+    <script src="../assets/js/ui/ui-toc-desktop.js"></script>
+    <script src="../assets/js/widgets/widget-knowledge-graph.js"></script>
+    <script src="../assets/js/widgets/algo-article-recommender.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles-styles.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles.js"></script>
+    <script src="../assets/js/components/smart-math-renderer.js"></script>
+    <script src="../assets/js/widgets/widget-knowledge-tooltip.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Header & Footer
+            new HeaderComponent().setHomeUrl('../index.html').init();
+            new FooterComponent().init();
+
+            // TOC
+            if (typeof ArticleTOC !== 'undefined') { new ArticleTOC().init(); }
+            if (window.ResponsiveTocComponent) { new ResponsiveTocComponent().init(); }
+
+            // Scroll Events
+            const progressBar = document.getElementById('scroll-progress-bar');
+            const bttBtn = document.getElementById('back-to-top');
+            const bttSidebarBtn = document.getElementById('back-to-top-sidebar');
+
+            let _scrollRafPending = false;
+            window.addEventListener('scroll', () => {
+                if (_scrollRafPending) return;
+                _scrollRafPending = true;
+                window.requestAnimationFrame(() => {
+                    _scrollRafPending = false;
+                    const winScroll = document.documentElement.scrollTop;
+                    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    if (progressBar) { progressBar.style.transform = `scaleX(${height > 0 ? Math.min(1, Math.max(0, winScroll / height)) : 0})`; }
+
+                    const isScrolled = winScroll > 500;
+                    if (bttBtn) {
+                        bttBtn.classList.toggle('translate-y-20', !isScrolled);
+                        bttBtn.classList.toggle('opacity-0', !isScrolled);
+                        bttBtn.classList.toggle('translate-y-0', isScrolled);
+                        bttBtn.classList.toggle('opacity-100', isScrolled);
+                    }
+                    if (bttSidebarBtn) { bttSidebarBtn.classList.toggle('hidden', !isScrolled); }
+                });
+            }, { passive: true });
+
+            [bttBtn, bttSidebarBtn].forEach(btn => {
+                if (btn) btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+            });
+
+            // Knowledge Entity Graph
+            const knowledgeId = document.body.dataset.knowledgeId;
+            if (knowledgeId && window.KnowledgeGraphComponent) {
+                new KnowledgeGraphComponent()
+                    .setContainerId('knowledge-graph-container')
+                    .setHighlightId(knowledgeId)
+                    .setHeight('380px')
+                    .init();
+            }
+
+            // Related Articles Logic
+            if (knowledgeId && window.RelatedArticlesComponent) {
+                const repo = window.CoreKnowledgeRepository;
+                const item = repo ? repo.getById(knowledgeId) : null;
+                const entityName = item ? item.title : '';
+
+                if (entityName) {
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-knowledge-sidebar-host')
+                        .setEntityName(entityName)
+                        .setLayout('list')
+                        .setLimit(5)
+                        .setShowHeader(false)
+                        .init();
+
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-articles-container')
+                        .setEntityName(entityName)
+                        .setLayout('grid')
+                        .setLimit(3)
+                        .setShowHeader(true)
+                        .init();
+                }
+            }
+        });
+    </script>
+
+</body>
+
+</html>
