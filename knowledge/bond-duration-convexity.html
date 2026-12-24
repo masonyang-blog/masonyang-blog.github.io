@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script>
+        if (window.location.hostname === "masonyang-blog.github.io") {
+            const gtagScript = document.createElement("script");
+            gtagScript.async = true;
+            gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-4RKTYWVLXN";
+            document.head.appendChild(gtagScript);
+
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            gtag("js", new Date());
+            gtag("config", "G-4RKTYWVLXN");
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/brand/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/brand/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+    <title>什麼是債券久期與凸性 (Duration & Convexity)？利率敏感度</title>
+    <meta property="og:title" content="什麼是債券久期與凸性 (Duration & Convexity)？利率敏感度" />
+    <meta property="og:description" content="債券久期衡量殖利率變動對債券價格的一階線性衝擊，凸性則捕捉長天期債券在利率大幅波動時的二階非對稱漲跌幅保護，是固定收益配置與降息鎖息的核心數學工具。" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://masonyang-blog.github.io/knowledge/bond-duration-convexity.html" />
+    <meta name="twitter:title" content="什麼是債券久期與凸性 (Duration & Convexity)？利率敏感度" />
+    <meta name="description"
+        content="債券久期衡量殖利率變動對債券價格的一階線性衝擊，凸性則捕捉長天期債券在利率大幅波動時的二階非對稱漲跌幅保護，是固定收益配置與降息鎖息的核心數學工具。">
+    <meta name="keywords" content="債券久期, 債券凸性, Bond Duration, Convexity, 修正久期, 長天期美債, 殖利率曲線, 知識百科">
+    <meta name="category" content="knowledge">
+    <meta name="topic" content="topic-macro">
+    <meta name="tags" content="macro, bonds, treasury, duration">
+    <link rel="canonical" href="https://masonyang-blog.github.io/knowledge/bond-duration-convexity.html">
+
+    <!-- Theme Core (Must be first to prevent FOUC) -->
+    <script src="../assets/js/core/core-theme.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#15202e' }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+
+    <!-- Custom Styles (Zero-Build Relative Paths) -->
+    <link rel="stylesheet" href="../assets/css/custom-tokens.css">
+    <link rel="stylesheet" href="../assets/css/custom-typography.css">
+    <link rel="stylesheet" href="../assets/css/custom-layout.css">
+    <link rel="stylesheet" href="../assets/css/custom-components.css">
+    <link rel="stylesheet" href="../assets/css/custom-article.css">
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        h2[id],
+        h3[id],
+        section[id] {
+            scroll-margin-top: 6rem;
+        }
+
+        .toc-sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .toc-sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .toc-sidebar::-webkit-scrollbar-thumb {
+            background: #e2e8f0;
+            border-radius: 2px;
+        }
+
+        body[data-domain="finance"] {
+            --domain-badge-bg: #eef2ff;
+            --domain-badge-fg: #3730a3;
+            --domain-card-bg: rgba(238, 242, 255, 0.72);
+            --domain-card-border: rgba(165, 180, 252, 0.85);
+            --domain-accent-text: #4338ca;
+            --domain-ymyl-bg: #f8fafc;
+            --domain-ymyl-border: #e2e8f0;
+            --domain-ymyl-fg: #475569;
+        }
+
+        html.dark body[data-domain="finance"] {
+            --domain-badge-bg: rgba(49, 46, 129, 0.5);
+            --domain-badge-fg: #a5b4fc;
+            --domain-card-bg: rgba(15, 23, 42, 0.7);
+            --domain-card-border: rgba(67, 56, 202, 0.65);
+            --domain-accent-text: #818cf8;
+            --domain-ymyl-bg: rgba(15, 23, 42, 0.55);
+            --domain-ymyl-border: #334155;
+            --domain-ymyl-fg: #94a3b8;
+        }
+
+        .domain-pill {
+            background-color: var(--domain-badge-bg);
+            color: var(--domain-badge-fg);
+        }
+
+        .bluf-card {
+            background-color: var(--domain-card-bg);
+            border-color: var(--domain-card-border);
+        }
+
+        .domain-accent-label {
+            color: var(--domain-accent-text);
+        }
+
+        .ymyl-banner {
+            background-color: var(--domain-ymyl-bg);
+            border-color: var(--domain-ymyl-border);
+            color: var(--domain-ymyl-fg);
+        }
+    </style>
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "TechArticle",
+        "DefinedTerm"
+      ],
+      "@id": "https://masonyang-blog.github.io/knowledge/bond-duration-convexity.html#article",
+      "isPartOf": {
+        "@id": "https://masonyang-blog.github.io/#website"
+      },
+      "author": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "publisher": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "headline": "債券久期與凸性 (Duration & Convexity)",
+      "name": "債券久期與凸性",
+      "alternateName": "Bond Duration & Convexity",
+      "termCode": "bond-duration-convexity",
+      "description": "債券久期衡量殖利率變動對債券價格的一階線性衝擊，凸性則捕捉長天期債券在利率大幅波動時的二階非對稱漲跌幅保護，是固定收益配置與降息鎖息的核心數學工具。",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html#glossary",
+        "name": "Mason Yang Blog 跨領域知識百科",
+        "url": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+      },
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://masonyang-blog.github.io/knowledge/bond-duration-convexity.html"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Bond duration",
+          "sameAs": "https://en.wikipedia.org/wiki/Bond_duration"
+        },
+        {
+          "@type": "Thing",
+          "name": "Bond convexity",
+          "sameAs": "https://en.wikipedia.org/wiki/Bond_convexity"
+        }
+      ],
+      "citation": [
+        {
+          "@type": "Article",
+          "name": "短債 vs. 長期美債配置｜5% 殖利率與久期對決",
+          "url": "https://masonyang-blog.github.io/post/tbills-vs-long-treasury-macro-allocation.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://masonyang-blog.github.io/knowledge/bond-duration-convexity.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "修正久期 (Modified Duration) 為 15 年代表什麼實戰風險？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "修正久期為 15 年意味著當市場殖利率上升 1%（100 bps）時，該債券價格約下跌 15%；反之若殖利率下降 1%，價格約上漲 15%（加上正凸性的額外漲幅）。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "為什麼正凸性 (Positive Convexity) 對長債買方有利？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "一般不可贖回債券的價格—殖利率曲線呈向下彎曲的微笑曲線。正凸性使債券在利率下降時「漲得比久期預估更多」，在利率上升時「跌得比久期預估更少」，形成非對稱的凸性紅利。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://masonyang-blog.github.io/#author",
+      "name": "Mason Yang",
+      "url": "https://masonyang-blog.github.io/about.html",
+      "jobTitle": "Independent Researcher",
+      "description": "專注於總體經濟、半導體產業鏈與認知神經科學的跨領域研究者。",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://masonyang-blog.github.io/logo.png"
+      },
+      "sameAs": [
+        "https://x.com/MasonYang16"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://masonyang-blog.github.io/#website",
+      "url": "https://masonyang-blog.github.io",
+      "name": "Mason Yang Blog"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://masonyang-blog.github.io/knowledge/bond-duration-convexity.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首頁",
+          "item": "https://masonyang-blog.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "知識百科",
+          "item": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "債券久期與凸性 (Duration & Convexity)",
+          "item": "https://masonyang-blog.github.io/knowledge/bond-duration-convexity.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+
+<body class="theme-bg-body text-slate-800 dark:bg-slate-900 dark:text-slate-200"
+    data-knowledge-id="bond-duration-convexity"
+    data-domain="finance">
+
+    <!-- Scroll Progress Bar -->
+    <div id="scroll-progress-container" class="fixed top-0 left-0 w-full h-0.5 bg-transparent z-[60]">
+        <div id="scroll-progress-bar"
+            class="h-full bg-indigo-500 w-full origin-left scale-x-0 transition-transform duration-150 ease-out"></div>
+    </div>
+
+    <!-- Header Host (Closed Shadow DOM Single Nav) -->
+    <div id="header-host"></div>
+
+    <!-- MAIN: Three-Column Layout -->
+    <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+            <!-- CENTER COLUMN -->
+            <div class="flex-1 min-w-0 lg:order-2">
+
+                <!-- 區塊 1：麵包屑與領域屬性列 -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <nav aria-label="Breadcrumb" class="flex text-sm text-slate-500 dark:text-slate-400 mb-6">
+<ol class="flex items-center space-x-1.5 flex-wrap">
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../index.html">首頁</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../apps/topic-knowledge/topic-knowledge.html">知識百科</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li aria-current="page" class="font-medium text-slate-900 dark:text-slate-100 truncate max-w-[180px]">債券久期與凸性 (Duration &amp; Convexity)</li>
+</ol>
+</nav>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="domain-pill px-2.5 py-1 rounded-full text-xs font-bold tracking-wide">
+                            宏觀配置 / 固定收益數學
+                        </span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">
+                            最後更新：<time datetime="2026-12-22">2026-12-22</time>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 區塊 2-4：Hero Header Card + BLUF + YMYL -->
+                <header id="article-hero"
+                    class="theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-10 mb-6">
+                    <h1
+                        class="text-2xl sm:text-3xl xl:text-4xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight leading-tight mb-3 font-noto">
+                        債券久期與凸性 (Duration &amp; Convexity)
+                    </h1>
+                    <p class="text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                        解析固定收益資產對利率變動的一階線性敏感度與二階非對稱保護，建立短債抗滯脹與長債鎖息的宏觀切換基準。
+                    </p>
+
+                    <section id="key-facts" aria-label="核心定義與量化指標快查卡"
+                        class="bluf-card rounded-2xl border p-5 sm:p-6 mb-4 shadow-sm">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h2 class="domain-accent-label text-xs font-bold uppercase tracking-widest">
+ 核心定義
+ </h2>
+                            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">bond-duration-convexity</span>
+                        </div>
+                        <p class="text-sm sm:text-base text-slate-900 dark:text-slate-100 leading-relaxed font-medium mb-4">
+                            債券久期（Duration）衡量債券現金流加權平均回收年期，其修正久期代表殖利率每變動 1% 時債價的線性變動百分比；凸性（Convexity）則是價格對殖利率的二階導數，描述當利率大幅波動時，債價「漲多跌少」的非線性彎曲紅利。
+                        </p>
+
+                        <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">一階價格近似</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">ΔP/P ≈ -D_mod × Δy</dd>
+                            </div>
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">二階凸性修正</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">+0.5 × C × (Δy)²</dd>
+                            </div>
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">長天期 20Y+ 美債久期</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">約 15 – 17 年</dd>
+                            </div>
+                        </dl>
+                    </section>
+
+                    <aside id="ymyl-scope-banner" aria-label="研究範疇與免責提示"
+                        class="ymyl-banner rounded-xl border px-4 py-2.5 text-xs leading-relaxed mt-4 mb-0 flex items-start gap-2">
+                        <span class="font-bold shrink-0">[範疇聲明]</span>
+                        <p class="m-0">本文為固定收益數學與宏觀利率敏感度分析筆記，供研究與教學參考，非個別債券標的投資建議。</p>
+                    </aside>
+                </header>
+
+                <!-- Mobile TOC -->
+                <details class="lg:hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 px-4 py-3 mb-6">
+                    <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center justify-between select-none">
+                        <span>頁面目錄</span>
+                        <span class="text-slate-400 text-[11px] font-normal">展開 / 收合</span>
+                    </summary>
+                    <div id="toc-mobile-target" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 text-sm"></div>
+                </details>
+
+                <!-- Article Body -->
+                <article
+                    class="article-body theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-9 prose prose-slate dark:prose-invert max-w-none prose-base sm:prose-lg leading-relaxed prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-5 prose-h3:text-lg prose-h3:mt-7 prose-h3:mb-3 prose-a:text-blue-600 dark:prose-a:text-blue-400">
+
+                    <section class="mb-10">
+                        <h2 id="mechanism" class="not-prose indicator-h2">
+                            <span class="number-circle">1</span>
+                            <span class="title-main">久期與凸性的泰勒展開式拆解</span>
+                        </h2>
+                        <p>
+                            債券價格 $P(y)$ 與殖利率 $y$ 之間呈反比凸曲線關係。僅使用修正久期 $D_{\text{mod}}$ 只能畫出切線近似，當聯準會進入激進升息或降息週期（$\Delta y$ 幅度較大）時，必須納入二階凸性項 $C$ 才能精確估算資本利得與損失：
+                        </p>
+                        <p class="font-mono text-sm bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+                            $$\frac{\Delta P}{P} \approx -D_{\text{mod}} \cdot \Delta y + \frac{1}{2} \cdot C \cdot (\Delta y)^2$$
+                        </p>
+                        <div class="overflow-x-auto not-prose my-6">
+                            <table class="min-w-full text-sm border-collapse border border-slate-200 dark:border-slate-700">
+                                <thead>
+                                    <tr class="bg-slate-100 dark:bg-slate-700/60 text-left">
+                                        <th class="border border-slate-200 dark:border-slate-700 px-3 py-2 font-bold">債券類型</th>
+                                        <th class="border border-slate-200 dark:border-slate-700 px-3 py-2 font-bold">修正久期特徵</th>
+                                        <th class="border border-slate-200 dark:border-slate-700 px-3 py-2 font-bold">宏觀四象限適用場景</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="border border-slate-200 dark:border-slate-700 px-3 py-2 font-semibold">超短債 (T-Bills, 0-3M)</td>
+                                        <td class="border border-slate-200 dark:border-slate-700 px-3 py-2">趨近 0.25 年，幾乎無利率價格波動</td>
+                                        <td class="border border-slate-200 dark:border-slate-700 px-3 py-2">滯脹升息期、高利率防禦與現金管理</td>
+                                    </tr>
+                                    <tr class="bg-slate-50/70 dark:bg-slate-800/40">
+                                        <td class="border border-slate-200 dark:border-slate-700 px-3 py-2 font-semibold">中長債 (10Y-20Y+)</td>
+                                        <td class="border border-slate-200 dark:border-slate-700 px-3 py-2">8 – 17 年，具顯著正凸性紅利</td>
+                                        <td class="border border-slate-200 dark:border-slate-700 px-3 py-2">衰退降息週期、鎖定高票息與資本利得</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <section class="mb-10">
+                        <h2 id="framework" class="not-prose indicator-h2">
+                            <span class="number-circle">2</span>
+                            <span class="title-main">財政主導環境下的久期陷阱與配置權衡</span>
+                        </h2>
+                        <p>
+                            傳統 60/40 股債配置仰賴「股市下跌時長債價格上漲」的負相關性；然而在
+                            <a href="fiscal-dominance.html" class="knowledge-link" data-knowledge-id="fiscal-dominance">財政主導與金融抑制 (Fiscal Dominance)</a>
+                            與赤字供給洪峰格局下，長端殖利率可能因期限溢價（Term Premium）上升而拒絕回落，使高久期長債在滯脹衝擊中出現「股債雙殺」。因此，投資組合須同時監控實質殖利率與
+                            <a href="duration-mismatch.html" class="knowledge-link" data-knowledge-id="duration-mismatch">存續期錯配 (Duration Mismatch)</a>
+                            風險，動態調整短債與長債權重。
+                        </p>
+                    </section>
+
+                    <section id="faq-section" class="not-prose mb-10">
+                        <h2 id="faq" class="indicator-h2 mb-4">
+                            <span class="number-circle">3</span>
+                            <span class="title-main">常見問題</span>
+                        </h2>
+                        <div class="space-y-3">
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors" open>
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">修正久期 (Modified Duration) 為 15 年代表什麼實戰風險？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">修正久期為 15 年意味著當市場殖利率上升 1%（100 bps）時，該債券價格約下跌 15%；反之若殖利率下降 1%，價格約上漲 15%（加上正凸性的額外漲幅）。</div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors">
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">為什麼正凸性 (Positive Convexity) 對長債買方有利？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">一般不可贖回債券的價格—殖利率曲線呈向下彎曲的微笑曲線。正凸性使債券在利率下降時「漲得比久期預估更多」，在利率上升時「跌得比久期預估更少」，形成非對稱的凸性紅利。</div>
+                            </details>
+                        </div>
+                    </section>
+
+                    <div id="related-articles-container" class="my-10"></div>
+
+                    <section class="mb-4">
+                        <h2 id="references" class="not-prose indicator-h2">
+                            <span class="number-circle">4</span>
+                            <span class="title-main">參考文獻與延伸閱讀</span>
+                        </h2>
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-5 text-sm mb-6">
+                            <ol class="m-0 pl-5 space-y-2 text-slate-700 dark:text-slate-300">
+                                <li>
+                                    Mason Yang Blog —
+                                    <a href="../post/tbills-vs-long-treasury-macro-allocation.html" class="text-blue-600 dark:text-blue-400 hover:underline">
+                                        短債 vs 長債宏觀配置指南：財政主導、久期凸性與四象限矩陣
+                                    </a>
+                                </li>
+                                <li>
+                                    Wikipedia —
+                                    <a href="https://en.wikipedia.org/wiki/Bond_duration" target="_blank" rel="noopener noreferrer"
+                                        class="text-blue-600 dark:text-blue-400 hover:underline">
+                                        Bond duration
+                                    </a>
+                                </li>
+                                <li>
+                                    Wikipedia —
+                                    <a href="https://en.wikipedia.org/wiki/Bond_convexity" target="_blank" rel="noopener noreferrer"
+                                        class="text-blue-600 dark:text-blue-400 hover:underline">
+                                        Bond convexity
+                                    </a>
+                                </li>
+                            </ol>
+                        </div>
+
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <p class="text-sm font-bold text-slate-900 dark:text-slate-100 m-0">
+                                    作者：<a href="../about.html" class="hover:underline">Mason Yang</a>
+                                </p>
+                                <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 mb-0">
+                                    專注於總體經濟、AI 半導體供應鏈與高壓工作者認知科學研究。
+                                </p>
+                            </div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                                <span>修訂紀錄：</span><time datetime="2026-12-22">2026-12-22</time>
+                            </div>
+                        </div>
+                    </section>
+
+                </article>
+            </div>
+
+            <!-- LEFT STICKY SIDEBAR: Desktop TOC -->
+            <aside class="hidden lg:block w-56 xl:w-60 shrink-0 lg:order-1">
+                <div class="toc-sidebar sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+                    <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 px-1">
+                        目錄導覽
+                    </p>
+                    <div id="toc-desktop-host" class="text-sm"></div>
+                    <button id="back-to-top-sidebar"
+                        class="mt-8 hidden w-full text-left text-xs text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors px-1 py-1 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+                        </svg>
+                        回到頂部
+                    </button>
+                </div>
+            </aside>
+
+            <!-- RIGHT STICKY SIDEBAR -->
+            <aside class="hidden lg:block w-72 xl:w-80 shrink-0 lg:order-3">
+                <div class="sticky top-24 space-y-5">
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+                            <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                                實體資訊卡
+                            </p>
+                        </div>
+                        <dl class="divide-y divide-slate-100 dark:divide-slate-700 text-xs">
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">領域標籤</dt>
+                                <dd class="font-medium text-slate-800 dark:text-slate-200">宏觀與大宗商品</dd>
+                            </div>
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">核心風險因子</dt>
+                                <dd class="font-mono font-medium text-slate-800 dark:text-slate-200">實質殖利率 / 期限溢價</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-4 space-y-3">
+                        <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                            閱讀母文 CTA
+                        </p>
+                        <a href="../post/tbills-vs-long-treasury-macro-allocation.html"
+                            class="block w-full text-center px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors">
+                            前往配置指南母文 →
+                        </a>
+                        <div id="related-knowledge-sidebar-host" class="pt-2 border-t border-slate-100 dark:border-slate-700"></div>
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer Host (Closed Shadow DOM) -->
+    <div id="footer-host"></div>
+
+    <!-- Back to Top Button -->
+    <button id="back-to-top"
+        class="fixed bottom-8 right-8 z-50 bg-indigo-600 hover:bg-indigo-700 text-white p-3 rounded-full shadow-lg transition-all duration-300 translate-y-20 opacity-0 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+        aria-label="回到頂部">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+        </svg>
+    </button>
+
+    <!-- Scripts (Zero-Build Relative Paths) -->
+    <script src="../assets/js/core/core-header.js"></script>
+    <script src="../assets/js/core/core-footer.js"></script>
+    <script src="../assets/js/core/core-taxonomy.js"></script>
+    <script src="../assets/js/data/core-articles-data.js"></script>
+    <script src="../assets/js/data/core-articles-repository.js"></script>
+    <script src="../assets/js/data/app-knowledge-data.js"></script>
+    <script src="../assets/js/ui/ui-toc-responsive.js"></script>
+    <script src="../assets/js/ui/ui-toc-desktop.js"></script>
+    <script src="../assets/js/widgets/algo-article-recommender.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles-styles.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles.js"></script>
+    <script src="../assets/js/components/smart-math-renderer.js"></script>
+    <script src="../assets/js/widgets/widget-knowledge-tooltip.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            new HeaderComponent().setHomeUrl('../index.html').init();
+            new FooterComponent().init();
+
+            if (typeof ArticleTOC !== 'undefined') { new ArticleTOC().init(); }
+            if (window.ResponsiveTocComponent) { new ResponsiveTocComponent().init(); }
+
+            const progressBar = document.getElementById('scroll-progress-bar');
+            const bttBtn = document.getElementById('back-to-top');
+            const bttSidebarBtn = document.getElementById('back-to-top-sidebar');
+
+            let _scrollRafPending = false;
+            window.addEventListener('scroll', () => {
+                if (_scrollRafPending) return;
+                _scrollRafPending = true;
+                window.requestAnimationFrame(() => {
+                    _scrollRafPending = false;
+                    const winScroll = document.documentElement.scrollTop;
+                    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    if (progressBar) {
+                        progressBar.style.transform = `scaleX(${height > 0 ? Math.min(1, Math.max(0, winScroll / height)) : 0})`;
+                    }
+                    const isScrolled = winScroll > 500;
+                    if (bttBtn) {
+                        bttBtn.classList.toggle('translate-y-20', !isScrolled);
+                        bttBtn.classList.toggle('opacity-0', !isScrolled);
+                        bttBtn.classList.toggle('translate-y-0', isScrolled);
+                        bttBtn.classList.toggle('opacity-100', isScrolled);
+                    }
+                    if (bttSidebarBtn) {
+                        bttSidebarBtn.classList.toggle('hidden', !isScrolled);
+                    }
+                });
+            }, { passive: true });
+
+            [bttBtn, bttSidebarBtn].forEach(btn => {
+                if (btn) btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+            });
+
+            const knowledgeId = document.body.dataset.knowledgeId;
+            if (knowledgeId && window.RelatedArticlesComponent) {
+                const repo = window.CoreKnowledgeRepository;
+                const item = repo ? repo.getById(knowledgeId) : null;
+                const entityName = item ? item.title : '';
+
+                if (entityName) {
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-knowledge-sidebar-host')
+                        .setEntityName(entityName)
+                        .setLayout('list')
+                        .setLimit(5)
+                        .setShowHeader(false)
+                        .init();
+
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-articles-container')
+                        .setEntityName(entityName)
+                        .setLayout('grid')
+                        .setLimit(3)
+                        .setShowHeader(true)
+                        .init();
+                }
+            }
+        });
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script>
+        if (window.location.hostname === "masonyang-blog.github.io") {
+            const gtagScript = document.createElement("script");
+            gtagScript.async = true;
+            gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-4RKTYWVLXN";
+            document.head.appendChild(gtagScript);
+
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            gtag("js", new Date());
+            gtag("config", "G-4RKTYWVLXN");
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/brand/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/brand/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+    <title>什麼是成交量加權均價與累積成交量差 (VWAP &amp; CVD)？訂單流微結構解析</title>
+    <meta property="og:title" content="什麼是成交量加權均價與累積成交量差 (VWAP &amp; CVD)？訂單流微結構解析" />
+    <meta property="og:description" content="成交量加權平均價格 (VWAP) 與累積成交量差 (CVD) 是機構執行演算法與盤口微結構分析的兩大核心支柱：VWAP 以成交量加權定義機構真實成本錨點與動態均值回歸帶，CVD 則累計主動買單與主動賣單之淨差額，藉此在價格突破前抓出吸籌與誘多背離。" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://masonyang-blog.github.io/knowledge/vwap-cvd-orderflow.html" />
+    <meta name="twitter:title" content="什麼是成交量加權均價與累積成交量差 (VWAP &amp; CVD)？訂單流微結構解析" />
+    <meta name="description"
+        content="成交量加權平均價格 (VWAP) 與累積成交量差 (CVD) 是機構執行演算法與盤口微結構分析的兩大核心支柱：VWAP 以成交量加權定義機構真實成本錨點與動態均值回歸帶，CVD 則累計主動買單與主動賣單之淨差額，藉此在價格突破前抓出吸籌與誘多背離。">
+    <meta name="keywords" content="VWAP, CVD, 成交量加權平均價, 累積成交量差, 訂單流, Order Flow, 機構成本線, 市場微結構, 知識百科">
+    <meta name="category" content="knowledge">
+    <meta name="topic" content="topic-strategies-tools">
+    <meta name="tags" content="microstructure, vwap, cvd, orderflow">
+    <link rel="canonical" href="https://masonyang-blog.github.io/knowledge/vwap-cvd-orderflow.html">
+
+    <!-- Theme Core (Must be first to prevent FOUC) -->
+    <script src="../assets/js/core/core-theme.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#15202e' }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+
+    <!-- Custom Styles (Zero-Build Relative Paths) -->
+    <link rel="stylesheet" href="../assets/css/custom-tokens.css">
+    <link rel="stylesheet" href="../assets/css/custom-typography.css">
+    <link rel="stylesheet" href="../assets/css/custom-layout.css">
+    <link rel="stylesheet" href="../assets/css/custom-components.css">
+    <link rel="stylesheet" href="../assets/css/custom-article.css">
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        html { scroll-behavior: smooth; }
+        h2[id], h3[id], section[id] { scroll-margin-top: 6rem; }
+        .toc-sidebar::-webkit-scrollbar { width: 4px; }
+        .toc-sidebar::-webkit-scrollbar-track { background: transparent; }
+        .toc-sidebar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 2px; }
+        body[data-domain="finance"] {
+            --domain-badge-bg: #dbeafe;
+            --domain-badge-fg: #1d4ed8;
+            --domain-card-bg: rgba(239, 246, 255, 0.7);
+            --domain-card-border: rgba(147, 197, 253, 0.85);
+            --domain-accent-text: #1d4ed8;
+            --domain-ymyl-bg: #f8fafc;
+            --domain-ymyl-border: #e2e8f0;
+            --domain-ymyl-fg: #475569;
+        }
+        html.dark body[data-domain="finance"] {
+            --domain-badge-bg: rgba(30, 58, 138, 0.45);
+            --domain-badge-fg: #93c5fd;
+            --domain-card-bg: rgba(15, 23, 42, 0.7);
+            --domain-card-border: rgba(30, 64, 175, 0.65);
+            --domain-accent-text: #60a5fa;
+            --domain-ymyl-bg: rgba(15, 23, 42, 0.55);
+            --domain-ymyl-border: #334155;
+            --domain-ymyl-fg: #94a3b8;
+        }
+        .domain-pill { background-color: var(--domain-badge-bg); color: var(--domain-badge-fg); }
+        .bluf-card { background-color: var(--domain-card-bg); border-color: var(--domain-card-border); }
+        .domain-accent-label { color: var(--domain-accent-text); }
+        .ymyl-banner { background-color: var(--domain-ymyl-bg); border-color: var(--domain-ymyl-border); color: var(--domain-ymyl-fg); }
+    </style>
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "TechArticle",
+        "DefinedTerm"
+      ],
+      "@id": "https://masonyang-blog.github.io/knowledge/vwap-cvd-orderflow.html#article",
+      "isPartOf": {
+        "@id": "https://masonyang-blog.github.io/#website"
+      },
+      "author": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "publisher": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "headline": "成交量加權均價與累積成交量差 (VWAP & CVD)",
+      "name": "成交量加權均價與累積成交量差",
+      "alternateName": "VWAP and Cumulative Volume Delta",
+      "termCode": "vwap-cvd-orderflow",
+      "description": "結合 VWAP 機構執行成本基準線與 CVD 主動市價單淨差額的市場微結構分析框架，用於識別限價掛單吸收 (Absorption) 與假突破流動性陷阱。",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html#glossary",
+        "name": "Mason Yang Blog 跨領域知識百科",
+        "url": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+      },
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://masonyang-blog.github.io/knowledge/vwap-cvd-orderflow.html"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Volume-weighted average price",
+          "sameAs": "https://en.wikipedia.org/wiki/Volume-weighted_average_price"
+        },
+        {
+          "@type": "Thing",
+          "name": "Market microstructure",
+          "sameAs": "https://en.wikipedia.org/wiki/Market_microstructure"
+        }
+      ],
+      "mentions": [
+        {
+          "@type": "Thing",
+          "name": "Order book",
+          "sameAs": "https://en.wikipedia.org/wiki/Order_book"
+        }
+      ],
+      "citation": [
+        {
+          "@type": "Article",
+          "name": "VWAP 微結構交易策略｜CVD 訂單流、GEX 體制與動態風控指南",
+          "url": "https://masonyang-blog.github.io/post/trading-strategies-vwap-microstructure-strategies.html"
+        },
+        {
+          "@type": "WebPage",
+          "name": "Volume-weighted average price — Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Volume-weighted_average_price"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://masonyang-blog.github.io/knowledge/vwap-cvd-orderflow.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "為什麼機構演算法執行的基準大多是 VWAP 而不是普通移動平均線 (SMA)？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "SMA 僅對時間取等權重平均，會被清淡時段的雜訊價格扭曲；VWAP 則以每筆成交量為權重計算真實資金換手成本。對大型買方機構而言，執行價格能否優於當日 VWAP，直接決定交易滑價績效與大單隱匿程度。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "什麼是「CVD 吸收背離 (Absorption Divergence)」？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "當市場出現大量主動市價賣單推動 CVD 持續創新低，但價格卻在 VWAP 下緣或關鍵支撐位拒絕進一步下跌時，代表有大型被動買盤透過冰山限價單（Limit Bid）全數吸收拋壓，這往往是強勢反轉或軋空的微結構前兆。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "日內交易與波段交易的 VWAP 起算點該如何設定？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "標準日內 VWAP 於每日開盤重置（美股為 09:30 ET、加密貨幣常設 UTC 00:00）；若用於跨日波段分析，則應使用 Anchored VWAP（錨定成交量加權均價），將起算點鎖定在財報發布日、FOMC 會議或重大結構轉折極值，以追蹤該事件後入場資金的平均損益線。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://masonyang-blog.github.io/#author",
+      "name": "Mason Yang",
+      "url": "https://masonyang-blog.github.io/about.html",
+      "jobTitle": "Independent Researcher",
+      "description": "專注於總體經濟、半導體產業鏈與認知神經科學的跨領域研究者。",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://masonyang-blog.github.io/logo.png"
+      },
+      "sameAs": [
+        "https://x.com/MasonYang16"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://masonyang-blog.github.io/#website",
+      "url": "https://masonyang-blog.github.io",
+      "name": "Mason Yang Blog"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://masonyang-blog.github.io/knowledge/vwap-cvd-orderflow.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首頁",
+          "item": "https://masonyang-blog.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "知識百科",
+          "item": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "成交量加權均價與累積成交量差 (VWAP & CVD)",
+          "item": "https://masonyang-blog.github.io/knowledge/vwap-cvd-orderflow.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+
+<body class="theme-bg-body text-slate-800 dark:bg-slate-900 dark:text-slate-200"
+    data-knowledge-id="vwap-cvd-orderflow"
+    data-domain="finance">
+
+    <!-- Scroll Progress Bar -->
+    <div id="scroll-progress-container" class="fixed top-0 left-0 w-full h-0.5 bg-transparent z-[60]">
+        <div id="scroll-progress-bar"
+            class="h-full bg-blue-500 w-full origin-left scale-x-0 transition-transform duration-150 ease-out"></div>
+    </div>
+
+    <!-- Header Host -->
+    <div id="header-host"></div>
+
+    <!-- MAIN -->
+    <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+            <!-- CENTER COLUMN -->
+            <div class="flex-1 min-w-0 lg:order-2">
+
+                <!-- 區塊 1：麵包屑 -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <nav aria-label="Breadcrumb" class="flex text-sm text-slate-500 dark:text-slate-400 mb-6">
+<ol class="flex items-center space-x-1.5 flex-wrap">
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../index.html">首頁</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../apps/topic-knowledge/topic-knowledge.html">知識百科</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li aria-current="page" class="font-medium text-slate-900 dark:text-slate-100 truncate max-w-[180px]">成交量加權均價與累積成交量差 (VWAP &amp; CVD)</li>
+</ol>
+</nav>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="domain-pill px-2.5 py-1 rounded-full text-xs font-bold tracking-wide">
+                            市場微結構 / 訂單流分析
+                        </span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">
+                            最後更新：<time datetime="2026-12-22">2026-12-22</time>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Hero + BLUF + YMYL -->
+                <header id="article-hero"
+                    class="theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-10 mb-6">
+                    <h1 class="text-2xl sm:text-3xl xl:text-4xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight leading-tight mb-3 font-noto">
+                        成交量加權均價與累積成交量差 (VWAP &amp; CVD)
+                    </h1>
+                    <p class="text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                        看穿 K 線表象的盤口顯微鏡：定位機構演算法真實持倉均價，並從主動市價單與限價掛單的角力中辨識吸籌與假突破。
+                    </p>
+
+                    <section id="key-facts" aria-label="核心定義與量化指標快查卡"
+                        class="bluf-card rounded-2xl border p-5 sm:p-6 mb-4 shadow-sm">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h2 class="domain-accent-label text-xs font-bold uppercase tracking-widest">
+ 核心定義
+ </h2>
+                            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">vwap-cvd-orderflow</span>
+                        </div>
+                        <p class="text-sm sm:text-base text-slate-900 dark:text-slate-100 leading-relaxed font-medium mb-4">
+                            成交量加權平均價格（VWAP）是以成交量為權重計算的動態市場真實均價，是機構交易台衡量執行滑價的基準線；累積成交量差（CVD, Cumulative Volume Delta）則追蹤主動買入市價單與主動賣出市價單的累積淨差額。兩者聯用能把盤口拆解為「價格位置（相對 VWAP 標準差）」與「攻擊動能（CVD 斜率）」，精準捕捉大資金被動吸收拋壓或誘多出貨的微結構背離。
+                        </p>
+
+                        <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">VWAP 核心功能</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">機構成本錨・動態支撐</dd>
+                            </div>
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">CVD 數據基礎</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">市價買單 − 市價賣單</dd>
+                            </div>
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">核心反轉訊號</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">吸收背離 (Absorption)</dd>
+                            </div>
+                        </dl>
+                    </section>
+
+                    <aside id="ymyl-scope-banner" aria-label="研究範疇與免責提示"
+                        class="ymyl-banner rounded-xl border px-4 py-2.5 text-xs leading-relaxed mt-4 mb-0 flex items-start gap-2">
+                        <span class="font-bold shrink-0">[範疇聲明]</span>
+                        <p class="m-0">本文為金融市場微結構與訂單流執行機制研究，僅供交易系統設計參考，不構成任何即時交易操作建議。</p>
+                    </aside>
+                </header>
+
+                <!-- Mobile TOC -->
+                <details class="lg:hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 px-4 py-3 mb-6">
+                    <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center justify-between select-none">
+                        <span>頁面目錄</span>
+                        <span class="text-slate-400 text-[11px] font-normal">展開 / 收合</span>
+                    </summary>
+                    <div id="toc-mobile-target" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 text-sm"></div>
+                </details>
+
+                <!-- Article Body -->
+                <article
+                    class="article-body theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-9 prose prose-slate dark:prose-invert max-w-none prose-base sm:prose-lg leading-relaxed prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-5 prose-h3:text-lg prose-h3:mt-7 prose-h3:mb-3 prose-a:text-blue-600 dark:prose-a:text-blue-400">
+
+                    <!-- 區塊 5：核心機制與量化公式 -->
+                    <section class="mb-10">
+                        <h2 id="mechanism" class="not-prose indicator-h2">
+                            <span class="number-circle">1</span>
+                            <span class="title-main">VWAP 標準差軌道與 CVD 主動訂單流公式</span>
+                        </h2>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-6 mb-3">
+                            主動流動性消耗者 vs. 被動流動性提供者
+                        </h3>
+                        <p>
+                            每一筆成交必然由一方發動「市價單（Aggressive Order）」去吃掉另一方掛在訂單簿上的「限價單（Passive Limit Order）」。傳統成交量只加總雙邊規模，掩蓋了攻擊方向；CVD 則記錄每一筆吃單的發起方向，揭露究竟是買方在急切追價，還是賣方在恐慌倒貨，以及對手盤的限價牆是否撐住了價格。
+                        </p>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-7 mb-3">
+                            核心微結構公式
+                        </h3>
+                        <p><strong>1. 成交量加權平均價 (VWAP) 與動態標準差軌道</strong></p>
+                        <div class="overflow-x-auto my-4">
+                            $$\text{VWAP}_t = \frac{\sum_{i=1}^{t} P_i \cdot V_i}{\sum_{i=1}^{t} V_i}, \quad \sigma_{\text{vwap}, t} = \sqrt{\frac{\sum_{i=1}^{t} V_i (P_i - \text{VWAP}_t)^2}{\sum_{i=1}^{t} V_i}}$$
+                        </div>
+                        <p>
+                            其中 $P_i$ 為第 $i$ 筆典型價格（常取 $(H+L+C)/3$），$V_i$ 為成交量。實戰常繪製 $\text{VWAP} \pm 1\sigma$ 與 $\pm 2\sigma$ 軌道：低波動震盪盤中價格傾向向 VWAP 均值回歸；強趨勢盤中價格則沿 $\pm 1\sigma$ 走廊推進。
+                        </p>
+
+                        <p><strong>2. 累積成交量差 (CVD)</strong></p>
+                        <div class="overflow-x-auto my-4">
+                            $$\Delta_i = V_{\text{market-buy}, i} - V_{\text{market-sell}, i}, \quad \text{CVD}_t = \sum_{i=1}^{t} \Delta_i$$
+                        </div>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-8 mb-3">
+                            VWAP × CVD 四象限微結構判讀矩陣
+                        </h3>
+                        <div class="not-prose overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mt-5">
+                            <table class="w-full min-w-[560px] text-left border-collapse theme-bg-card dark:bg-slate-800 text-sm">
+                                <thead class="bg-slate-50 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-700 text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                                    <tr>
+                                        <th class="py-3.5 px-4 font-bold">價格與 VWAP 位置</th>
+                                        <th class="py-3.5 px-4 font-bold">CVD 動能軌跡</th>
+                                        <th class="py-3.5 px-4 font-bold">微結構含義與策略應對</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">站上 VWAP 且創高</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">CVD 同步陡峭創高</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">真實主動買盤驅動，回踩 VWAP 或 +1σ 可順勢跟進</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-amber-700 dark:text-amber-400">價格創新高 (+2σ)</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">CVD 高點下降（頂背離）</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">買盤動能衰竭且遇上方被動賣牆吸收，警戒假突破回殺 VWAP</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-emerald-700 dark:text-emerald-400">價格橫盤或微破低</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">CVD 急劇破底（主動拋壓）</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">被動買盤強勢吸籌（Absorption），隨時可能引發空頭回補急拉</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-8 mb-3">
+                            訂單流微結構角力圖
+                        </h3>
+                        <figure class="not-prose my-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900/60 p-4 overflow-x-auto">
+                            <svg viewBox="0 0 760 200" class="w-full min-w-[600px] h-auto text-slate-800 dark:text-slate-200" role="img" aria-label="VWAP 與 CVD 訂單流微結構傳導圖">
+                                <defs>
+                                    <marker id="arrow-vwap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb" />
+                                    </marker>
+                                </defs>
+                                <rect x="15" y="25" width="185" height="54" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#64748b" stroke-width="1.5" />
+                                <text x="107" y="56" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">主動市價單 (CVD)</text>
+
+                                <rect x="15" y="115" width="185" height="54" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#64748b" stroke-width="1.5" />
+                                <text x="107" y="146" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">被動限價單簿 (Depth)</text>
+
+                                <rect x="280" y="65" width="190" height="70" rx="12" fill="#dbeafe" fill-opacity="0.55" stroke="#2563eb" stroke-width="2" />
+                                <text x="375" y="95" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">VWAP 均值錨點</text>
+                                <text x="375" y="115" text-anchor="middle" font-size="10" fill="#1d4ed8">衡量失衡方向與機構損益線</text>
+
+                                <rect x="550" y="25" width="195" height="54" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#16a34a" stroke-width="1.5" />
+                                <text x="647" y="56" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">突破成功 ➔ 趨勢延續</text>
+
+                                <rect x="550" y="115" width="195" height="54" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#dc2626" stroke-width="1.5" />
+                                <text x="647" y="146" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">吸收背離 ➔ 均值回歸</text>
+
+                                <line x1="200" y1="52" x2="275" y2="88" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-vwap)" />
+                                <line x1="200" y1="142" x2="275" y2="112" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-vwap)" />
+                                <line x1="470" y1="88" x2="545" y2="52" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-vwap)" />
+                                <line x1="470" y1="112" x2="545" y2="142" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-vwap)" />
+                            </svg>
+                            <figcaption class="text-xs text-slate-500 dark:text-slate-400 mt-2 text-center">
+                                主動市價單與被動限價單的成交角力決定價格能否脫離 VWAP 軌道，形成趨勢突破或吸收反轉。
+                            </figcaption>
+                        </figure>
+                    </section>
+
+                    <!-- 區塊 6：實戰追蹤與誤區 -->
+                    <section class="mb-10">
+                        <h2 id="why-it-matters" class="not-prose indicator-h2">
+                            <span class="number-circle">2</span>
+                            <span class="title-main">跨體制聯動與訂單流實戰盲點</span>
+                        </h2>
+                        <div class="not-prose grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    搭配 GEX 體制決定策略方向
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    在正 Gamma 環境下造市商高拋低吸，價格極易在 VWAP ±2σ 出現均值回歸；一旦進入 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="gamma-squeeze-hedging" href="../knowledge/gamma-squeeze-hedging.html" title="負 Gamma 避險踩踏">負 Gamma 體制</a>，造市商順勢追價對沖將放大單邊 CVD 失衡，此時逆勢摸頂會面臨極高風險。
+                                </p>
+                            </div>
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    辨識暗池與跨交易所失真
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    加密貨幣市場需區分現貨 CVD 與永續合約 CVD：若合約 CVD 暴漲而現貨 CVD 停滯，代表多頭純粹由高槓桿衍生品推升，極易在 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="liquidity-illusion" href="../knowledge/liquidity-illusion.html" title="流動性幻覺">流動性抽離</a> 時引發多頭連環清算。
+                                </p>
+                            </div>
+                        </div>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-7 mb-3">
+                            實戰盲點與偽訊號辨析
+                        </h3>
+                        <ul>
+                            <li><strong>盲點一：把單一交易所的 CVD 視為全市場共識</strong>——主流資產成交分散於現貨、期貨與暗池，單看某衍生品平台之 CVD 容易忽略機構在現貨端同步執行 TWAP 反向出貨的對沖動作。</li>
+                            <li><strong>盲點二：在開盤前 15 分鐘套用 VWAP 標準差</strong>——開盤初期累積成交量極小，VWAP 與標準差軌道尚未收斂穩定，應等待開盤區間（Opening Range）確立後再納入風控依據。</li>
+                        </ul>
+                    </section>
+
+                    <!-- FAQ -->
+                    <section id="faq-section" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80"
+                        aria-labelledby="faq-section-heading">
+                        <h2 id="faq-section-heading" class="indicator-h2 mb-4">
+                            <span class="number-circle">3</span>
+                            <span class="title-main">常見誤區與紅隊檢核</span>
+                        </h2>
+                        <div class="space-y-3">
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors" open>
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">為什麼機構演算法執行的基準大多是 VWAP 而不是普通移動平均線 (SMA)？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">SMA 僅對時間取等權重平均，會被清淡時段的雜訊價格扭曲；VWAP 則以每筆成交量為權重計算真實資金換手成本。對大型買方機構而言，執行價格能否優於當日 VWAP，直接決定交易滑價績效與大單隱匿程度。</div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors">
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">什麼是「CVD 吸收背離 (Absorption Divergence)」？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">當市場出現大量主動市價賣單推動 CVD 持續創新低，但價格卻在 VWAP 下緣或關鍵支撐位拒絕進一步下跌時，代表有大型被動買盤透過冰山限價單（Limit Bid）全數吸收拋壓，這往往是強勢反轉或軋空的微結構前兆。</div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors">
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">日內交易與波段交易的 VWAP 起算點該如何設定？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">標準日內 VWAP 於每日開盤重置（美股為 09:30 ET、加密貨幣常設 UTC 00:00）；若用於跨日波段分析，則應使用 Anchored VWAP（錨定成交量加權均價），將起算點鎖定在財報發布日、FOMC 會議或重大結構轉折極值，以追蹤該事件後入場資金的平均損益線。</div>
+                            </details>
+                        </div>
+                    </section>
+
+                    <!-- Hub & Spoke -->
+                    <section id="hub-spoke-links" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="hub-spoke-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            站內深度研報與關聯詞條
+                        </h2>
+
+                        <div class="grid grid-cols-1 gap-3 mb-5">
+                            <a href="../post/trading-strategies-vwap-microstructure-strategies.html"
+                                class="block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+ 深度研報延伸
+ </span>
+                                <span class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 block">
+                                    VWAP 微結構交易策略：CVD 訂單流、GEX 體制與動態風控指南 →
+                                </span>
+                            </a>
+                        </div>
+
+                        <div class="mb-5">
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                                關聯知識詞條（拓撲鄰居）
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <a href="../knowledge/market-microstructure.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    市場微結構
+                                </a>
+                                <a href="../knowledge/gamma-squeeze-hedging.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    負 Gamma 避險踩踏
+                                </a>
+                                <a href="../knowledge/liquidity-illusion.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    流動性幻覺
+                                </a>
+                                <a href="../knowledge/nash-equilibrium.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    納許均衡與機構賽局
+                                </a>
+                                <a href="../apps/topic-knowledge/topic-knowledge.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold domain-accent-label hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    返回知識百科總覽 →
+                                </a>
+                            </div>
+                        </div>
+
+                        <div id="related-articles-container" class="lg:hidden mt-4"></div>
+                    </section>
+
+                    <!-- References & Author -->
+                    <section id="citations-author" class="not-prose pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="citations-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            權威文獻出處與作者資訊
+                        </h2>
+
+                        <div class="mb-6">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+ 參考文獻與一手資料來源
+ </h3>
+                            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                                <li>
+                                    Wikipedia —
+                                    <a href="https://en.wikipedia.org/wiki/Volume-weighted_average_price" target="_blank" rel="noopener noreferrer"
+                                        class="text-blue-600 dark:text-blue-400 hover:underline">
+                                        Volume-weighted average price (VWAP)
+                                    </a>
+                                </li>
+                                <li>
+                                    Wikipedia —
+                                    <a href="https://en.wikipedia.org/wiki/Market_microstructure" target="_blank" rel="noopener noreferrer"
+                                        class="text-blue-600 dark:text-blue-400 hover:underline">
+                                        Market microstructure
+                                    </a>
+                                </li>
+                                <li>
+                                    Brian Shannon, <em>Maximum Trading Gains with Anchored VWAP</em>, Alphatrends Publishing.
+                                </li>
+                            </ol>
+                        </div>
+
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <p class="text-sm font-bold text-slate-900 dark:text-slate-100 m-0">
+                                    作者：<a href="../about.html" class="hover:underline">Mason Yang</a>
+                                </p>
+                                <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 mb-0">
+                                    專注於總體經濟、AI 半導體供應鏈與高壓工作者認知科學研究。
+                                </p>
+                            </div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                                <span>修訂紀錄：</span><time datetime="2026-12-22">2026-12-22</time>
+                            </div>
+                        </div>
+                    </section>
+
+                </article>
+            </div>
+
+            <!-- LEFT TOC -->
+            <aside class="hidden lg:block w-56 xl:w-60 shrink-0 lg:order-1">
+                <div class="toc-sidebar sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+                    <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 px-1">
+                        目錄導覽
+                    </p>
+                    <div id="toc-desktop-host" class="text-sm"></div>
+                    <button id="back-to-top-sidebar"
+                        class="mt-8 hidden w-full text-left text-xs text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors px-1 py-1 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+                        回到頂部
+                    </button>
+                </div>
+            </aside>
+
+            <!-- RIGHT SIDEBAR -->
+            <aside class="hidden lg:block w-72 xl:w-80 shrink-0 lg:order-3">
+                <div class="sticky top-24 space-y-5">
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+                            <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                                實體資訊卡
+                            </p>
+                        </div>
+                        <dl class="divide-y divide-slate-100 dark:divide-slate-700 text-xs">
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">領域標籤</dt>
+                                <dd class="font-medium text-slate-800 dark:text-slate-200">市場微結構 (Microstructure)</dd>
+                            </div>
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">核心公式</dt>
+                                <dd class="font-mono font-medium text-slate-800 dark:text-slate-200">Σ(P·V)/ΣV &amp; ΣΔV</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-4 space-y-3">
+                        <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                            閱讀母文 CTA
+                        </p>
+                        <a href="../post/trading-strategies-vwap-microstructure-strategies.html"
+                            class="block w-full text-center px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors">
+                            前往 VWAP 實戰策略 →
+                        </a>
+                        <div id="related-knowledge-sidebar-host" class="pt-2 border-t border-slate-100 dark:border-slate-700"></div>
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer Host -->
+    <div id="footer-host"></div>
+
+    <!-- Back to Top Button -->
+    <button id="back-to-top"
+        class="fixed bottom-8 right-8 z-50 bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-full shadow-lg transition-all duration-300 translate-y-20 opacity-0 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+        aria-label="回到頂部">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+    </button>
+
+    <!-- Scripts -->
+    <script src="../assets/js/core/core-header.js"></script>
+    <script src="../assets/js/core/core-footer.js"></script>
+    <script src="../assets/js/core/core-taxonomy.js"></script>
+    <script src="../assets/js/data/core-articles-data.js"></script>
+    <script src="../assets/js/data/core-articles-repository.js"></script>
+    <script src="../assets/js/data/app-knowledge-data.js"></script>
+    <script src="../assets/js/ui/ui-toc-responsive.js"></script>
+    <script src="../assets/js/ui/ui-toc-desktop.js"></script>
+    <script src="../assets/js/widgets/algo-article-recommender.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles-styles.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles.js"></script>
+    <script src="../assets/js/components/smart-math-renderer.js"></script>
+    <script src="../assets/js/widgets/widget-knowledge-tooltip.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            new HeaderComponent().setHomeUrl('../index.html').init();
+            new FooterComponent().init();
+
+            if (typeof ArticleTOC !== 'undefined') { new ArticleTOC().init(); }
+            if (window.ResponsiveTocComponent) { new ResponsiveTocComponent().init(); }
+
+            const progressBar = document.getElementById('scroll-progress-bar');
+            const bttBtn = document.getElementById('back-to-top');
+            const bttSidebarBtn = document.getElementById('back-to-top-sidebar');
+
+            let _scrollRafPending = false;
+            window.addEventListener('scroll', () => {
+                if (_scrollRafPending) return;
+                _scrollRafPending = true;
+                window.requestAnimationFrame(() => {
+                    _scrollRafPending = false;
+                    const winScroll = document.documentElement.scrollTop;
+                    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    if (progressBar) {
+                        progressBar.style.transform = `scaleX(${height > 0 ? Math.min(1, Math.max(0, winScroll / height)) : 0})`;
+                    }
+                    const isScrolled = winScroll > 500;
+                    if (bttBtn) {
+                        bttBtn.classList.toggle('translate-y-20', !isScrolled);
+                        bttBtn.classList.toggle('opacity-0', !isScrolled);
+                        bttBtn.classList.toggle('translate-y-0', isScrolled);
+                        bttBtn.classList.toggle('opacity-100', isScrolled);
+                    }
+                    if (bttSidebarBtn) {
+                        bttSidebarBtn.classList.toggle('hidden', !isScrolled);
+                    }
+                });
+            }, { passive: true });
+
+            [bttBtn, bttSidebarBtn].forEach(btn => {
+                if (btn) btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+            });
+
+            const knowledgeId = document.body.dataset.knowledgeId;
+            if (knowledgeId && window.RelatedArticlesComponent) {
+                const repo = window.CoreKnowledgeRepository;
+                const item = repo ? repo.getById(knowledgeId) : null;
+                const entityName = item ? item.title : '';
+
+                if (entityName) {
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-knowledge-sidebar-host')
+                        .setEntityName(entityName)
+                        .setLayout('list')
+                        .setLimit(5)
+                        .setShowHeader(false)
+                        .init();
+
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-articles-container')
+                        .setEntityName(entityName)
+                        .setLayout('grid')
+                        .setLimit(3)
+                        .setShowHeader(true)
+                        .init();
+                }
+            }
+        });
+    </script>
+
+</body>
+
+</html>

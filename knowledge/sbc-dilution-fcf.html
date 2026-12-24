@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script>
+        if (window.location.hostname === "masonyang-blog.github.io") {
+            const gtagScript = document.createElement("script");
+            gtagScript.async = true;
+            gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-4RKTYWVLXN";
+            document.head.appendChild(gtagScript);
+
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            gtag("js", new Date());
+            gtag("config", "G-4RKTYWVLXN");
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/brand/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/brand/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+
+    <title>什麼是股權激勵稀釋 (SBC Dilution)？自由現金流還原與估值陷阱</title>
+    <meta property="og:title" content="什麼是股權激勵稀釋 (SBC Dilution)？自由現金流還原與估值陷阱">
+    <meta name="twitter:title" content="什麼是股權激勵稀釋 (SBC Dilution)？自由現金流還原與估值陷阱">
+    <meta name="description" content="股權激勵稀釋 (SBC Dilution) 指科技公司透過增發限制性股票與選擇權支付薪酬，雖在現金流量表加回為非現金項並墊高表觀自由現金流，實質上持續稀釋既有股東每股權益；本文解析 SBC 還原公式、回購抵消假象與雙軌 DCF 估值校準。">
+    <meta property="og:description" content="股權激勵稀釋 (SBC Dilution) 指科技公司透過增發限制性股票與選擇權支付薪酬，雖在現金流量表加回為非現金項並墊高表觀自由現金流，實質上持續稀釋既有股東每股權益；本文解析 SBC 還原公式、回購抵消假象與雙軌 DCF 估值校準。">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://masonyang-blog.github.io/knowledge/sbc-dilution-fcf.html">
+    <meta name="keywords" content="SBC 稀釋, 股權激勵稀釋, Stock-Based Compensation, SBC Dilution, 自由現金流還原, 真實 FCF, DCF 估值, 美股財報, 知識百科">
+    <meta name="category" content="knowledge">
+    <meta name="topic" content="topic-us-equities">
+    <meta name="tags" content="valuation, sbc, fcf, dilution, dcf">
+    <link rel="canonical" href="https://masonyang-blog.github.io/knowledge/sbc-dilution-fcf.html">
+
+    <!-- Theme Core (Must be first to prevent FOUC) -->
+    <script src="../assets/js/core/core-theme.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#15202e' }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+
+    <!-- Custom Styles (Zero-Build Relative Paths) -->
+    <link rel="stylesheet" href="../assets/css/custom-tokens.css">
+    <link rel="stylesheet" href="../assets/css/custom-typography.css">
+    <link rel="stylesheet" href="../assets/css/custom-layout.css">
+    <link rel="stylesheet" href="../assets/css/custom-components.css">
+    <link rel="stylesheet" href="../assets/css/custom-article.css">
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        html { scroll-behavior: smooth; }
+        h2[id], h3[id], section[id] { scroll-margin-top: 6rem; }
+        .toc-sidebar::-webkit-scrollbar { width: 4px; }
+        .toc-sidebar::-webkit-scrollbar-track { background: transparent; }
+        .toc-sidebar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 2px; }
+        body[data-domain="finance"] {
+            --domain-badge-bg: #dbeafe;
+            --domain-badge-fg: #1d4ed8;
+            --domain-card-bg: rgba(239, 246, 255, 0.7);
+            --domain-card-border: rgba(147, 197, 253, 0.85);
+            --domain-accent-text: #1d4ed8;
+            --domain-ymyl-bg: #f8fafc;
+            --domain-ymyl-border: #e2e8f0;
+            --domain-ymyl-fg: #475569;
+        }
+        html.dark body[data-domain="finance"] {
+            --domain-badge-bg: rgba(30, 58, 138, 0.45);
+            --domain-badge-fg: #93c5fd;
+            --domain-card-bg: rgba(15, 23, 42, 0.7);
+            --domain-card-border: rgba(30, 64, 175, 0.65);
+            --domain-accent-text: #60a5fa;
+            --domain-ymyl-bg: rgba(15, 23, 42, 0.55);
+            --domain-ymyl-border: #334155;
+            --domain-ymyl-fg: #94a3b8;
+        }
+        .domain-pill { background-color: var(--domain-badge-bg); color: var(--domain-badge-fg); }
+        .bluf-card { background-color: var(--domain-card-bg); border-color: var(--domain-card-border); }
+        .domain-accent-label { color: var(--domain-accent-text); }
+        .ymyl-banner { background-color: var(--domain-ymyl-bg); border-color: var(--domain-ymyl-border); color: var(--domain-ymyl-fg); }
+    </style>
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "TechArticle",
+        "DefinedTerm"
+      ],
+      "@id": "https://masonyang-blog.github.io/knowledge/sbc-dilution-fcf.html#article",
+      "isPartOf": {
+        "@id": "https://masonyang-blog.github.io/#website"
+      },
+      "author": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "publisher": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "headline": "股權激勵稀釋 (SBC Dilution)",
+      "name": "股權激勵稀釋",
+      "alternateName": "SBC Dilution & FCF Adjustment",
+      "termCode": "sbc-dilution-fcf",
+      "description": "股權激勵稀釋 (SBC Dilution) 指科技公司透過增發限制性股票與選擇權支付薪酬，雖在現金流量表加回為非現金項並墊高表觀自由現金流，實質上持續稀釋既有股東每股權益；本文解析 SBC 還原公式、回購抵消假象與雙軌 DCF 估值校準。",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html#glossary",
+        "name": "Mason Yang Blog 跨領域知識百科",
+        "url": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+      },
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://masonyang-blog.github.io/knowledge/sbc-dilution-fcf.html"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Stock dilution",
+          "sameAs": "https://en.wikipedia.org/wiki/Stock_dilution"
+        }
+      ],
+      "mentions": [
+        {
+          "@type": "Thing",
+          "name": "Free cash flow",
+          "sameAs": "https://en.wikipedia.org/wiki/Free_cash_flow"
+        },
+        {
+          "@type": "Thing",
+          "name": "Discounted cash flow",
+          "sameAs": "https://en.wikipedia.org/wiki/Discounted_cash_flow"
+        }
+      ],
+      "citation": [
+        {
+          "@type": "ScholarlyArticle",
+          "name": "Wikipedia — Stock dilution",
+          "url": "https://en.wikipedia.org/wiki/Stock_dilution"
+        },
+        {
+          "@type": "ScholarlyArticle",
+          "name": "Wikipedia — Free cash flow",
+          "url": "https://en.wikipedia.org/wiki/Free_cash_flow"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://masonyang-blog.github.io/knowledge/sbc-dilution-fcf.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "既然 SBC 沒有當期現金流出，為什麼估值時一定要將它扣除？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "因為員工薪酬是維持營運的剛性成本。企業若改以印發新股代替現金發薪，只是把經濟負擔從「帳上現金減少」轉移至「既有股東持股比例被稀釋」。如果在 DCF 估值中既加回 SBC 墊高現金流、又不計入未來每年新增股數，便會發生雙重低估成本的嚴重估值灌水。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "企業砸大錢實施庫藏股回購，就能抵消 SBC 稀釋嗎？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "僅看回購總金額會誤入陷阱。必須比較「年度回購股數」是否真的大於「SBC 增發股數」並使完全稀釋總股本淨下降。如果企業耗盡真實自由現金流回購股票卻只勉強維持股數不增，那麼這筆回購資金實質上是替員工發放的現金薪酬支出。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://masonyang-blog.github.io/#author",
+      "name": "Mason Yang",
+      "url": "https://masonyang-blog.github.io/about.html",
+      "jobTitle": "Independent Researcher",
+      "description": "專注於總體經濟、半導體產業鏈與認知神經科學的跨領域研究者。",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://masonyang-blog.github.io/logo.png"
+      },
+      "sameAs": [
+        "https://x.com/MasonYang16"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://masonyang-blog.github.io/#website",
+      "url": "https://masonyang-blog.github.io",
+      "name": "Mason Yang Blog"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://masonyang-blog.github.io/knowledge/sbc-dilution-fcf.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首頁",
+          "item": "https://masonyang-blog.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "知識百科",
+          "item": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "股權激勵稀釋 (SBC Dilution)",
+          "item": "https://masonyang-blog.github.io/knowledge/sbc-dilution-fcf.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+
+<body class="theme-bg-body text-slate-800 dark:bg-slate-900 dark:text-slate-200"
+    data-knowledge-id="sbc-dilution-fcf"
+    data-domain="finance">
+
+    <!-- Scroll Progress Bar -->
+    <div id="scroll-progress-container" class="fixed top-0 left-0 w-full h-0.5 bg-transparent z-[60]">
+        <div id="scroll-progress-bar"
+            class="h-full bg-blue-500 w-full origin-left scale-x-0 transition-transform duration-150 ease-out"></div>
+    </div>
+
+    <!-- Header Host (Closed Shadow DOM Single Nav) -->
+    <div id="header-host"></div>
+
+    <!-- MAIN: Three-Column Layout -->
+    <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+            <!-- CENTER COLUMN -->
+            <div class="flex-1 min-w-0 lg:order-2">
+
+                <!-- 區塊 1：麵包屑與領域屬性列 -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <nav aria-label="Breadcrumb" class="flex text-sm text-slate-500 dark:text-slate-400 mb-6">
+<ol class="flex items-center space-x-1.5 flex-wrap">
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../index.html">首頁</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../apps/topic-knowledge/topic-knowledge.html">知識百科</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li aria-current="page" class="font-medium text-slate-900 dark:text-slate-100 truncate max-w-[180px]">股權激勵稀釋 (SBC Dilution)</li>
+</ol>
+</nav>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="domain-pill px-2.5 py-1 rounded-full text-xs font-bold tracking-wide">
+                            企業估值 / 財報品質鑑識
+                        </span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">
+                            最後更新：<time datetime="2026-12-22">2026-12-22</time>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 區塊 2-4：Hero Header Card + BLUF + YMYL -->
+                <header id="article-hero"
+                    class="theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-10 mb-6">
+                    <h1 class="text-2xl sm:text-3xl xl:text-4xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight leading-tight mb-3 font-noto">
+                        股權激勵稀釋 (SBC Dilution)
+                    </h1>
+                    <p class="text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                        為什麼不少美股 SaaS 與成長平台財報上「自由現金流充沛、甚至大舉回購」，但長期每股內在價值卻遲遲難以兌現？
+                    </p>
+
+                <!-- 區塊 3：首屏核心定義卡 -->
+                <section id="key-facts" aria-label="核心定義與量化指標快查卡"
+                    class="bluf-card rounded-2xl border p-5 sm:p-6 mb-4 shadow-sm">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <h2 class="domain-accent-label text-xs font-bold uppercase tracking-widest">
+ 核心定義
+ </h2>
+                        <span class="text-xs font-mono text-slate-500 dark:text-slate-400">sbc-dilution-fcf</span>
+                    </div>
+                    <p class="text-sm sm:text-base text-slate-900 dark:text-slate-100 leading-relaxed font-medium mb-4">
+                        股權激勵稀釋 (Stock-Based Compensation Dilution, SBC Dilution) 是企業以新發行股份（RSU、選擇權）替代現金支付薪酬所導致的股東權益稀釋效應。在現金流量表上 SBC 被加回為「非現金費用」，但評估股東真實回報時必須將其自自由現金流 (FCF) 中還原扣除，否則將系統性高估企業估值。
+                    </p>
+
+                    <!-- 3 關鍵量化/結構錨點 -->
+                    <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                            <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">股東真實現金流</dt>
+                            <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">OCF − CapEx − SBC</dd>
+                        </div>
+                        <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                            <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">營收強度警戒線</dt>
+                            <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">SBC / Revenue &gt; 15%</dd>
+                        </div>
+                        <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                            <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">核心鑑識指標</dt>
+                            <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">完全稀釋股本淨年增率</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <!-- 區塊 4：YMYL 定位與免責提示條 -->
+                <aside id="ymyl-scope-banner" aria-label="研究範疇與免責提示"
+                    class="ymyl-banner rounded-xl border px-4 py-2.5 text-xs leading-relaxed mt-4 mb-0 flex items-start gap-2">
+                    <span class="font-bold shrink-0">研究範疇</span>
+                    <p class="m-0">本文為美股財報會計準則與自由現金流估值調整方法論筆記，供研究與模型校準參考，非個別股票買賣建議。</p>
+                </aside>
+                </header>
+
+                <!-- Mobile TOC -->
+                <details class="lg:hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 px-4 py-3 mb-6">
+                    <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center justify-between select-none">
+                        <span>頁面目錄</span>
+                        <span class="text-slate-400 text-[11px] font-normal">展開 / 收合</span>
+                    </summary>
+                    <div id="toc-mobile-target" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 text-sm"></div>
+                </details>
+
+                <!-- Article Body Card -->
+                <article
+                    class="article-body theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-9 prose prose-slate dark:prose-invert max-w-none prose-base sm:prose-lg leading-relaxed prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-5 prose-h3:text-lg prose-h3:mt-7 prose-h3:mb-3 prose-a:text-blue-600 dark:prose-a:text-blue-400">
+
+                    <!-- 區塊 5：核心機制拆解與結構化對照表 -->
+                    <section class="mb-10">
+                        <h2 id="mechanism" class="not-prose indicator-h2">
+                            <span class="number-circle">1</span>
+                            <span class="title-main">SBC 如何美化自由現金流？會計準則與經濟實質落差</span>
+                        </h2>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-6 mb-3">
+                            為什麼「非現金費用」絕不等於「免費資源」？
+                        </h3>
+                        <p class="font-mono text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 text-center">True FCF (Owner Earnings) = OCF − CapEx − SBC</p>
+                        <p>根據 US GAAP，企業發放限制性股票單位 (RSU) 在損益表列為營業費用，但在編製間接法現金流量表時，因未動用當期銀行存款，會被全額加回至營運現金流 (<code>OCF</code>)。如果管理層在法說會只強調 Non-GAAP 利潤與表觀 <code>FCF = OCF - CapEx</code>，便會掩蓋一項極為真實的股東成本：<strong>企業每季都在將公司所有權折價割讓給員工</strong>。</p>
+                        <ol>
+                            <li><strong>雙重計數陷阱</strong>：在 <a href="../knowledge/dcf-valuation-model.html">貼現現金流模型 (DCF)</a> 中，若分子採用未扣 SBC 的表觀 FCF、分母又維持當期股數，等於假設「員工未來永遠做白工而不增發股數」，大幅灌水目標價。</li>
+                            <li><strong>避免重複扣除原則</strong>：估值處理二選一即可——方法 A 是直接將 SBC 視為現金費用扣除（計算 <code>True FCF</code>），股數維持現狀；方法 B 是保留表觀 FCF，但按年預測未來稀釋後總股本逐年膨脹，絕不可同時漏扣。</li>
+                            <li><strong>高利率週期放大效應</strong>：當股價高位回落，為了維持工程師總薪酬包 (Total Comp) 競爭力，企業被迫發放<strong>更多股數</strong>填補市值缺口，反而形成越跌稀釋越快的負反饋。</li>
+                        </ol>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-8 mb-3">
+                            三種現金流口徑與回購抵消假象對照
+                        </h3>
+                        <div class="not-prose overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mt-6">
+                            <table class="w-full min-w-[540px] text-left border-collapse theme-bg-card dark:bg-slate-800 text-sm">
+                                <thead class="bg-slate-50 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-700 text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                                    <tr>
+                                        <th class="py-3.5 px-4 font-bold">評估口徑</th>
+                                        <th class="py-3.5 px-4 font-bold">計算公式</th>
+                                        <th class="py-3.5 px-4 font-bold">常見誤讀</th>
+                                        <th class="py-3.5 px-4 font-bold">實戰鑑識重點</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">表觀 FCF (GAAP)</td>
+                                        <td class="py-3.5 px-4 font-mono text-slate-700 dark:text-slate-300">OCF − CapEx</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">誤以為成長型軟體股早期即具高現金造血率</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">需同時揭露 SBC 佔 OCF 與營收比重</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">SBC 調整後 FCF</td>
+                                        <td class="py-3.5 px-4 font-mono text-slate-700 dark:text-slate-300">OCF − CapEx − SBC</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">過度保守忽略高成長股未來規模槓桿</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">檢視 SBC / Revenue 是否逐年收斂向下</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">回購後淨股東回報</td>
+                                        <td class="py-3.5 px-4 font-mono text-slate-700 dark:text-slate-300">Buybacks − SBC Issuance</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">將「抵消股本膨脹的回購」誤認作實質回饋股東</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">追蹤期末完全稀釋股數是否連續三年淨下降</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- 區塊 6：實戰與決策意義 -->
+                    <section class="mb-10">
+                        <h2 id="why-it-matters" class="not-prose indicator-h2">
+                            <span class="number-circle">2</span>
+                            <span class="title-main">實戰案例與估值校準 SOP</span>
+                        </h2>
+                        <div class="not-prose grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    平台股實戰：Roblox 雙軌 DCF 重估
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    沉浸式平台與高成長 SaaS 同時存在「遞延收入」與「高 SBC」兩大財報雜訊。站內 <a href="../project/roblox.html" class="text-blue-600 dark:text-blue-400 font-semibold hover:underline">Roblox (RBLX) 深度研報</a> 即示範如何並排計算表觀預訂現金流與扣除 SBC 後的真實內在價值區間，避免被表面殖利率誤導。
+                                </p>
+                            </div>
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    利率高檔期的倍數壓縮防線
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    在零利率年代市場容忍虧損與高稀釋換取市佔，但一旦折現率維持高檔且 <a href="../knowledge/tech-rerating.html" class="text-blue-600 dark:text-blue-400 font-semibold hover:underline">科技股估值重定價</a> 啟動，只有能壓低 <code>SBC / Revenue</code> 並產生正每股自由現金流成長的企業，才能保住估值倍數。
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 常見誤區與紅隊檢核 -->
+                    <section id="faq-section" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80"
+                        aria-labelledby="faq-section-heading">
+                        <h2 id="faq-section-heading" class="indicator-h2 mb-4">
+                            <span class="number-circle">3</span>
+                            <span class="title-main">常見誤區與紅隊檢核</span>
+                        </h2>
+                        <div class="space-y-3">
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors" open>
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">既然 SBC 沒有當期現金流出，為什麼估值時一定要將它扣除？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    因為員工薪酬是維持營運的剛性成本。企業若改以印發新股代替現金發薪，只是把經濟負擔從「帳上現金減少」轉移至「既有股東持股比例被稀釋」。如果在 DCF 估值中既加回 SBC 墊高現金流、又不計入未來每年新增股數，便會發生雙重低估成本的嚴重估值灌水。
+                                </div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors">
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">企業砸大錢實施庫藏股回購，就能抵消 SBC 稀釋嗎？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    僅看回購總金額會誤入陷阱。必須比較「年度回購股數」是否真的大於「SBC 增發股數」並使完全稀釋總股本淨下降。如果企業耗盡真實自由現金流回購股票卻只勉強維持股數不增，那麼這筆回購資金實質上是替員工發放的現金薪酬支出。
+                                </div>
+                            </details>
+                        </div>
+                    </section>
+
+                    <!-- 區塊 7：站內知識圖譜與深度閱讀橋樑 -->
+                    <section id="hub-spoke-links" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="hub-spoke-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            站內深度研報與關聯詞條
+                        </h2>
+
+                        <div class="grid grid-cols-1 gap-3 mb-5">
+                            <a href="../project/roblox.html"
+                                class="block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+                                    個股實戰研報 (Project)
+                                </span>
+                                <span class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 block">
+                                    [RBLX] Roblox 80 億預訂 × SBC 稀釋 DCF 重估 →
+                                </span>
+                            </a>
+                            <a href="../post/topic-us-equities.html"
+                                class="block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+ 系列專題樞紐
+ </span>
+                                <span class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 block">
+                                    美股企業研究與估值框架總覽 →
+                                </span>
+                            </a>
+                        </div>
+
+                        <div class="mb-5">
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                                關聯知識詞條
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <a href="../knowledge/dcf-valuation-model.html" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">貼現現金流模型 (DCF)</a>
+                                <a href="../knowledge/sotp-valuation.html" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">分部加總估值法 (SOTP)</a>
+                                <a href="../knowledge/tech-rerating.html" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">科技股估值重定價</a>
+                                <a href="../apps/topic-knowledge/topic-knowledge.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold domain-accent-label hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    返回知識百科總覽 →
+                                </a>
+                            </div>
+                        </div>
+
+                        <div id="related-articles-container" class="lg:hidden mt-4"></div>
+                    </section>
+
+                    <!-- 區塊 8：權威文獻出處與作者 E-E-A-T 卡 -->
+                    <section id="citations-author" class="not-prose pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="citations-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            權威文獻出處與作者資訊
+                        </h2>
+
+                        <div class="mb-6">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+ 參考文獻與一手資料來源
+ </h3>
+                            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                                <li><a href="https://en.wikipedia.org/wiki/Stock_dilution" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline">Wikipedia — Stock dilution</a></li>
+                                <li><a href="https://en.wikipedia.org/wiki/Free_cash_flow" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline">Wikipedia — Free cash flow</a></li>
+                            </ol>
+                        </div>
+
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <p class="text-sm font-bold text-slate-900 dark:text-slate-100 m-0">
+                                    作者：<a href="../about.html" class="hover:underline">Mason Yang</a>
+                                </p>
+                                <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 mb-0">
+                                    專注於總體經濟、AI 半導體供應鏈與高壓工作者認知科學研究。
+                                </p>
+                            </div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                                <span>修訂紀錄：</span><time datetime="2026-12-22">2026-12-22</time>
+                            </div>
+                        </div>
+                    </section>
+
+                </article>
+            </div>
+
+            <!-- LEFT STICKY SIDEBAR: Desktop TOC -->
+            <aside class="hidden lg:block w-56 xl:w-60 shrink-0 lg:order-1">
+                <div class="toc-sidebar sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+                    <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 px-1">
+                        目錄導覽
+                    </p>
+                    <div id="toc-desktop-host" class="text-sm"></div>
+                    <button id="back-to-top-sidebar"
+                        class="mt-8 hidden w-full text-left text-xs text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors px-1 py-1 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+                        </svg>
+                        回到頂部
+                    </button>
+                </div>
+            </aside>
+
+            <!-- RIGHT STICKY SIDEBAR -->
+            <aside class="hidden lg:block w-72 xl:w-80 shrink-0 lg:order-3">
+                <div class="sticky top-24 space-y-5">
+
+                    <!-- 實體資訊卡 -->
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+                            <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                                實體資訊卡
+                            </p>
+                        </div>
+                        <dl class="divide-y divide-slate-100 dark:divide-slate-700 text-xs">
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">所屬維度</dt>
+                                <dd class="font-medium text-slate-800 dark:text-slate-200">企業估值與資本配置</dd>
+                            </div>
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">核心表達式</dt>
+                                <dd class="font-mono font-medium text-slate-800 dark:text-slate-200">OCF − CapEx − SBC</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <!-- 閱讀母文 CTA -->
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-4 space-y-3">
+                        <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                            個股實戰導覽
+                        </p>
+                        <a href="../project/roblox.html"
+                            class="block w-full text-center px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors">
+                            閱讀 Roblox 雙軌 DCF 研報 →
+                        </a>
+                        <a href="../knowledge/dcf-valuation-model.html"
+                            class="block w-full text-center px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors">
+                            檢視 DCF 估值模型詞條 →
+                        </a>
+                        <div id="related-knowledge-sidebar-host" class="pt-2 border-t border-slate-100 dark:border-slate-700"></div>
+                    </div>
+
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <div id="footer-host"></div>
+
+    <button id="back-to-top"
+        class="fixed bottom-8 right-8 z-50 bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-full shadow-lg transition-all duration-300 translate-y-20 opacity-0 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+        aria-label="回到頂部">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+        </svg>
+    </button>
+
+    <!-- Scripts (Zero-Build Relative Paths) -->
+    <script src="../assets/js/core/core-header.js"></script>
+    <script src="../assets/js/core/core-footer.js"></script>
+    <script src="../assets/js/core/core-taxonomy.js"></script>
+    <script src="../assets/js/data/core-articles-data.js"></script>
+    <script src="../assets/js/data/core-articles-repository.js"></script>
+    <script src="../assets/js/data/app-knowledge-data.js"></script>
+    <script src="../assets/js/ui/ui-toc-responsive.js"></script>
+    <script src="../assets/js/ui/ui-toc-desktop.js"></script>
+    <script src="../assets/js/widgets/algo-article-recommender.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles-styles.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles.js"></script>
+    <script src="../assets/js/components/smart-math-renderer.js"></script>
+    <script src="../assets/js/widgets/widget-knowledge-tooltip.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            new HeaderComponent().setHomeUrl('../index.html').init();
+            new FooterComponent().init();
+
+            if (typeof ArticleTOC !== 'undefined') { new ArticleTOC().init(); }
+            if (window.ResponsiveTocComponent) { new ResponsiveTocComponent().init(); }
+
+            const progressBar = document.getElementById('scroll-progress-bar');
+            const bttBtn = document.getElementById('back-to-top');
+            const bttSidebarBtn = document.getElementById('back-to-top-sidebar');
+
+            let _scrollRafPending = false;
+            window.addEventListener('scroll', () => {
+                if (_scrollRafPending) return;
+                _scrollRafPending = true;
+                window.requestAnimationFrame(() => {
+                    _scrollRafPending = false;
+                    const winScroll = document.documentElement.scrollTop;
+                    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    if (progressBar) {
+                        progressBar.style.transform = `scaleX(${height > 0 ? Math.min(1, Math.max(0, winScroll / height)) : 0})`;
+                    }
+                    const isScrolled = winScroll > 500;
+                    if (bttBtn) {
+                        bttBtn.classList.toggle('translate-y-20', !isScrolled);
+                        bttBtn.classList.toggle('opacity-0', !isScrolled);
+                        bttBtn.classList.toggle('translate-y-0', isScrolled);
+                        bttBtn.classList.toggle('opacity-100', isScrolled);
+                    }
+                    if (bttSidebarBtn) {
+                        bttSidebarBtn.classList.toggle('hidden', !isScrolled);
+                    }
+                });
+            }, { passive: true });
+
+            [bttBtn, bttSidebarBtn].forEach(btn => {
+                if (btn) btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+            });
+
+            const knowledgeId = document.body.dataset.knowledgeId;
+            if (knowledgeId && window.RelatedArticlesComponent) {
+                const repo = window.CoreKnowledgeRepository;
+                const item = repo ? repo.getById(knowledgeId) : null;
+                const entityName = item ? item.title : '';
+
+                if (entityName) {
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-knowledge-sidebar-host')
+                        .setEntityName(entityName)
+                        .setLayout('list')
+                        .setLimit(5)
+                        .setShowHeader(false)
+                        .init();
+
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-articles-container')
+                        .setEntityName(entityName)
+                        .setLayout('grid')
+                        .setLimit(3)
+                        .setShowHeader(true)
+                        .init();
+                }
+            }
+        });
+    </script>
+
+</body>
+
+</html>

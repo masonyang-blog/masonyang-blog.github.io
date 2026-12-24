@@ -1,0 +1,2519 @@
+<!doctype html>
+
+<html lang="zh-Hant">
+  <head>
+    <!-- Google tag (gtag.js) -->
+    <script>
+      if (window.location.hostname === "masonyang-blog.github.io") {
+        const gtagScript = document.createElement("script");
+        gtagScript.async = true;
+        gtagScript.src =
+          "https://www.googletagmanager.com/gtag/js?id=G-4RKTYWVLXN";
+        document.head.appendChild(gtagScript);
+
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {
+          dataLayer.push(arguments);
+        }
+        gtag("js", new Date());
+        gtag("config", "G-4RKTYWVLXN");
+      }
+    </script>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta content="max-image-preview:large" name="robots" />
+    <link href="../favicon.ico" rel="icon" sizes="any" />
+    <link
+      href="../assets/images/brand/favicon-32x32.webp"
+      rel="icon"
+      sizes="32x32"
+      type="image/png"
+    />
+    <link
+      href="../assets/images/brand/favicon-16x16.webp"
+      rel="icon"
+      sizes="16x16"
+      type="image/png"
+    />
+    <link
+      href="../apple-touch-icon.png"
+      rel="apple-touch-icon"
+      sizes="180x180"
+    />
+
+    <title>ETH L1+L2 vs. Solana｜費用捕獲機制與估值模型</title>
+    <meta
+      content="ETH L1+L2 vs. Solana｜費用捕獲機制與估值模型"
+      property="og:title"
+    />
+    <meta
+      content="ETH L1+L2 vs. Solana｜費用捕獲機制與估值模型"
+      name="twitter:title"
+    />
+    <meta
+      content="從物理工程約束、EIP-1559 與 EIP-4844 費用分配到微觀結構清算，橫向比較以太坊 L1+L2 模組化架構與 Solana 單體公鏈的價值捕獲效率與投資決策邊界。"
+      name="description"
+    />
+    <meta
+      content="ETH, Solana, Layer 2, 價值捕獲, EIP-1559, EIP-4844, Firedancer, Alpenglow, PoS, PoH, RWA, 公鏈估值比較"
+      name="keywords"
+    />
+    <meta content="sector-thesis" name="category" />
+    <meta content="topic-strategies-tools" name="topic" />
+    <meta content="crypto, eth" name="tags" />
+    <link
+      href="https://masonyang-blog.github.io/post/eth-l1-vs-solana-vs-l2-value-accrual.html"
+      rel="canonical"
+    />
+    <!-- Theme Core (Must be first to prevent FOUC) -->
+    <script src="../assets/js/core/core-theme.js"></script>
+    <!-- Tailwind CSS -->
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              slate: { 850: "#15202e" },
+            },
+          },
+        },
+      };
+    </script>
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+    <!-- Custom Styles -->
+    <link href="../assets/css/custom-tokens.css" rel="stylesheet" />
+    <link href="../assets/css/custom-typography.css" rel="stylesheet" />
+    <link href="../assets/css/custom-layout.css" rel="stylesheet" />
+    <link href="../assets/css/custom-components.css" rel="stylesheet" />
+    <link href="../assets/css/custom-article.css" rel="stylesheet" />
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+TC:wght@400;500;700&amp;family=Roboto+Mono:wght@400;500&amp;display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      html {
+        scroll-behavior: smooth;
+      }
+
+      h2[id],
+      h3[id],
+      section[id] {
+        scroll-margin-top: 6rem;
+      }
+    </style>
+    <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": "https://masonyang-blog.github.io/post/eth-l1-vs-solana-vs-l2-value-accrual.html#article",
+        "isPartOf": {
+          "@id": "https://masonyang-blog.github.io/#website"
+        },
+        "author": {
+          "@id": "https://masonyang-blog.github.io/#author"
+        },
+        "publisher": {
+          "@id": "https://masonyang-blog.github.io/#author"
+        },
+        "headline": "ETH L1+L2 vs. Solana 價值捕獲比較｜結算稅率與單體吞吐之戰",
+        "description": "從物理工程約束、EIP-1559 與 EIP-4844 費用分配到微觀結構清算，橫向比較以太坊 L1+L2 模組化架構與 Solana 單體公鏈的價值捕獲效率與投資決策邊界。",
+        "datePublished": "2026-12-13",
+        "dateModified": "2026-12-22",
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://masonyang-blog.github.io/post/eth-l1-vs-solana-vs-l2-value-accrual.html"
+        },
+        "articleSection": "sector-thesis",
+        "keywords": "ETH, Solana, Layer 2, 價值捕獲, EIP-1559, EIP-4844, Firedancer, Alpenglow, PoS, PoH, RWA, 公鏈估值比較",
+        "image": {
+          "@type": "ImageObject",
+          "url": "https://masonyang-blog.github.io/assets/images/og/post-eth-l1-vs-solana-vs-l2.jpg",
+          "contentUrl": "https://masonyang-blog.github.io/assets/images/og/post-eth-l1-vs-solana-vs-l2.jpg",
+          "width": 1200,
+          "height": 630,
+          "caption": "ETH L1+L2 與 Solana 價值捕獲比較摘要卡：對比 L2 佔比 95% 下 Blob 燒毀僅 2%–3%，對決 Solana 5,500+ TPS 與 50% 交易費燒毀。"
+        }
+      },
+      {
+        "@type": "Person",
+        "@id": "https://masonyang-blog.github.io/#author",
+        "name": "Mason Yang",
+        "url": "https://masonyang-blog.github.io",
+        "jobTitle": "Investment Researcher",
+        "description": "專注於總體經濟、股市分析與 Web3 領域的研究者。",
+        "image": {
+          "@type": "ImageObject",
+          "url": "https://masonyang-blog.github.io/logo.png"
+        },
+        "sameAs": [
+          "https://x.com/MasonYang16"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://masonyang-blog.github.io/#website",
+        "url": "https://masonyang-blog.github.io",
+        "name": "Mason Yang Blog",
+        "publisher": {
+          "@id": "https://masonyang-blog.github.io/#author"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://masonyang-blog.github.io/post/eth-l1-vs-solana-vs-l2-value-accrual.html#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "為什麼以太坊 L2 的交易量創新高，有時 ETH 的手續費燒毀卻沒有同步暴增？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "EIP-4844 升級為 L2 提供了獨立且低廉的 Blob 數據空間，在達到飽和擁堵臨界點前，L2 排序器只需支付極低 L1 費用即可結算海量交易，導致大部分毛利留存於 L2 內部，形成模組化租金漏斗。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Solana 的通膨發行機制是否會長期稀釋持幣者價值？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Solana 採用每年遞減的通膨發行補貼節點，但在高活躍週期下，50% 基礎交易費會永久燒毀，且優先費與 MEV 直接流向質押者。關鍵在於觀察總費用燒毀速度與質押真實收益率能否覆蓋當期通膨率。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "普通投資者在 ETH 生態與 Solana 生態之間應如何選擇配置比例？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "兩者承擔不同組合功能：重視極致去中心化與深層 DeFi 抵押流動性應以 ETH 為主；看好高頻鏈上交易、RWA 借貸周轉與行動端應用彈性可配置 SOL 作為進攻衛星倉位，並依風險承受度動態再平衡。"
+            }
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://masonyang-blog.github.io/post/eth-l1-vs-solana-vs-l2-value-accrual.html#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "首頁",
+            "item": "https://masonyang-blog.github.io/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "投研策略與實戰工具",
+            "item": "https://masonyang-blog.github.io/post/topic-strategies-tools.html"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "ETH L1+L2 vs. Solana 價值捕獲比較｜結算稅率與單體吞吐之戰",
+            "item": "https://masonyang-blog.github.io/post/eth-l1-vs-solana-vs-l2-value-accrual.html"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- HERO_FORGE_HEAD:START -->
+  <link rel="preload" as="image" href="../assets/images/hero/post-eth-l1-vs-solana-vs-l2.webp" type="image/webp" fetchpriority="high">
+  <meta property="og:image" content="https://masonyang-blog.github.io/assets/images/og/post-eth-l1-vs-solana-vs-l2.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ETH L1+L2 與 Solana 價值捕獲比較摘要卡：對比 L2 佔比 95% 下 Blob 燒毀僅 2%–3%，對決 Solana 5,500+ TPS 與 50% 交易費燒毀。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://masonyang-blog.github.io/assets/images/og/post-eth-l1-vs-solana-vs-l2.jpg">
+  <meta name="twitter:image:alt" content="ETH L1+L2 與 Solana 價值捕獲比較摘要卡：對比 L2 佔比 95% 下 Blob 燒毀僅 2%–3%，對決 Solana 5,500+ TPS 與 50% 交易費燒毀。">
+  <!-- HERO_FORGE_HEAD:END -->
+</head>
+  <body
+    class="theme-bg-body text-slate-800 dark:bg-slate-900 dark:text-slate-200"
+    data-article-id="eth-l1-vs-solana-vs-l2-value-accrual"
+  >
+    <!-- Scroll Progress Bar -->
+    <div
+      class="fixed top-0 left-0 w-full h-0.5 bg-transparent z-[60]"
+      id="scroll-progress-container"
+    >
+      <div
+        class="h-full bg-blue-500 w-full origin-left scale-x-0 transition-transform duration-150 ease-out"
+        id="scroll-progress-bar"
+      ></div>
+    </div>
+    <!-- Header Host -->
+    <div id="header-host"></div>
+    <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="flex flex-col lg:flex-row gap-8">
+        <!-- ── LEFT SIDEBAR: Desktop TOC ── -->
+        <aside class="hidden lg:block w-56 xl:w-60 shrink-0">
+          <div
+            class="toc-sidebar sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto"
+          >
+            <p
+              class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 px-1"
+            >
+              目錄導覽
+            </p>
+            <!-- ArticleTOC renders here -->
+            <div data-managed="auto" id="toc-desktop-host">
+              <!-- static_toc_start -->
+              <nav class="static-toc-container" aria-label="Table of Contents">
+                <ul class="static-toc">
+                  <li class="static-toc-item static-toc-h2">
+                    <a href="#chapter-0-summary" class="static-toc-link"
+                      >0 執行摘要 核心事件的 5W1H 認知架構</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h2">
+                    <a href="#0-執行摘要與一秒決策矩陣" class="static-toc-link"
+                      >10 執行摘要與一秒決策矩陣</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h3">
+                    <a
+                      href="#一秒決策矩陣-eth-l1-l2-vs-solana-核心維度對照"
+                      class="static-toc-link"
+                      >一秒決策矩陣：ETH L1+L2 vs. Solana 核心維度對照</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h2">
+                    <a href="#1-執行摘要-5w1h-認知架構" class="static-toc-link"
+                      >21 執行摘要5W1H 認知架構</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h2">
+                    <a
+                      href="#2-三層穿透分析-從物理工程到微觀結構清算"
+                      class="static-toc-link"
+                      >32 三層穿透分析從物理工程到微觀結構清算</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h3">
+                    <a
+                      href="#鏈條一-物理工程約束與延遲極限-5-500-tps-vs-blob-數據頻寬"
+                      class="static-toc-link"
+                      >鏈條一：物理工程約束與延遲極限 (5,500+ TPS vs. Blob
+                      數據頻寬)</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h3">
+                    <a
+                      href="#鏈條二-會計資產負債表摩擦與-模組化租金漏斗"
+                      class="static-toc-link"
+                      >鏈條二：會計資產負債表摩擦與「模組化租金漏斗」</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h3">
+                    <a
+                      href="#鏈條三-微觀結構流動性與極端行情清算傳導"
+                      class="static-toc-link"
+                      >鏈條三：微觀結構流動性與極端行情清算傳導</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h2">
+                    <a href="#3-激勵矩陣與多階演化推演" class="static-toc-link"
+                      >43 激勵矩陣與多階演化推演</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h3">
+                    <a
+                      href="#利益主體矩陣-定價者與承接者的博弈"
+                      class="static-toc-link"
+                      >利益主體矩陣：定價者與承接者的博弈</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h3">
+                    <a
+                      href="#二階加速度與三階反身性臨界點"
+                      class="static-toc-link"
+                      >二階加速度與三階反身性臨界點</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h2">
+                    <a
+                      href="#4-紅隊證偽與投資邊界-三大核心假說檢驗"
+                      class="static-toc-link"
+                      >54 紅隊證偽與投資邊界三大核心假說檢驗</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h2">
+                    <a
+                      href="#5-mason-決策模型與實戰配置策略"
+                      class="static-toc-link"
+                      >65 Mason 決策模型與實戰配置策略</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h2">
+                    <a href="#實體消歧與檢索摘要卡" class="static-toc-link"
+                      >7實體消歧與檢索摘要卡</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h2">
+                    <a href="#empirical-timeline" class="static-toc-link"
+                      >8實證時間軸 公鏈價值捕獲與 L2 費用回流關鍵實證</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h2">
+                    <a href="#article-analysis-header" class="static-toc-link"
+                      >文章分析</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h3">
+                    <a href="#article-inference-logic" class="static-toc-link"
+                      >01 文章推論邏輯分析</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h4">
+                    <a
+                      href="#從物理工程到微觀結構清算的三層穿透推論"
+                      class="static-toc-link"
+                      >從物理工程到微觀結構清算的三層穿透推論</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h3">
+                    <a href="#logic-blindspots" class="static-toc-link"
+                      >02 敘事邊界與關鍵變數補充</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h3">
+                    <a href="#mason-yang-observation" class="static-toc-link"
+                      >03 Mason Yang 的觀察</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h2">
+                    <a href="#faq-section-heading" class="static-toc-link"
+                      >常見問題解答</a
+                    >
+                  </li>
+                  <li class="static-toc-item static-toc-h2">
+                    <a href="#參考資料" class="static-toc-link"
+                      >參考資料</a
+                    >
+                  </li>
+                </ul>
+              </nav>
+              <!-- static_toc_end -->
+            </div>
+            <!-- Back to top (sidebar) -->
+            <button
+              class="mt-8 hidden w-full text-left text-xs text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors px-1 py-1 flex items-center gap-1.5"
+              id="back-to-top-sidebar"
+            >
+              <svg
+                class="w-3.5 h-3.5"
+                fill="none"
+                stroke="currentColor"
+                viewbox="0 0 24 24"
+              >
+                <path
+                  d="M5 10l7-7m0 0l7 7m-7-7v18"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                ></path>
+              </svg>
+              回到頂部
+            </button>
+          </div>
+        </aside>
+        <!-- ── CENTER: Article Content ── -->
+        <div class="flex-1 min-w-0">
+          <!-- Breadcrumb -->
+          <nav aria-label="Breadcrumb" class="flex text-sm text-slate-500 dark:text-slate-400 mb-6">
+<ol class="flex items-center space-x-1.5 flex-wrap">
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../index.html">首頁</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="topic-strategies-tools.html">投研策略與實戰工具</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li aria-current="page" class="font-medium text-slate-900 dark:text-slate-100 truncate max-w-[180px]">ETH L1+L2 vs. Solana 價值捕獲比較｜結算稅率與單體吞吐之戰</li>
+</ol>
+</nav>
+          <!-- ── Hero Header ── -->
+          <header
+            class="theme-bg-card dark:bg-slate-900/40 backdrop-blur-sm rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-10 mb-6 font-sans relative"
+          >
+            <!-- Category + Date + Reading Time -->
+            <div class="flex flex-wrap items-center gap-3 mb-5">
+              <span
+                class="px-2.5 py-1 bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 rounded-full text-xs font-bold uppercase tracking-wide"
+              >
+                sector-thesis
+              </span>
+              <span class="text-sm text-slate-500 dark:text-slate-400">
+                <time datetime="2026-12-13">2026-12-13</time>
+              </span>
+              <span class="text-xs text-slate-400 dark:text-slate-500 ml-auto"
+                >約 7 分鐘閱讀</span
+              >
+            </div>
+            <!-- H1 -->
+            <h1
+              class="text-2xl md:text-3xl xl:text-4xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight leading-tight mb-5 font-noto"
+            >
+              ETH L1+L2 vs. Solana 價值捕獲比較｜結算稅率與單體吞吐之戰
+            </h1>
+
+<!-- HERO_FORGE_BODY:START -->
+<figure class="hero-forge-figure" data-hero-forge="true">
+  <picture>
+    <source srcset="../assets/images/hero/post-eth-l1-vs-solana-vs-l2.webp" type="image/webp">
+    <img
+      src="../assets/images/og/post-eth-l1-vs-solana-vs-l2.jpg"
+      alt="ETH L1+L2 與 Solana 價值捕獲比較摘要卡：對比 L2 佔比 95% 下 Blob 燒毀僅 2%–3%，對決 Solana 5,500+ TPS 與 50% 交易費燒毀。"
+      width="1200"
+      height="630"
+      fetchpriority="high"
+      decoding="async"
+    >
+  </picture>
+  <figcaption>圖：ETH L1+L2 vs. Solana 對決 — 核心數據摘要。</figcaption>
+</figure>
+<!-- HERO_FORGE_BODY:END -->
+            <!-- Subtitle / Hook (Lead Paragraph) -->
+            <p
+              class="text-base md:text-lg text-slate-700 dark:text-slate-300 leading-relaxed mb-6"
+            >
+              當 Rollup
+              帶走高頻交易手續費，以太坊主網如何守住價值捕獲？單體極速鏈 Solana
+              的費用燃燒與通膨發行又能否支撐長線估值？
+            </p>
+            <!-- Bulleted Paragraph Executive Summary Block (20260801 Latest) -->
+            <div
+              class="above-fold-summary bg-slate-50 dark:bg-slate-800/60 rounded-xl p-5 md:p-6 border border-slate-200/80 dark:border-slate-700/80"
+            >
+              <p
+                class="text-sm font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-3.5 flex items-center gap-2 m-0 border-0 p-0"
+              >
+                <span
+                  class="inline-block w-2 h-2 rounded-full bg-blue-500"
+                ></span>
+ 報告核心摘要
+ </p>
+              <p
+                class="text-sm md:text-base text-slate-700 dark:text-slate-200 leading-relaxed m-0"
+              >
+                從物理工程約束、EIP-1559 與 EIP-4844
+                費用分配到微觀結構清算，橫向比較以太坊 L1+L2 模組化架構與 Solana
+                單體公鏈的價值捕獲效率與投資決策邊界。
+              </p>
+            </div>
+          </header>
+          <!-- ── Mobile TOC Target (行動版) ── -->
+          <div
+            class="lg:hidden mb-6"
+            data-managed="auto"
+            id="toc-mobile-target"
+          >
+            <!-- static_toc_start -->
+            <nav class="static-toc-container" aria-label="Table of Contents">
+              <ul class="static-toc">
+                <li class="static-toc-item static-toc-h2">
+                  <a href="#chapter-0-summary" class="static-toc-link"
+                    >0 執行摘要 核心事件的 5W1H 認知架構</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h2">
+                  <a href="#0-執行摘要與一秒決策矩陣" class="static-toc-link"
+                    >10 執行摘要與一秒決策矩陣</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h3">
+                  <a
+                    href="#一秒決策矩陣-eth-l1-l2-vs-solana-核心維度對照"
+                    class="static-toc-link"
+                    >一秒決策矩陣：ETH L1+L2 vs. Solana 核心維度對照</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h2">
+                  <a href="#1-執行摘要-5w1h-認知架構" class="static-toc-link"
+                    >21 執行摘要5W1H 認知架構</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h2">
+                  <a
+                    href="#2-三層穿透分析-從物理工程到微觀結構清算"
+                    class="static-toc-link"
+                    >32 三層穿透分析從物理工程到微觀結構清算</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h3">
+                  <a
+                    href="#鏈條一-物理工程約束與延遲極限-5-500-tps-vs-blob-數據頻寬"
+                    class="static-toc-link"
+                    >鏈條一：物理工程約束與延遲極限 (5,500+ TPS vs. Blob
+                    數據頻寬)</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h3">
+                  <a
+                    href="#鏈條二-會計資產負債表摩擦與-模組化租金漏斗"
+                    class="static-toc-link"
+                    >鏈條二：會計資產負債表摩擦與「模組化租金漏斗」</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h3">
+                  <a
+                    href="#鏈條三-微觀結構流動性與極端行情清算傳導"
+                    class="static-toc-link"
+                    >鏈條三：微觀結構流動性與極端行情清算傳導</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h2">
+                  <a href="#3-激勵矩陣與多階演化推演" class="static-toc-link"
+                    >43 激勵矩陣與多階演化推演</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h3">
+                  <a
+                    href="#利益主體矩陣-定價者與承接者的博弈"
+                    class="static-toc-link"
+                    >利益主體矩陣：定價者與承接者的博弈</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h3">
+                  <a
+                    href="#二階加速度與三階反身性臨界點"
+                    class="static-toc-link"
+                    >二階加速度與三階反身性臨界點</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h2">
+                  <a
+                    href="#4-紅隊證偽與投資邊界-三大核心假說檢驗"
+                    class="static-toc-link"
+                    >54 紅隊證偽與投資邊界三大核心假說檢驗</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h2">
+                  <a
+                    href="#5-mason-決策模型與實戰配置策略"
+                    class="static-toc-link"
+                    >65 Mason 決策模型與實戰配置策略</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h2">
+                  <a href="#實體消歧與檢索摘要卡" class="static-toc-link"
+                    >7實體消歧與檢索摘要卡</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h2">
+                  <a href="#empirical-timeline" class="static-toc-link"
+                    >8實證時間軸 公鏈價值捕獲與 L2 費用回流關鍵實證</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h2">
+                  <a href="#article-analysis-header" class="static-toc-link"
+                    >文章分析</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h3">
+                  <a href="#article-inference-logic" class="static-toc-link"
+                    >01 文章推論邏輯分析</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h4">
+                  <a
+                    href="#從物理工程到微觀結構清算的三層穿透推論"
+                    class="static-toc-link"
+                    >從物理工程到微觀結構清算的三層穿透推論</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h3">
+                  <a href="#logic-blindspots" class="static-toc-link"
+                    >02 敘事邊界與關鍵變數補充</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h3">
+                  <a href="#mason-yang-observation" class="static-toc-link"
+                    >03 Mason Yang 的觀察</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h2">
+                  <a href="#faq-section-heading" class="static-toc-link"
+                    >常見問題解答</a
+                  >
+                </li>
+                <li class="static-toc-item static-toc-h2">
+                  <a href="#參考資料" class="static-toc-link"
+                    >參考資料</a
+                  >
+                </li>
+              </ul>
+            </nav>
+            <!-- static_toc_end -->
+          </div>
+          <!-- ── Article Body ── -->
+          <article
+            class="article-body article-body-content bg-transparent border-0 p-0 shadow-none prose prose-slate dark:prose-invert max-w-none prose-lg leading-relaxed prose-headings:font-bold prose-h2:text-3xl prose-h3:text-xl prose-h3:mt-12 prose-h3:mb-6 prose-a:text-blue-600 dark:prose-a:text-blue-400 prose-blockquote:border-blue-500 prose-blockquote:bg-blue-50 dark:prose-blockquote:bg-blue-900/20 prose-blockquote:rounded-r-lg prose-blockquote:not-italic"
+          >
+            <div data-managed="auto" id="main-content-area">
+              <div role="note" class="evergreen-callout my-6 p-4 sm:p-5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-slate-700 dark:text-slate-300 not-prose">
+                <p class="text-sm leading-relaxed m-0">
+                  <strong class="text-amber-800 dark:text-amber-300">閱讀分流導覽（長期公鏈估值橫評）：</strong>本篇主攻 <strong>ETH L1+L2 模組化架構與 Solana 單體公鏈的長期價值捕獲、結算稅率與估值模型比較</strong>。若欲查詢單一升級事件（Pectra／Fusaka）後的即時 Blob 燒毀率與短期數據拆解，請參閱事件專頁：<a class="font-semibold text-amber-700 dark:text-amber-400 underline decoration-amber-500/50 underline-offset-4 hover:text-amber-900 dark:hover:text-amber-200" href="../news/20261214-eth-pectra-blob-fee-capture.html">《以太坊 Pectra 與 Fusaka 升級後的 Blob 費用捕獲困局即時解析》</a>。
+                </p>
+              </div>
+              <!-- CHAPTER 0 (5W1H Dashboard) -->
+              <h2 class="not-prose indicator-h2 my-12" id="chapter-0-summary">
+                <span class="number-circle">0</span>
+                <span class="title-main">執行摘要</span>
+                <span class="title-sub">核心事件的 5W1H 認知架構</span>
+              </h2>
+              <div class="not-prose my-12" id="content-chapter-0">
+                <div
+                  class="relative p-1 bg-gradient-to-br from-amber-500/20 via-slate-200/50 to-orange-500/20 dark:from-amber-500/30 dark:via-slate-800 dark:to-orange-500/30 rounded-3xl overflow-hidden shadow-2xl border border-white/20 dark:border-slate-700/50 backdrop-blur-xl"
+                >
+                  <div
+                    class="relative bg-white/80 dark:bg-slate-900/90 rounded-[1.4rem] p-6 md:p-10"
+                  >
+                    <div
+                      class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-6 border-b border-slate-100 dark:border-slate-800 pb-5"
+                    >
+                      <div>
+                        <div
+                          class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 text-xs font-bold tracking-widest uppercase mb-4"
+                        >
+                          <span class="relative flex h-2 w-2">
+                            <span
+                              class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"
+                            ></span>
+                            <span
+                              class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"
+                            ></span>
+                          </span>
+                          Market Analysis Framework
+                        </div>
+                        <h3
+                          class="text-2xl md:text-3xl font-black text-slate-900 dark:text-white leading-tight font-noto"
+                          id="section-5w1h-core"
+                        >
+                          5W1H 深度邏輯總結
+                        </h3>
+                      </div>
+                      <p
+                        class="text-slate-400 dark:text-slate-500 font-mono text-sm"
+                      >
+                        Strategy Analysis Framework
+                      </p>
+                    </div>
+                    <div class="w5h1-list grid grid-cols-1 gap-3">
+                      <!-- WHO -->
+                      <div
+                        class="w5h1-row group p-6 rounded-2xl theme-bg-body dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 hover:border-amber-500/50 transition-all duration-300"
+                      >
+                        <div class="flex items-center gap-3 mb-4">
+                          <div
+                            class="w-10 h-10 flex items-center justify-center rounded-xl bg-amber-500 text-white shadow-lg shadow-amber-500/20 transition-transform group-hover:scale-110"
+                          >
+                            <span class="font-bold text-lg">W</span>
+                          </div>
+                          <span
+                            class="text-xs font-bold text-slate-400 uppercase tracking-tighter"
+                            >Who / 參與主體</span
+                          >
+                        </div>
+                        <p
+                          class="text-slate-700 dark:text-slate-200 leading-relaxed text-sm"
+                        >
+                          以太坊基金會與 L2 排序器營運商、Solana 基金會與
+                          Firedancer 團隊、機構 RWA 發行商及高頻做市商。
+                        </p>
+                      </div>
+                      <!-- WHAT -->
+                      <div
+                        class="w5h1-row group p-6 rounded-2xl theme-bg-body dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 hover:border-amber-500/50 transition-all duration-300"
+                      >
+                        <div class="flex items-center gap-3 mb-4">
+                          <div
+                            class="w-10 h-10 flex items-center justify-center rounded-xl bg-orange-500 text-white shadow-lg shadow-orange-500/20 transition-transform group-hover:scale-110"
+                          >
+                            <span class="font-bold text-lg">W</span>
+                          </div>
+                          <span
+                            class="text-xs font-bold text-slate-400 uppercase tracking-tighter"
+                            >What / 核心事件</span
+                          >
+                        </div>
+                        <p
+                          class="text-slate-700 dark:text-slate-200 leading-relaxed text-sm"
+                        >
+                          橫向比較以太坊 L1+L2 模組化分潤架構與 Solana 單體 50%
+                          交易費永久燒毀機制的淨價值捕獲效率。
+                        </p>
+                      </div>
+                      <!-- WHEN -->
+                      <div
+                        class="w5h1-row group p-6 rounded-2xl theme-bg-body dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 hover:border-amber-500/50 transition-all duration-300"
+                      >
+                        <div class="flex items-center gap-3 mb-4">
+                          <div
+                            class="w-10 h-10 flex items-center justify-center rounded-xl bg-yellow-500 text-white shadow-lg shadow-yellow-500/20 transition-transform group-hover:scale-110"
+                          >
+                            <span class="font-bold text-lg">W</span>
+                          </div>
+                          <span
+                            class="text-xs font-bold text-slate-400 uppercase tracking-tighter"
+                            >When / 關鍵時點</span
+                          >
+                        </div>
+                        <p
+                          class="text-slate-700 dark:text-slate-200 leading-relaxed text-sm"
+                        >
+                          EIP-4844 落地壓低 L2 結算成本，且 Solana 推進
+                          Frankendancer (5,500+ TPS) 與 Alpenglow 150
+                          毫秒確定性之際。
+                        </p>
+                      </div>
+                      <!-- WHERE -->
+                      <div
+                        class="w5h1-row group p-6 rounded-2xl theme-bg-body dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 hover:border-amber-500/50 transition-all duration-300"
+                      >
+                        <div class="flex items-center gap-3 mb-4">
+                          <div
+                            class="w-10 h-10 flex items-center justify-center rounded-xl bg-red-500 text-white shadow-lg shadow-red-500/20 transition-transform group-hover:scale-110"
+                          >
+                            <span class="font-bold text-lg">W</span>
+                          </div>
+                          <span
+                            class="text-xs font-bold text-slate-400 uppercase tracking-tighter"
+                            >Where / 影響範圍</span
+                          >
+                        </div>
+                        <p
+                          class="text-slate-700 dark:text-slate-200 leading-relaxed text-sm"
+                        >
+                          大額 DeFi 清算沉澱於以太坊與 L2 生態；高頻交易、700+
+                          Mobile dApp 與逾 12 億美元 RWA 借貸集中於 Solana。
+                        </p>
+                      </div>
+                      <!-- WHY -->
+                      <div
+                        class="w5h1-row group p-6 rounded-2xl theme-bg-body dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 hover:border-amber-500/50 transition-all duration-300"
+                      >
+                        <div class="flex items-center gap-3 mb-4">
+                          <div
+                            class="w-10 h-10 flex items-center justify-center rounded-xl bg-zinc-500 text-white shadow-lg shadow-zinc-500/20 transition-transform group-hover:scale-110"
+                          >
+                            <span class="font-bold text-lg">W</span>
+                          </div>
+                          <span
+                            class="text-xs font-bold text-slate-400 uppercase tracking-tighter"
+                            >Why / 驅動動機</span
+                          >
+                        </div>
+                        <p
+                          class="text-slate-700 dark:text-slate-200 leading-relaxed text-sm"
+                        >
+                          以太坊以降低執行摩擦換取生態規模並鞏固結算地位；Solana
+                          以極致壓縮單體延遲消除流動性割裂並直接捕獲手續費。
+                        </p>
+                      </div>
+                      <!-- HOW -->
+                      <div
+                        class="w5h1-row group p-6 rounded-2xl theme-bg-body dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 hover:border-amber-500/50 transition-all duration-300"
+                      >
+                        <div class="flex items-center gap-3 mb-4">
+                          <div
+                            class="w-10 h-10 flex items-center justify-center rounded-xl bg-emerald-500 text-white shadow-lg shadow-emerald-500/20 transition-transform group-hover:scale-110"
+                          >
+                            <span class="font-bold text-lg">H</span>
+                          </div>
+                          <span
+                            class="text-xs font-bold text-slate-400 uppercase tracking-tighter"
+                            >How / 策略應對</span
+                          >
+                        </div>
+                        <p
+                          class="text-slate-700 dark:text-slate-200 leading-relaxed text-sm"
+                        >
+                          以淨價值捕獲公式評估扣除 PoS 通膨成本與 L2
+                          價值外溢後，真正回流底層代幣的實質現金流折現速度。
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <h2
+                class="not-prose indicator-h2 my-12"
+                id="0-執行摘要與一秒決策矩陣"
+              >
+                <span class="number-circle">1</span
+                ><span class="title-main">0 執行摘要與一秒決策矩陣</span>
+              </h2>
+              <p
+                class="dsr-direct-answer dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                以太坊<a
+                  class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors"
+                  data-knowledge-id="modular-blockchain"
+                  href="../knowledge/modular-blockchain.html"
+                  title="模組化區塊鏈 (Modular Blockchain)"
+                  >模組化</a
+                >陣營（L1+L2）與 Solana
+                單體公鏈正展開一場關於「區塊空間定價權」與「現金流留存率」的結構性對決。以太坊透過
+                Layer 2 承載高頻執行並以 EIP-1559
+                燒毀機制收斂主網供給，換取最高安全等級與 DeFi 沉澱深度；Solana
+                則憑藉歷史證明（PoH）與 Firedancer
+                客戶端架構維持單層高吞吐，將交易需求與 RWA
+                借貸流量直接彙集於底層代幣 SOL 之上。
+              </p>
+              <h3
+                class="not-prose text-xl font-bold text-slate-900 dark:text-slate-100 mt-10 mb-4 font-noto border-l-4 border-amber-500 pl-3"
+                id="一秒決策矩陣-eth-l1-l2-vs-solana-核心維度對照"
+              >
+                一秒決策矩陣：ETH L1+L2 vs. Solana 核心維度對照
+              </h3>
+              <div
+                class="responsive-table-wrapper my-8 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm"
+              >
+                <table
+                  class="not-prose w-full text-sm text-left text-slate-700 dark:text-slate-200"
+                >
+                  <thead>
+                    <tr>
+                      <th>評估維度</th>
+                      <th>ETH L1 + L2 模組化架構</th>
+                      <th>Solana 單體公鏈架構</th>
+                      <th>勝出邊界與適用情境</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>共識與執行</strong></td>
+                      <td>PoS 結算 + Rollup 執行</td>
+                      <td>PoH + PoS 單體並行</td>
+                      <td>高安全結算選 ETH；極速低延遲選 SOL</td>
+                    </tr>
+                    <tr>
+                      <td><strong>手續費分配</strong></td>
+                      <td>L2 排序器留存 + L1 Blob 費</td>
+                      <td>基礎費 50% 燒毀 + 優先費</td>
+                      <td>費用直接留存率 SOL 較高；ETH 依賴結算量</td>
+                    </tr>
+                    <tr>
+                      <td><strong>供給結構</strong></td>
+                      <td>無總量上限，EIP-1559 動態燒毀</td>
+                      <td>遞減通膨發行，50% 交易費永久燒毀</td>
+                      <td>高活躍週期兩者均具淨通縮彈性</td>
+                    </tr>
+                    <tr>
+                      <td><strong>核心生態護城河</strong></td>
+                      <td>大額 DeFi 流動性與 EVM 標準</td>
+                      <td>
+                        <a
+                          class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors"
+                          data-knowledge-id="tokenized-treasuries"
+                          href="../knowledge/tokenized-treasuries.html"
+                          title="什麼是代幣化美債與鏈上無風險利率？RWA 結算架構、合規 SPV 與流動性溢價"
+                          >RWA</a
+                        >
+                        借貸逾 12 億美元與高頻消費級應用
+                      </td>
+                      <td>機構主結算層選 ETH；高周轉資產選 SOL</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p
+                class="dsr-support-details dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                一句話選型結論：若資產配置目標鎖定「低換手率、高安全性主權級結算與深層
+                DeFi 抵押品」，以太坊 L1+L2 生態具備不可替代的梅特卡夫<a
+                  class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors"
+                  data-knowledge-id="metcalfe-network-effect"
+                  href="../knowledge/metcalfe-network-effect.html"
+                  title="梅特卡夫定律 (Metcalfe's Law) 完整指南"
+                  >網路效應</a
+                >；若追求「高頻交易手續費彈性、單體無割裂流動性與 RWA
+                借貸周轉率」，Solana
+                在單位算力與手續費捕獲效率上具備更強的貝他彈性。
+              </p>
+              <h2
+                class="not-prose indicator-h2 my-12"
+                id="1-執行摘要-5w1h-認知架構"
+              >
+                <span class="number-circle">2</span
+                ><span class="title-main">1 執行摘要</span
+                ><span class="title-sub">5W1H 認知架構</span>
+              </h2>
+              <p
+                class="dsr-support-details dsr-direct-answer dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                理解這場公鏈架構之爭的核心，必須先將技術敘事還原為參與主體、機制約束與資本流向的客觀事實。透過以下
+                5W1H
+                矩陣，我們可以精準錨定兩大公鏈生態的運作基礎與價值傳導路徑。
+              </p>
+              <ul class="space-y-3 my-4 pl-2 font-noto">
+                <li
+                  class="flex items-start gap-2.5 text-slate-700 dark:text-slate-300 text-base leading-relaxed"
+                >
+                  <span
+                    class="w-1.5 h-1.5 rounded-full bg-blue-500 mt-2.5 shrink-0"
+                  ></span>
+                  <div>
+                    <strong>Who（參與主體）</strong
+                    >：以太坊基金會與核心開發者、Arbitrum 與 Optimism 等 L2
+                    排序器營運商、Solana 基金會與 Firedancer 客戶端團隊、機構
+                    RWA 發行商與鏈上高頻做市商。
+                  </div>
+                </li>
+                <li
+                  class="flex items-start gap-2.5 text-slate-700 dark:text-slate-300 text-base leading-relaxed"
+                >
+                  <span
+                    class="w-1.5 h-1.5 rounded-full bg-blue-500 mt-2.5 shrink-0"
+                  ></span>
+                  <div>
+                    <strong>What（核心機制）</strong>：比較以太坊「L1 結算 + L2
+                    執行」的模組化分潤架構，與 Solana「單層平行執行 + 50%
+                    交易費永久燒毀」的單體價值捕獲模型，檢視各自對底層代幣（ETH
+                    與 SOL）的實際現金流回饋。
+                  </div>
+                </li>
+                <li
+                  class="flex items-start gap-2.5 text-slate-700 dark:text-slate-300 text-base leading-relaxed"
+                >
+                  <span
+                    class="w-1.5 h-1.5 rounded-full bg-blue-500 mt-2.5 shrink-0"
+                  ></span>
+                  <div>
+                    <strong>When（關鍵轉折）</strong>：自以太坊完成 PoS
+                    轉型並導入 EIP-4844 Blob 數據空間後，L2
+                    結算成本大幅下降；同時 Solana 透過 Frankendancer
+                    混合模式將<a
+                      class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors"
+                      data-knowledge-id="zk-rollup"
+                      href="../knowledge/zk-rollup.html"
+                      title="零知識證明 (ZK-Rollup)"
+                      >吞吐量</a
+                    >推向 5,500+ TPS 並推進 Alpenglow
+                    共識升級，兩大路線進入正面存量搶奪期。
+                  </div>
+                </li>
+                <li
+                  class="flex items-start gap-2.5 text-slate-700 dark:text-slate-300 text-base leading-relaxed"
+                >
+                  <span
+                    class="w-1.5 h-1.5 rounded-full bg-blue-500 mt-2.5 shrink-0"
+                  ></span>
+                  <div>
+                    <strong>Where（應用戰場）</strong>：核心 DeFi
+                    清算與機構級大額資產沉澱主要留在以太坊及其 L2；高周轉 Meme
+                    交易、700+ dApp 行動端經濟圈與超過 12 億美元存量的 RWA
+                    借貸則高度集中於 Solana。
+                  </div>
+                </li>
+                <li
+                  class="flex items-start gap-2.5 text-slate-700 dark:text-slate-300 text-base leading-relaxed"
+                >
+                  <span
+                    class="w-1.5 h-1.5 rounded-full bg-blue-500 mt-2.5 shrink-0"
+                  ></span>
+                  <div>
+                    <strong>Why（價值動機）</strong>：以太坊試圖透過降低 L2
+                    摩擦換取全域生態規模，藉此放大主網結算地位；Solana
+                    則透過極致壓縮延遲至 150
+                    毫秒級別，避免流動性割裂並直接向終端用戶收取高頻微額費用。
+                  </div>
+                </li>
+                <li
+                  class="flex items-start gap-2.5 text-slate-700 dark:text-slate-300 text-base leading-relaxed"
+                >
+                  <span
+                    class="w-1.5 h-1.5 rounded-full bg-blue-500 mt-2.5 shrink-0"
+                  ></span>
+                  <div>
+                    <strong>How（估值傳導）</strong
+                    >：公鏈代幣的長期價值取決於「淨價值捕獲率」（Net Value
+                    Accrual），即網路總手續費扣除安全維護通膨與中間層抽成後的實質代幣回流速度。
+                  </div>
+                </li>
+              </ul>
+              <h2
+                class="not-prose indicator-h2 my-12"
+                id="2-三層穿透分析-從物理工程到微觀結構清算"
+              >
+                <span class="number-circle">3</span
+                ><span class="title-main">2 三層穿透分析</span
+                ><span class="title-sub">從物理工程到微觀結構清算</span>
+              </h2>
+              <p
+                class="dsr-direct-answer dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                公鏈的估值差異最終源於底層物理約束所決定的會計分潤結構，並進一步主導極端行情下的微觀結構清算表現。我們將這條因果鏈拆解為三個穿透層級，逐一檢驗
+                ETH L1+L2 與 Solana 的結構優勢與脆弱點。
+              </p>
+              <h3
+                class="not-prose text-xl font-bold text-slate-900 dark:text-slate-100 mt-10 mb-4 font-noto border-l-4 border-amber-500 pl-3"
+                id="鏈條一-物理工程約束與延遲極限-5-500-tps-vs-blob-數據頻寬"
+              >
+                鏈條一：物理工程約束與延遲極限 (5,500+ TPS vs. Blob 數據頻寬)
+              </h3>
+              <p
+                class="dsr-support-details dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                區塊鏈的擴容本質上是在「狀態同步頻寬」與「節點驗證門檻」之間進行物理權衡。在以太坊體系中，主網為維持極高的去中心化程度與輕量級節點驗證門檻，主動限制
+                L1 區塊容量，將高頻計算外包給 L2
+                Rollup，僅在主網提供數據可用性（DA）與最終結算確認。這套設計確保了主網的物理抗審查性，卻也意味著
+                L1 與 L2 之間存在跨鏈橋確認與狀態最終性延遲。
+              </p>
+              <p
+                class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                相較之下，Solana
+                採取極致的垂直整合路線，透過歷史證明（PoH）建立全域時鐘並利用並行執行引擎最大化單一硬體節點的
+                I/O 吞吐量。隨著 Firedancer 客戶端（目前以 Frankendancer
+                混合模式運行，推升至 5,500+ TPS）與下一代 Alpenglow
+                共識協議將區塊最終確定性從 12 秒級別壓縮至 150 毫秒以內，Solana
+                在物理層消除了跨層通訊摩擦，讓所有訂單簿與借貸池共享同一份全域狀態。
+              </p>
+              <h3
+                class="not-prose text-xl font-bold text-slate-900 dark:text-slate-100 mt-10 mb-4 font-noto border-l-4 border-amber-500 pl-3"
+                id="鏈條二-會計資產負債表摩擦與-模組化租金漏斗"
+              >
+                鏈條二：會計資產負債表摩擦與「模組化租金漏斗」
+              </h3>
+              <p
+                class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                從代幣經濟的資產負債表視角審視，兩大陣營最大的分歧在於手續費收入的留存率。我們將以太坊生態面臨的結構性現象命名為<strong
+                  >「模組化租金漏斗 (Modular Rent Funnel)」</strong
+                >：當終端用戶在 L2 支付交易手續費時，絕大部分毛利由 L2
+                排序器優先截留，僅有極少部分以 Blob 數據費的形式透過 EIP-1559
+                燒毀機制回流至 ETH
+                持有者。我們可以將底層代幣的淨價值捕獲公式定義如下：
+              </p>
+              <div
+                class="my-6 overflow-x-auto text-center font-mono text-base dark:text-slate-200"
+              >
+                $$V_{\text{net}} = \sum (F_{\text{base}} \cdot
+                \beta_{\text{burn}} + F_{\text{priority}}) - \Delta
+                S_{\text{staking}} - R_{\text{L2\_leakage}}$$
+              </div>
+              <p
+                class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                其中 $F_{\text{base}}$ 代表基礎交易費，$\beta_{\text{burn}}$
+                為協議燒毀比例，$F_{\text{priority}}$ 為優先費與 MEV
+                捕獲，$\Delta S_{\text{staking}}$ 為 PoS 節點增發通膨成本，而
+                $R_{\text{L2\_leakage}}$ 則是模組化架構中流向外部排序器與第三方
+                DA 層的價值外溢。在以太坊模型中，當 L2
+                數據費處於低檔時，$R_{\text{L2\_leakage}}$ 顯著放大，使 ETH
+                短期內必須依賴「貨幣溢價」與「DeFi
+                抵押品鎖倉需求」來支撐估值，而非單純的本益比現金流。
+              </p>
+              <p
+                class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                反觀 Solana 的單體會計結構，$R_{\text{L2\_leakage}}$
+                趨近於零。用戶支付的每一筆基礎手續費中有 50%
+                直接永久燒毀，其餘部分與優先費流向驗證節點與質押者。儘管 SOL
+                仍採用每年遞減的通膨發行機制以激勵質押安全，只要鏈上高頻交易、DEX
+                換手與 RWA 借貸帶來的真實費用與優先費超越通膨稀釋臨界點，SOL
+                便能直接將生態繁榮轉化為底層資產的現金流折現。
+              </p>
+              <h3
+                class="not-prose text-xl font-bold text-slate-900 dark:text-slate-100 mt-10 mb-4 font-noto border-l-4 border-amber-500 pl-3"
+                id="鏈條三-微觀結構流動性與極端行情清算傳導"
+              >
+                鏈條三：微觀結構流動性與極端行情清算傳導
+              </h3>
+              <p
+                class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                在微觀市場結構層面，流動性是否割裂直接決定了極端波動下的滑點與清算效率。在以太坊
+                L1+L2 多鏈環境中，同一筆 USDC 或 ETH
+                流動性分散於主網、Arbitrum、Optimism 與 Base
+                等數十個孤島之間。當市場發生劇烈去槓桿時，跨 L2
+                的套利與抵押品調撥受限於跨鏈橋延遲與 Gas
+                飆升，容易引發局部市場的流動性枯竭與折價清算。
+              </p>
+              <p
+                class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                Solana
+                的單一狀態機架構讓所有協議共享統一的流動性池，清算機器人與做市商能在同一區塊週期內完成跨協議原子套利，顯著降低極端行情下的連環壞帳機率。然而，單體結構亦伴隨風險集中效應：如同
+                Drift
+                事件所揭示的，當大量高槓桿資金集中於單一鏈上環境時，協議層安全漏洞或極端流量過載引發的網路擁堵，會對整個生態產生無隔離帶的系統性衝擊。
+              </p>
+              <h2
+                class="not-prose indicator-h2 my-12"
+                id="3-激勵矩陣與多階演化推演"
+              >
+                <span class="number-circle">4</span
+                ><span class="title-main">3 激勵矩陣與多階演化推演</span>
+              </h2>
+              <p
+                class="dsr-direct-answer dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                技術路線的勝負最終取決於核心參與者的激勵相容程度。在資本市場中，各方均依循「生存
+                &gt; 財務套現 &gt; 聲譽」的真實<a
+                  class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors"
+                  data-knowledge-id="tranche-risk"
+                  href="../knowledge/tranche-risk.html"
+                  title="Tranche Risk (分層風險)：結構化融資的溢價與陷阱、損益順序解析"
+                  >優先順序</a
+                >行事，任何偏離激勵相容的協議設計終將遭到資金用腳投票。
+              </p>
+              <h3
+                class="not-prose text-xl font-bold text-slate-900 dark:text-slate-100 mt-10 mb-4 font-noto border-l-4 border-amber-500 pl-3"
+                id="利益主體矩陣-定價者與承接者的博弈"
+              >
+                利益主體矩陣：定價者與承接者的博弈
+              </h3>
+              <div
+                class="responsive-table-wrapper my-8 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm"
+              >
+                <table
+                  class="not-prose w-full text-sm text-left text-slate-700 dark:text-slate-200"
+                >
+                  <thead>
+                    <tr>
+                      <th>市場參與主體</th>
+                      <th>角色定位</th>
+                      <th>核心激勵目標</th>
+                      <th>價值捕獲或退出路徑</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>L2 排序器與創投</strong></td>
+                      <td>定價者 (Price Maker)</td>
+                      <td>壓低 L1 結算成本、最大化排序利差</td>
+                      <td>透過低 Blob 費率擴大 L2 毛利並以原生代幣變現</td>
+                    </tr>
+                    <tr>
+                      <td><strong>ETH 主網質押機構</strong></td>
+                      <td>穩定受益者</td>
+                      <td>維持極低違約風險與穩定 ETH 本位收益</td>
+                      <td>依賴主網結算安全溢價與機構 ETF/信託費率空間</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Solana 驗證節點與 MEV 搜尋者</strong></td>
+                      <td>定價者 (Price Maker)</td>
+                      <td>追求極致吞吐量與優先費競價空間</td>
+                      <td>從高頻交易滑點與 MEV 小費中直接獲取 SOL 現金流</td>
+                    </tr>
+                    <tr>
+                      <td><strong>散戶與高頻交易者</strong></td>
+                      <td>承接者 (Price Taker)</td>
+                      <td>零摩擦執行、低手續費與資產高周轉</td>
+                      <td>遷移至流動性最集中、確認速度最快的交易場所</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <h3
+                class="not-prose text-xl font-bold text-slate-900 dark:text-slate-100 mt-10 mb-4 font-noto border-l-4 border-amber-500 pl-3"
+                id="二階加速度與三階反身性臨界點"
+              >
+                二階加速度與三階反身性臨界點
+              </h3>
+              <p
+                class="dsr-support-details dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                從二階動態觀察，以太坊 L2
+                的數量擴張已進入邊際效用遞減區間：每新增一條同質化 L2，對主網
+                Blob
+                需求僅帶來線性微幅增長，卻對整體生態流動性造成指數級的割裂成本。一旦某個臨界點出現——即主流應用發現「跨
+                L2 獲客成本高於獨立執行層收益」時，L2
+                陣營將出現整併潮，或迫使以太坊透過提高 Blob
+                底價與強制原生彙總標準來回收結算稅權。
+              </p>
+              <p
+                class="dsr-support-details dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                在三階演化層面，Solana
+                正在構建一種跨物理硬體與鏈上金融的「移動端垂直閉環」。憑藉超過
+                700 個行動端 dApp 整合與 SKR 代幣經濟圈，配合超過 12 億美元的
+                RWA 借貸存量，Solana
+                正在將公鏈從單純的「結算軌道」轉化為類似「高頻金融作業系統」的雙邊平台。若此飛輪持續加速，其對外部開發者的虹吸效應將迫使模組化陣營不得不優先解決帳戶抽象與跨鏈意圖（Intents）的底層統一問題，否則將面臨消費級流量長期外流的結構性失血。
+              </p>
+              <h2
+                class="not-prose indicator-h2 my-12"
+                id="4-紅隊證偽與投資邊界-三大核心假說檢驗"
+              >
+                <span class="number-circle">5</span
+                ><span class="title-main">4 紅隊證偽與投資邊界</span
+                ><span class="title-sub">三大核心假說檢驗</span>
+              </h2>
+              <p
+                class="dsr-support-details dsr-direct-answer dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                為避免落入單邊技術崇拜的敘事陷阱，我們對當前市場關於 ETH 與
+                Solana 的主流共識進行紅隊證偽，設定客觀可觀察的失效邊界。
+              </p>
+              <ol class="space-y-3 my-4 pl-2 font-noto">
+                <li
+                  class="flex items-start gap-2.5 text-slate-700 dark:text-slate-300 text-base leading-relaxed"
+                >
+                  <span
+                    class="w-6 h-6 mt-0.5 rounded-full bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 text-xs font-bold flex items-center justify-center shrink-0"
+                    >1</span
+                  >
+                  <div>
+                    <strong
+                      >假說 A：L2 繁榮最終必將透過 Blob 費用反哺 ETH
+                      達成永久通縮</strong
+                    >
+                    <ul class="space-y-2 mt-3 pl-1 font-noto">
+                      <li
+                        class="flex items-start gap-2.5 text-slate-700 dark:text-slate-300 text-base leading-relaxed"
+                      >
+                        <span
+                          class="w-1.5 h-1.5 rounded-full border border-blue-400 mt-2.5 shrink-0"
+                        ></span>
+                        <div>
+                          <strong>證偽檢驗</strong
+                          >：只要數據可用性市場存在替代方案（如 Celestia 或
+                          EigenDA）且 EIP-4844 持續擴充 Blob
+                          容量上限，數據存儲的<a
+                            class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors"
+                            data-knowledge-id="knl-production-cost"
+                            href="../knowledge/knl-production-cost.html"
+                            title="比特幣生產成本模型 (Production Cost Model) 完整指南"
+                            >邊際成本</a
+                          >便會長期趨近於零。若 L1
+                          缺乏強制性的「結算稅率底線」，L2 繁榮反而可能長期伴隨
+                          ETH
+                          總供給溫和通膨，單純押注手續費通縮敘事具備高度證偽風險。
+                        </div>
+                      </li>
+                    </ul>
+                  </div>
+                </li>
+                <li
+                  class="flex items-start gap-2.5 text-slate-700 dark:text-slate-300 text-base leading-relaxed"
+                >
+                  <span
+                    class="w-6 h-6 mt-0.5 rounded-full bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 text-xs font-bold flex items-center justify-center shrink-0"
+                    >2</span
+                  >
+                  <div>
+                    <strong
+                      >假說 B：Solana 單體架構無需 L2
+                      即能永久承載全球所有金融交易</strong
+                    >
+                    <ul class="space-y-2 mt-3 pl-1 font-noto">
+                      <li
+                        class="flex items-start gap-2.5 text-slate-700 dark:text-slate-300 text-base leading-relaxed"
+                      >
+                        <span
+                          class="w-1.5 h-1.5 rounded-full border border-blue-400 mt-2.5 shrink-0"
+                        ></span>
+                        <div>
+                          <strong>證偽檢驗</strong
+                          >：物理頻寬與單節點硬體規格存在上限，當鏈上狀態膨脹至一般驗證者無法負擔時，網路將被迫提高硬體門檻，進而觸發「中心化治理與硬體壟斷爭議」。若機構客戶將去中心化抗審查視為合規紅線，Solana
+                          在主權級大額結算賽道的滲透率仍將受限於基金會控制力與單點故障風險。
+                        </div>
+                      </li>
+                    </ul>
+                  </div>
+                </li>
+                <li
+                  class="flex items-start gap-2.5 text-slate-700 dark:text-slate-300 text-base leading-relaxed"
+                >
+                  <span
+                    class="w-6 h-6 mt-0.5 rounded-full bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 text-xs font-bold flex items-center justify-center shrink-0"
+                    >3</span
+                  >
+                  <div>
+                    <strong
+                      >假說 C：高 TPS
+                      與低手續費足以建立不可撼動的商業護城河</strong
+                    >
+                    <ul class="space-y-2 mt-3 pl-1 font-noto">
+                      <li
+                        class="flex items-start gap-2.5 text-slate-700 dark:text-slate-300 text-base leading-relaxed"
+                      >
+                        <span
+                          class="w-1.5 h-1.5 rounded-full border border-blue-400 mt-2.5 shrink-0"
+                        ></span>
+                        <div>
+                          <strong>證偽檢驗</strong
+                          >：執行層的「低費率與高吞吐」屬於極易被複製的物理參數（類似算力商品化）。真正難以遷移的是「跨週期清算信任」與「深度抵押品網路效應」。若
+                          Solana
+                          未能將高頻流量沉澱為高黏性的機構資產負債表（如長期 RWA
+                          鎖倉與衍生品保證金），一旦市場投機熱度退潮，其手續費收入將呈現劇烈的週期性衰退。
+                        </div>
+                      </li>
+                    </ul>
+                  </div>
+                </li>
+              </ol>
+              <h2
+                class="not-prose indicator-h2 my-12"
+                id="5-mason-決策模型與實戰配置策略"
+              >
+                <span class="number-circle">6</span
+                ><span class="title-main">5 Mason 決策模型與實戰配置策略</span>
+              </h2>
+              <p
+                class="dsr-support-details dsr-direct-answer dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"
+              >
+                結合上述三層穿透與紅隊邊界檢驗，我們將研究結論收斂為可執行的資產配置與風險對沖框架。
+              </p>
+              <ul class="space-y-3 my-4 pl-2 font-noto">
+                <li
+                  class="flex items-start gap-2.5 text-slate-700 dark:text-slate-300 text-base leading-relaxed"
+                >
+                  <span
+                    class="w-1.5 h-1.5 rounded-full bg-blue-500 mt-2.5 shrink-0"
+                  ></span>
+                  <div>
+                    <strong>核心命題</strong>：ETH L1+L2 與
+                    Solana
+                    處於不同維度的賽道分工，前者本質上是「低換手、高安全的去中心化中央銀行與結算層」，後者則是「高周轉、強吞吐的單體金融交易基礎設施」；兩者的估值定價權已從單純的
+                    TPS 敘事轉向「現金流留存率 vs. 結算安全溢價」的結構權衡。
+                  </div>
+                </li>
+                <li
+                  class="flex items-start gap-2.5 text-slate-700 dark:text-slate-300 text-base leading-relaxed"
+                >
+                  <span
+                    class="w-1.5 h-1.5 rounded-full bg-blue-500 mt-2.5 shrink-0"
+                  ></span>
+                  <div>
+                    <strong>激勵錨點</strong>：L2
+                    排序器天然追求壓低 L1 費用以截留利潤，這使 ETH
+                    長期面臨結算稅率稀釋壓力；Solana
+                    驗證者與生態應用則高度依賴高頻交易與 RWA 借貸帶來的優先費與
+                    50% 費用燒毀，激勵目標與 SOL 代幣現金流直接綁定。
+                  </div>
+                </li>
+                <li
+                  class="flex items-start gap-2.5 text-slate-700 dark:text-slate-300 text-base leading-relaxed"
+                >
+                  <span
+                    class="w-1.5 h-1.5 rounded-full bg-blue-500 mt-2.5 shrink-0"
+                  ></span>
+                  <div>
+                    <strong>引爆／反轉因子</strong
+                    >：觀察以太坊主網 Blob
+                    空間利用率是否突破擁堵閾值並觸發費用指數級上調（確認 L1
+                    結算稅權回歸），以及 Solana 的 Firedancer 全面自主運行與
+                    Alpenglow 150 毫秒確定性上線後，機構 RWA
+                    鎖倉量能否持續領先並保持零網路中斷紀錄。
+                  </div>
+                </li>
+                <li
+                  class="flex items-start gap-2.5 text-slate-700 dark:text-slate-300 text-base leading-relaxed"
+                >
+                  <span
+                    class="w-1.5 h-1.5 rounded-full bg-blue-500 mt-2.5 shrink-0"
+                  ></span>
+                  <div>
+                    <strong>演化劇本</strong>：
+                    <ul class="space-y-2 mt-3 pl-1 font-noto">
+                      <li
+                        class="flex items-start gap-2.5 text-slate-700 dark:text-slate-300 text-base leading-relaxed"
+                      >
+                        <span
+                          class="w-1.5 h-1.5 rounded-full border border-blue-400 mt-2.5 shrink-0"
+                        ></span>
+                        <div>
+                          <strong>路徑 A（雙寡頭分層共存）</strong
+                          >：以太坊透過鏈抽象與原生 Rollup 標準統一 L2
+                          體驗，穩守機構大額抵押與主結算層地位；Solana
+                          憑藉極速確定性與行動硬體生態主導消費級高頻交易與中短久期
+                          RWA 借貸，兩者在各自象限內享受結構性溢價。
+                        </div>
+                      </li>
+                      <li
+                        class="flex items-start gap-2.5 text-slate-700 dark:text-slate-300 text-base leading-relaxed"
+                      >
+                        <span
+                          class="w-1.5 h-1.5 rounded-full border border-blue-400 mt-2.5 shrink-0"
+                        ></span>
+                        <div>
+                          <strong>路徑 B（單邊失衡黑天鵝）</strong
+                          >：若以太坊長期無法解決 L2
+                          流動性割裂且主網費用持續低迷，ETH
+                          可能面臨貨幣溢價重估下修；反之，若 Solana
+                          再次遭遇重大網路停機或 DeFi
+                          協議層系統性安全事故，機構資金將迅速回流以太坊安全港。
+                        </div>
+                      </li>
+                    </ul>
+                  </div>
+                </li>
+                <li
+                  class="flex items-start gap-2.5 text-slate-700 dark:text-slate-300 text-base leading-relaxed"
+                >
+                  <span
+                    class="w-1.5 h-1.5 rounded-full bg-blue-500 mt-2.5 shrink-0"
+                  ></span>
+                  <div>
+                    <strong>行動策略</strong
+                    >：在加密資產核心倉位配置上，建議採「雙軌啞鈴對沖結構」而非單邊全押。以
+                    ETH 作為具備低波動安全邊際與 PoS
+                    基礎收益的底倉壓艙石（詳細技術與代幣經濟拆解見
+                    <a href="../project/eth.html">以太坊 ETH 深度研報</a
+                    >），同時配置 SOL 捕捉高頻交易活動、RWA 借貸擴張與
+                    Firedancer 效能釋放的進攻型貝他彈性（詳見
+                    <a href="../project/solana.html">Solana SOL 深度研報</a
+                    >）。當 ETH/SOL 匯率偏離長期估值中樞時，依兩者的「L1
+                    手續費捕獲率 / 通膨率」比值進行動態<a
+                      class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors"
+                      data-knowledge-id="index-inclusion-squeeze"
+                      href="../knowledge/index-inclusion-squeeze.html"
+                      title="指數納入擠壓 (Index Inclusion Squeeze)？被動資金再平衡機制"
+                      >再平衡</a
+                    >，並嚴格控管單一鏈上協議的智能合約曝險。
+                  </div>
+                </li>
+              </ul>
+              <h2
+                class="not-prose indicator-h2 my-12"
+                id="實體消歧與檢索摘要卡"
+              >
+                <span class="number-circle">7</span
+                ><span class="title-main">實體消歧與檢索摘要卡</span>
+              </h2>
+              <p class="text-slate-700 dark:text-slate-300 leading-relaxed mb-4">以下彙整本篇跨鏈估值比較所涉核心協議、技術升級與檢索消歧索引，便於精準對照與交叉查證。</p>
+              <ul class="space-y-3 my-4 pl-2 font-noto">
+                <li
+                  class="flex items-start gap-2.5 text-slate-700 dark:text-slate-300 text-base leading-relaxed"
+                >
+                  <span
+                    class="w-1.5 h-1.5 rounded-full bg-blue-500 mt-2.5 shrink-0"
+                  ></span>
+                  <div>
+                    <strong>核心實體識別</strong>：Ethereum (ETH)、Solana
+                    (SOL)、Layer 2 Rollups (Arbitrum,
+                    Optimism)、Firedancer、Alpenglow、EIP-1559、EIP-4844。
+                  </div>
+                </li>
+                <li
+                  class="flex items-start gap-2.5 text-slate-700 dark:text-slate-300 text-base leading-relaxed"
+                >
+                  <span
+                    class="w-1.5 h-1.5 rounded-full bg-blue-500 mt-2.5 shrink-0"
+                  ></span>
+                  <div>
+                    <strong>權威識別與來源</strong>：Ethereum Foundation
+                    官方技術規格、Solana 官方共識與客戶端文件，以及站內
+                    <a href="../project/eth.html">以太坊 ETH 專案檔案</a> 與
+                    <a href="../project/solana.html">Solana SOL 專案檔案</a>。
+                  </div>
+                </li>
+                <li
+                  class="flex items-start gap-2.5 text-slate-700 dark:text-slate-300 text-base leading-relaxed"
+                >
+                  <span
+                    class="w-1.5 h-1.5 rounded-full bg-blue-500 mt-2.5 shrink-0"
+                  ></span>
+                  <div>
+                    <strong>賽道與路由標籤</strong
+                    >：`topic-crypto-web3`、`track-web3-defai-regulation`、Tags:
+                    `crypto`, `eth`, `solana`, `layer2`、`[ROUTE:
+                    POST]`、`[INTENT: VS]`。
+                  </div>
+                </li>
+                <li
+                  class="flex items-start gap-2.5 text-slate-700 dark:text-slate-300 text-base leading-relaxed"
+                >
+                  <span
+                    class="w-1.5 h-1.5 rounded-full bg-blue-500 mt-2.5 shrink-0"
+                  ></span>
+                  <div>
+                    <strong>縱向脈絡索引</strong>：彙整於
+                    <a href="../post/topic-crypto.html"
+                      >比特幣、加密資產與 Web3 專題樞紐</a
+                    >，並與
+                    <a
+                      href="../post/crypto-stablecoin-vs-rwa-yield-comparison.html"
+                      >穩定幣 vs. 美債 RWA 比較</a
+                    >
+                    共同構成 `topic-crypto-web3` 意圖矩陣之 `VS` 決策對照群組。
+                  </div>
+                </li>
+              </ul>
+              <!-- Empirical Timeline -->
+              <h2 class="not-prose indicator-h2 my-12" id="empirical-timeline">
+                <span class="number-circle">8</span>
+                <span class="title-main">實證時間軸</span>
+                <span class="title-sub">公鏈價值捕獲與 L2 費用回流關鍵實證</span>
+              </h2>
+              <p class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">
+                本時間軸彙整本站針對以太坊 L1/L2 費用市場、Blob 定價機制與機構質押通道之實證研究報告，作為長青估值框架與後續鏈上事件交叉驗證的基準座標：
+              </p>
+              <div class="responsive-table-wrapper my-8 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                <table class="not-prose w-full text-sm text-left text-slate-700 dark:text-slate-200">
+                  <thead>
+                    <tr>
+                      <th>時間節點</th>
+                      <th>實證維度</th>
+                      <th>核心實證結論</th>
+                      <th>深度報告連結</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>2026-03-17</td>
+                      <td>機構生息需求與供給鎖倉</td>
+                      <td>貝萊德質押 ETF (ETHB) 帶動長線鎖倉預期，疊加 Layer2 流量與空頭回補檢驗 ETH 估值支撐。</td>
+                      <td><a href="../news/20260317-eth-surge-analysis.html">[ETH] 破 2,300 美元 × 貝萊德 ETHB 鎖倉與回測風險</a></td>
+                    </tr>
+                    <tr>
+                      <td>2026-12-13</td>
+                      <td>監管資本折價與結算層</td>
+                      <td>SEC Rule 15c3-1 修訂予合規穩定幣 2% 折價、加密商品 20% 折價，量化造市商 10 倍資本成本差對公鏈 RWA 的影響。</td>
+                      <td><a href="../news/20261213-sec-rule-15c3-1-haircut-rwa.html">[SEC] 穩定幣 2% 與加密 20% 折價 × RWA 資本重估</a></td>
+                    </tr>
+                    <tr>
+                      <td>2026-12-14</td>
+                      <td>Pectra / Fusaka Blob 燒毀</td>
+                      <td>量化 L2 交易佔比達 95% 下主網燒毀率僅抵銷約 2%–3% 新增發行量，驗證 L2 價值回流瓶頸。</td>
+                      <td><a href="../news/20261214-eth-pectra-blob-fee-capture.html">以太坊 Pectra 後的 Blob 費用捕獲與 L2 價值回流</a></td>
+                    </tr>
+                    <tr>
+                      <td>2026-12-15</td>
+                      <td>ETF 質押抽成與流動性錯配</td>
+                      <td>拆解 18% 通道抽成、36% 全網質押率稀釋 APR 至 2.5% 及 24 天退出佇列下的 L1 淨收益壓縮。</td>
+                      <td><a href="../news/20261215-eth-etf-staking-yield-institutional-flow.html">[ETH] 現貨 ETF 質押收益 × 18% 抽成與贖回錯配</a></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <!-- Part 2: 文章分析 (Article Analysis - 嚴禁於 #article-analysis-header 與 #mason-yang-observation 下方放置 .lead-in-questions) -->
+              <div
+                class="not-prose mt-16 border-t-2 border-slate-100 dark:border-slate-700 pt-10"
+              >
+                <h2
+                  class="text-2xl font-bold text-slate-900 dark:text-slate-100 mb-8 border-b-2 border-blue-600/40 pl-4 font-noto"
+                  data-managed="human"
+                  id="article-analysis-header"
+                >
+                  文章分析
+                </h2>
+                <div class="giveaway-summary mb-10">
+                  <p
+                    class="text-base text-slate-700 dark:text-slate-300 leading-relaxed"
+                  >
+                    深入剖析核心事實與三層穿透推論邏輯，建立結構性分析與邊界防禦。
+                  </p>
+                </div>
+                <!-- Step 1: 原文推論邏輯分析 (Inference Logic) -->
+                <div class="mt-8 mb-10" data-managed="human">
+                  <h3
+                    class="text-xl font-bold text-slate-900 dark:text-slate-100 mb-6 font-noto flex items-center gap-2.5"
+                    id="article-inference-logic"
+                  >
+                    <span
+                      class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-mono font-bold border border-slate-200 dark:border-slate-700"
+                      >01</span
+                    >
+                    <span>文章推論邏輯分析</span>
+                  </h3>
+                  <div
+                    class="p-6 theme-bg-body dark:bg-slate-900/40 rounded-xl border border-slate-200 dark:border-slate-700/80 space-y-6"
+                  >
+                    <div>
+                      <h4
+                        class="text-lg font-bold text-slate-800 dark:text-slate-200 mb-3"
+                        id="從物理工程到微觀結構清算的三層穿透推論"
+                      >
+                        從物理工程到微觀結構清算的三層穿透推論
+                      </h4>
+                      <p
+                        class="text-slate-700 dark:text-slate-300 leading-relaxed text-sm md:text-base"
+                      >
+                        公鏈代幣的長期估值取決於物理擴容選擇所決定的會計分潤結構，以及極端行情下的微觀結構清算表現。
+                      </p>
+                    </div>
+                    <div
+                      class="space-y-6 pl-4 border-l-2 border-blue-500/40 dark:border-blue-400/30"
+                    >
+                      <div>
+                        <h5
+                          class="font-bold text-slate-800 dark:text-slate-200 mb-2 text-sm md:text-base"
+                        >
+                          物理工程約束與延遲極限
+                        </h5>
+                        <ul
+                          class="space-y-2 text-sm text-slate-700 dark:text-slate-300 list-disc pl-5"
+                        >
+                          <li>
+                            <strong>觀測數據與現象前提</strong>：以太坊限制 L1
+                            容量並將計算外包給 L2 Rollup 以保去中心化；Solana
+                            透過 PoH 與 Firedancer 達成 5,500+ TPS 與 150ms
+                            級確定性。
+                          </li>
+                          <li
+                            class="mt-1.5 text-blue-700 dark:text-blue-400 font-medium whitespace-pre-line"
+                          >
+                            ↳
+                            <strong>推導必然性邏輯結論</strong
+                            >：以太坊以跨層確認延遲換取最高抗審查性，Solana
+                            則在物理層消除跨層通訊摩擦與狀態割裂。
+                          </li>
+                        </ul>
+                      </div>
+                      <div>
+                        <h5
+                          class="font-bold text-slate-800 dark:text-slate-200 mb-2 text-sm md:text-base"
+                        >
+                          會計資產負債表與模組化租金漏斗
+                        </h5>
+                        <ul
+                          class="space-y-2 text-sm text-slate-700 dark:text-slate-300 list-disc pl-5"
+                        >
+                          <li>
+                            <strong>觀測數據與現象前提</strong>：EIP-4844 降低
+                            Blob 費用使 L2 排序器截留多數手續費利潤；Solana 無
+                            L2 外溢，50% 基礎費永久燒毀且優先費直歸質押體系。
+                          </li>
+                          <li
+                            class="mt-1.5 text-blue-700 dark:text-blue-400 font-medium whitespace-pre-line"
+                          >
+                            ↳ <strong>推導必然性邏輯結論</strong>：Solana
+                            具備較高的單體費用直接留存率，ETH 則須待 Blob
+                            擁堵或強制結算稅權回歸以強化通縮彈性。
+                          </li>
+                        </ul>
+                      </div>
+                      <div>
+                        <h5
+                          class="font-bold text-slate-800 dark:text-slate-200 mb-2 text-sm md:text-base"
+                        >
+                          微觀結構流動性與極端清算傳導
+                        </h5>
+                        <ul
+                          class="space-y-2 text-sm text-slate-700 dark:text-slate-300 list-disc pl-5"
+                        >
+                          <li>
+                            <strong>觀測數據與現象前提</strong>：多條 L2
+                            使同一資產流動性分散於孤島；Solana
+                            統一狀態機支援單區塊原子套利清算，但同時承受單點協議風險。
+                          </li>
+                          <li
+                            class="mt-1.5 text-blue-700 dark:text-blue-400 font-medium whitespace-pre-line"
+                          >
+                            ↳
+                            <strong>推導必然性邏輯結論</strong
+                            >：流動性集中度決定極端波動下的滑點與壞帳率，高安全結算選
+                            ETH，高周轉原子執行選 SOL。
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- TIMELINE_SLOT:START id="[slot-id]" format="tr-4col" -->
+                <!-- TIMELINE_SLOT:END -->
+                <!-- Step 2: 敘事邊界與關鍵變數補充 (Logic Blindspots) -->
+                <div class="my-10" data-managed="human">
+                  <h3
+                    class="text-xl font-bold text-slate-900 dark:text-slate-100 mb-6 font-noto flex items-center gap-2.5"
+                    id="logic-blindspots"
+                  >
+                    <span
+                      class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400 text-xs font-mono font-bold border border-amber-200/80 dark:border-amber-700/60"
+                      >02</span
+                    >
+                    <span>敘事邊界與關鍵變數補充</span>
+                  </h3>
+                  <div
+                    class="p-6 theme-bg-body dark:bg-slate-900/30 rounded-xl border border-dashed border-amber-300/80 dark:border-amber-700/60 bg-amber-50/20 dark:bg-amber-950/10 space-y-4"
+                  >
+                    <div
+                      class="flex items-center gap-2 text-amber-700 dark:text-amber-400 text-sm font-bold uppercase tracking-wider"
+                    >
+                      <svg
+                        class="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewbox="0 0 24 24"
+                      >
+                        <path
+                          d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                        ></path>
+                      </svg>
+                      <span>批判性盲點與邊界預警</span>
+                    </div>
+                    <ul
+                      class="space-y-4 text-sm text-slate-700 dark:text-slate-300"
+                    >
+                      <li
+                        class="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-2"
+                      >
+                        <span
+                          class="font-bold text-slate-900 dark:text-slate-100 sm:shrink-0 sm:max-w-[42%]"
+                          >替代 DA 與 Blob 擴容對 ETH 通縮的稀釋：</span
+                        >
+                        <span
+                          >若第三方 DA 方案持續壓低數據可用性邊際成本且 L1
+                          未設結算稅底線，L2 繁榮未必轉化為 ETH
+                          永久淨通縮。</span
+                        >
+                      </li>
+                      <li
+                        class="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-2"
+                      >
+                        <span
+                          class="font-bold text-slate-900 dark:text-slate-100 sm:shrink-0 sm:max-w-[42%]"
+                          >高硬體門檻與基金會治理中心化爭議：</span
+                        >
+                        <span
+                          >Solana
+                          單體高吞吐依賴高規格節點硬體，若狀態膨脹推高驗證門檻，可能限制機構合規資金對去中心化的要求。</span
+                        >
+                      </li>
+                      <li
+                        class="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-2"
+                      >
+                        <span
+                          class="font-bold text-slate-900 dark:text-slate-100 sm:shrink-0 sm:max-w-[42%]"
+                          >高頻手續費收入的週期性波動：</span
+                        >
+                        <span
+                          >投機與 Meme 流量具備強週期性，若無法沉澱為長期 RWA
+                          與衍生品保證金資產負債表，手續費現金流將隨熱度驟降。</span
+                        >
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+                <!-- Step 3: Mason Yang 的觀察 (Actionable Intelligence) -->
+                <div
+                  class="mt-12 pt-8 border-t border-slate-200 dark:border-slate-700"
+                  data-managed="human"
+                >
+                  <h3
+                    class="text-xl font-bold text-slate-900 dark:text-slate-100 mb-6 font-noto flex items-center gap-2.5"
+                    id="mason-yang-observation"
+                  >
+                    <span
+                      class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-400 text-xs font-mono font-bold border border-blue-200/80 dark:border-blue-700/60"
+                      >03</span
+                    >
+                    <svg
+                      class="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0"
+                      fill="none"
+                      stroke="currentColor"
+                      viewbox="0 0 24 24"
+                    >
+                      <path
+                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                      ></path>
+                    </svg>
+                    <span>Mason Yang 的觀察</span>
+                  </h3>
+                  <div
+                    class="p-6 md:p-8 theme-bg-body dark:bg-slate-900/50 border-2 border-blue-500/20 dark:border-blue-500/30 rounded-2xl shadow-sm space-y-6"
+                  >
+                    <div>
+                      <strong
+                        class="text-slate-900 dark:text-slate-100 block mb-2 font-noto flex items-center gap-2"
+                      >
+                        <span class="w-1.5 h-4 bg-blue-600 rounded-full"></span>
+ 1. 核心命題
+ </strong>
+                      <p
+                        class="text-slate-800 dark:text-slate-200 leading-relaxed font-bold text-base md:text-lg"
+                      >
+                        ETH L1+L2 是低換手、高安全的去中心化主權結算層，Solana
+                        則是高周轉、強吞吐的單體金融交易基礎設施，兩者估值核心已轉向現金流留存率與結算安全溢價的權衡。
+                      </p>
+                    </div>
+                    <div>
+                      <strong
+                        class="text-slate-900 dark:text-slate-100 block mb-2 font-noto flex items-center gap-2"
+                      >
+                        <span class="w-1.5 h-4 bg-blue-600 rounded-full"></span>
+ 2. 激勵錨點
+ </strong>
+                      <p
+                        class="text-slate-700 dark:text-slate-300 leading-relaxed text-sm md:text-base"
+                      >
+                        L2 排序器追求壓低 L1 成本以截留毛利，形成對 ETH
+                        的結算稅率稀釋；Solana
+                        驗證者與生態應用則依賴高頻優先費與 50%
+                        燒毀機制，激勵目標與 SOL 現金流直接綁定。
+                      </p>
+                    </div>
+                    <div>
+                      <strong
+                        class="text-slate-900 dark:text-slate-100 block mb-2 font-noto flex items-center gap-2"
+                      >
+                        <span class="w-1.5 h-4 bg-blue-600 rounded-full"></span>
+ 3. 引爆/反轉因子
+ </strong>
+                      <p
+                        class="text-slate-700 dark:text-slate-300 leading-relaxed text-sm md:text-base"
+                      >
+                        以太坊 Blob 空間突破擁堵閾值觸發 L1 費用回升，以及
+                        Solana Firedancer 完全自主運行與 Alpenglow
+                        上線後的零中斷穩定表現。
+                      </p>
+                    </div>
+                    <div>
+                      <strong
+                        class="text-slate-900 dark:text-slate-100 block mb-2 font-noto flex items-center gap-2"
+                      >
+                        <span class="w-1.5 h-4 bg-blue-600 rounded-full"></span>
+ 4. 演化劇本
+ </strong>
+                      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                        <div
+                          class="p-4 bg-white/60 dark:bg-slate-800/60 rounded-xl border border-slate-100 dark:border-slate-700"
+                        >
+                          <span
+                            class="block font-bold text-slate-800 dark:text-slate-200 mb-1.5 text-sm"
+                            >情境一：雙寡頭分層共存</span
+                          >
+                          <p class="text-xs text-slate-500 leading-relaxed">
+                            ETH 透過鏈抽象穩守機構大額抵押與主結算層，SOL
+                            主導消費級高頻交易與中短久期 RWA
+                            借貸，各自享有結構溢價。
+                          </p>
+                        </div>
+                        <div
+                          class="p-4 bg-white/60 dark:bg-slate-800/60 rounded-xl border border-slate-100 dark:border-slate-700"
+                        >
+                          <span
+                            class="block font-bold text-slate-800 dark:text-slate-200 mb-1.5 text-sm"
+                            >情境二：單邊失衡黑天鵝</span
+                          >
+                          <p class="text-xs text-slate-500 leading-relaxed">
+                            若 ETH 長期受困 L2 割裂則貨幣溢價下修；若 SOL
+                            再遇重大網路停機或協議安全事件，機構資金將迅速回流以太坊。
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <div>
+                      <strong
+                        class="text-slate-900 dark:text-slate-100 block mb-2 font-noto flex items-center gap-2"
+                      >
+                        <span class="w-1.5 h-4 bg-blue-600 rounded-full"></span>
+ 5. 行動策略
+ </strong>
+                      <p
+                        class="text-slate-800 dark:text-slate-200 leading-relaxed font-bold text-sm md:text-base"
+                      >
+                        採雙軌啞鈴對沖配置：以 ETH 作為低波動安全邊際與 PoS
+                        收益底倉，配置 SOL 捕捉高頻周轉與 RWA 借貸彈性，依 L1
+                        費用捕獲率與通膨率比值動態再平衡。
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- Visible FAQ Section (與 <head> FAQPage JSON-LD 100% 雙向同步，嚴控 2-4 題高意圖長尾問句) -->
+              <section
+                aria-labelledby="faq-section-heading"
+                class="not-prose my-12 pt-8 border-t border-slate-200 dark:border-slate-700/80 scroll-mt-24"
+                id="faq-section"
+              >
+                <div class="flex items-center gap-3 mb-6">
+                  <span
+                    class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400 shrink-0"
+                  >
+                    <svg
+                      class="w-5 h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      viewbox="0 0 24 24"
+                    >
+                      <path
+                        d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                      ></path>
+                    </svg>
+                  </span>
+                  <div>
+                    <h2
+                      class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 font-noto m-0"
+                      id="faq-section-heading"
+                    >
+ 常見問題解答
+ </h2>
+                    <p
+                      class="text-xs text-slate-500 dark:text-slate-400 m-0 mt-0.5"
+                    >
+                      聚焦核心決策與長尾檢索意圖（與 FAQPage Schema 同步）
+                    </p>
+                  </div>
+                </div>
+                <div class="space-y-3">
+                  <details
+                    class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 sm:p-5 transition-all duration-200 hover:border-orange-500/40 dark:hover:border-orange-400/40 open:border-orange-500/50 dark:open:border-orange-400/50"
+                    open=""
+                  >
+                    <summary
+                      class="flex justify-between items-start sm:items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base leading-snug list-none select-none [&amp;::-webkit-details-marker]:hidden"
+                    >
+                      <span
+                        class="flex items-start sm:items-center gap-2.5 min-w-0"
+                      >
+                        <span
+                          class="text-orange-600 dark:text-orange-400 font-mono text-xs font-semibold px-2 py-0.5 rounded bg-orange-500/10 shrink-0 mt-0.5 sm:mt-0"
+                          >Q1</span
+                        >
+                        <span class="faq-question"
+                          >為什麼以太坊 L2 的交易量創新高，有時 ETH
+                          的手續費燒毀卻沒有同步暴增？</span
+                        >
+                      </span>
+                      <span
+                        class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0 mt-0.5 sm:mt-0"
+                      >
+                        <svg
+                          class="w-5 h-5"
+                          fill="none"
+                          stroke="currentColor"
+                          viewbox="0 0 24 24"
+                        >
+                          <path
+                            d="M19 9l-7 7-7-7"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                          ></path>
+                        </svg>
+                      </span>
+                    </summary>
+                    <div
+                      class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"
+                    >
+                      EIP-4844 升級為 L2 提供了獨立且低廉的 Blob
+                      數據空間，在達到飽和擁堵臨界點前，L2 排序器只需支付極低 L1
+                      費用即可結算海量交易，導致大部分毛利留存於 L2
+                      內部，形成模組化租金漏斗。
+                    </div>
+                  </details>
+                  <details
+                    class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 sm:p-5 transition-all duration-200 hover:border-orange-500/40 dark:hover:border-orange-400/40 open:border-orange-500/50 dark:open:border-orange-400/50"
+                  >
+                    <summary
+                      class="flex justify-between items-start sm:items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base leading-snug list-none select-none [&amp;::-webkit-details-marker]:hidden"
+                    >
+                      <span
+                        class="flex items-start sm:items-center gap-2.5 min-w-0"
+                      >
+                        <span
+                          class="text-orange-600 dark:text-orange-400 font-mono text-xs font-semibold px-2 py-0.5 rounded bg-orange-500/10 shrink-0 mt-0.5 sm:mt-0"
+                          >Q2</span
+                        >
+                        <span class="faq-question"
+                          >Solana 的通膨發行機制是否會長期稀釋持幣者價值？</span
+                        >
+                      </span>
+                      <span
+                        class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0 mt-0.5 sm:mt-0"
+                      >
+                        <svg
+                          class="w-5 h-5"
+                          fill="none"
+                          stroke="currentColor"
+                          viewbox="0 0 24 24"
+                        >
+                          <path
+                            d="M19 9l-7 7-7-7"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                          ></path>
+                        </svg>
+                      </span>
+                    </summary>
+                    <div
+                      class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"
+                    >
+                      Solana
+                      採用每年遞減的通膨發行補貼節點，但在高活躍週期下，50%
+                      基礎交易費會永久燒毀，且優先費與 MEV
+                      直接流向質押者。關鍵在於觀察總費用燒毀速度與質押真實收益率能否覆蓋當期通膨率。
+                    </div>
+                  </details>
+                  <details
+                    class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 sm:p-5 transition-all duration-200 hover:border-orange-500/40 dark:hover:border-orange-400/40 open:border-orange-500/50 dark:open:border-orange-400/50"
+                  >
+                    <summary
+                      class="flex justify-between items-start sm:items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base leading-snug list-none select-none [&amp;::-webkit-details-marker]:hidden"
+                    >
+                      <span
+                        class="flex items-start sm:items-center gap-2.5 min-w-0"
+                      >
+                        <span
+                          class="text-orange-600 dark:text-orange-400 font-mono text-xs font-semibold px-2 py-0.5 rounded bg-orange-500/10 shrink-0 mt-0.5 sm:mt-0"
+                          >Q3</span
+                        >
+                        <span class="faq-question"
+                          >普通投資者在 ETH 生態與 Solana
+                          生態之間應如何選擇配置比例？</span
+                        >
+                      </span>
+                      <span
+                        class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0 mt-0.5 sm:mt-0"
+                      >
+                        <svg
+                          class="w-5 h-5"
+                          fill="none"
+                          stroke="currentColor"
+                          viewbox="0 0 24 24"
+                        >
+                          <path
+                            d="M19 9l-7 7-7-7"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                          ></path>
+                        </svg>
+                      </span>
+                    </summary>
+                    <div
+                      class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"
+                    >
+                      兩者承擔不同組合功能：重視極致去中心化與深層 DeFi
+                      抵押流動性應以 ETH 為主；看好高頻鏈上交易、RWA
+                      借貸周轉與行動端應用彈性可配置 SOL
+                      作為進攻衛星倉位，並依風險承受度動態再平衡。
+                    </div>
+                  </details>
+                </div>
+              </section>
+              <!-- References -->
+              <div
+                class="not-prose mt-8 pt-6 border-t border-slate-100 dark:border-slate-700 text-xs text-slate-400 dark:text-slate-500"
+              >
+                <details class="group">
+                  <summary
+                    class="flex justify-between items-center gap-3 cursor-pointer list-none select-none [&amp;::-webkit-details-marker]:hidden py-1 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+                  >
+                    <h2
+                      class="font-bold text-slate-700 dark:text-slate-300 text-xs m-0 p-0 border-none min-w-0"
+                      id="參考資料"
+                    >
+ 參考資料
+ </h2>
+                    <span
+                      aria-hidden="true"
+                      class="text-slate-400 dark:text-slate-500 transition-transform duration-200 group-open:rotate-180 shrink-0"
+                    >
+                      <svg
+                        class="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewbox="0 0 24 24"
+                      >
+                        <path
+                          d="M19 9l-7 7-7-7"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                        ></path>
+                      </svg>
+                    </span>
+                  </summary>
+                  <div
+                    class="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-700/60"
+                  >
+                    <ol
+                      class="list-decimal pl-4 space-y-1 mb-0"
+                      data-managed="auto"
+                      id="content-references"
+                    >
+                      <li>
+                        Ethereum Foundation:
+                        <a
+                          class="hover:text-blue-500 underline"
+                          href="../project/eth.html"
+                          >以太坊 (ETH) PoS 與 L2 擴展深度研報</a
+                        >
+                      </li>
+                      <li>
+                        Solana Foundation &amp; Firedancer:
+                        <a
+                          class="hover:text-blue-500 underline"
+                          href="../project/solana.html"
+                          >Solana (SOL) PoH 效能與 RWA 估值解析</a
+                        >
+                      </li>
+                      <li>
+                        Mason Yang Blog:
+                        <a
+                          class="hover:text-blue-500 underline"
+                          href="../post/topic-crypto.html"
+                          >比特幣、加密資產與 Web3 專題總覽</a
+                        >
+                      </li>
+                    </ol>
+                  </div>
+                </details>
+              </div>
+              <!-- Footer Disclaimer -->
+              <div
+                class="not-prose mt-12 pt-8 border-t border-slate-100 dark:border-slate-700 text-xs text-slate-400 dark:text-slate-500"
+              >
+                <p class="font-bold text-slate-700 dark:text-slate-300 mb-1">
+ 免責聲明
+ </p>
+                <p>
+                  本頁面資訊僅供教育與研究參考用途，不構成任何財務或投資建議。金融與加密資產具高度波動性，請審慎評估自身風險承受度。
+                </p>
+              </div>
+            </div>
+            <!-- /END main-content-area -->
+          </article>
+          <!-- Related Articles (Mobile bottom) -->
+          <div
+            class="mt-8 lg:hidden"
+            data-managed="append-only"
+            id="related-articles-container"
+          ></div>
+        </div>
+        <!-- /END Center Column -->
+        <!-- ── RIGHT SIDEBAR: Article Info Panel ── -->
+        <aside class="hidden lg:block w-56 xl:w-60 shrink-0">
+          <div class="sticky top-24 space-y-6 sidebar-scroll">
+            <!-- A. Article Info Card -->
+            <div
+              class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden"
+            >
+              <div
+                class="px-4 py-3 border-b border-slate-100 dark:border-slate-700"
+              >
+                <p
+                  class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500"
+                >
+                  文章資訊
+                </p>
+              </div>
+              <dl class="divide-y divide-slate-100 dark:divide-slate-700">
+                <div class="flex justify-between items-center px-4 py-2.5">
+                  <dt class="text-xs text-slate-500 dark:text-slate-400">
+                    發布日期
+                  </dt>
+                  <dd
+                    class="text-xs font-medium text-slate-800 dark:text-slate-200"
+                  >
+                    2026-12-13
+                  </dd>
+                </div>
+                <div class="flex justify-between items-center px-4 py-2.5">
+                  <dt class="text-xs text-slate-500 dark:text-slate-400">
+                    分類
+                  </dt>
+                  <dd
+                    class="text-xs font-medium text-slate-800 dark:text-slate-200"
+                  >
+                    sector-thesis
+                  </dd>
+                </div>
+                <div class="flex justify-between items-center px-4 py-2.5">
+                  <dt class="text-xs text-slate-500 dark:text-slate-400">
+                    本文字數
+                  </dt>
+                  <dd
+                    class="text-xs font-medium text-slate-800 dark:text-slate-200"
+                    data-meta="word-count"
+                  >
+                    約 4,100 字
+                  </dd>
+                </div>
+                <div class="flex justify-between items-center px-4 py-2.5">
+                  <dt class="text-xs text-slate-500 dark:text-slate-400">
+                    閱讀時間
+                  </dt>
+                  <dd
+                    class="text-xs font-medium text-slate-800 dark:text-slate-200"
+                    data-meta="reading-time"
+                  >
+                    約 7 分鐘
+                  </dd>
+                </div>
+              </dl>
+            </div>
+            <!-- B. Key Findings Card -->
+            <div
+              class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden"
+            >
+              <div
+                class="px-4 py-3 border-b border-slate-100 dark:border-slate-700"
+              >
+                <p
+                  class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500"
+                >
+                  核心結論
+                </p>
+              </div>
+              <ul class="divide-y divide-slate-50 dark:divide-slate-700/50">
+                <li class="px-4 py-3 flex items-start gap-2">
+                  <span
+                    class="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 shrink-0"
+                  ></span>
+                  <p
+                    class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"
+                  >
+                    模組化租金漏斗：EIP-4844 壓低 Blob 數據成本後，L2
+                    排序器截留多數毛利，ETH
+                    主網短期須依賴貨幣溢價與結算安全溢價支撐估值。
+                  </p>
+                </li>
+                <li class="px-4 py-3 flex items-start gap-2">
+                  <span
+                    class="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 shrink-0"
+                  ></span>
+                  <p
+                    class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"
+                  >
+                    單體費用留存率：Solana 將 50%
+                    基礎交易費永久燒毀並將優先費導向驗證者，在 Firedancer
+                    (5,500+ TPS) 與 RWA 借貸逾 12 億美元支撐下具較高現金流彈性。
+                  </p>
+                </li>
+                <li class="px-4 py-3 flex items-start gap-2">
+                  <span
+                    class="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 shrink-0"
+                  ></span>
+                  <p
+                    class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"
+                  >
+                    雙軌啞鈴配置：ETH 擔綱低波動主權級結算與 DeFi 抵押底倉，SOL
+                    捕捉高頻周轉與消費級應用貝他彈性，依 L1
+                    費用捕獲率與通膨率比值動態再平衡。
+                  </p>
+                </li>
+              </ul>
+            </div>
+            <!-- C. Keywords -->
+            <div
+              class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden"
+            >
+              <div
+                class="px-4 py-3 border-b border-slate-100 dark:border-slate-700"
+              >
+                <p
+                  class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500"
+                >
+                  關鍵字
+                </p>
+              </div>
+              <div class="px-4 py-3 flex flex-wrap gap-1.5">
+                <span
+                  class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs"
+                  >ETH</span
+                ><span
+                  class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs"
+                  >Solana</span
+                ><span
+                  class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs"
+                  >Layer 2</span
+                ><span
+                  class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs"
+                  >價值捕獲</span
+                ><span
+                  class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs"
+                  >EIP-1559</span
+                ><span
+                  class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs"
+                  >EIP-4844</span
+                ><span
+                  class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs"
+                  >Firedancer</span
+                ><span
+                  class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs"
+                  >Alpenglow</span
+                ><span
+                  class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs"
+                  >PoS</span
+                ><span
+                  class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs"
+                  >PoH</span
+                ><span
+                  class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs"
+                  >RWA</span
+                ><span
+                  class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs"
+                  >公鏈估值比較</span
+                >
+              </div>
+            </div>
+            <!-- D. Related Articles (Desktop sidebar) -->
+            <div
+              class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden"
+            >
+              <div
+                class="px-4 py-3 border-b border-slate-100 dark:border-slate-700"
+              >
+                <p
+                  class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500"
+                >
+                  延伸閱讀
+                </p>
+              </div>
+              <div
+                data-managed="append-only"
+                id="related-articles-sidebar"
+              ></div>
+            </div>
+            <!-- E. Topic Track Series Navigator (Desktop sidebar) -->
+            <div
+              class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden"
+            >
+              <div
+                class="px-4 py-3 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between"
+              >
+                <p
+                  class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500"
+                >
+                  專題賽道
+                </p>
+                <span
+                  class="text-[10px] font-bold text-blue-500 bg-blue-50 dark:bg-blue-900/40 px-1.5 py-0.5 rounded"
+                  >連載中</span
+                >
+              </div>
+              <div
+                data-managed="append-only"
+                id="track-navigator-container"
+              ></div>
+            </div>
+          </div>
+        </aside>
+        <!-- /END Right Sidebar -->
+      </div>
+    </main>
+    <!-- Footer Host -->
+    <div id="footer-host"></div>
+    <!-- Back to Top Button -->
+    <button
+      aria-label="回到頂部"
+      class="fixed bottom-8 right-8 z-50 bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-full shadow-lg transition-all duration-300 translate-y-20 opacity-0 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+      id="back-to-top"
+    >
+      <svg
+        class="w-5 h-5"
+        fill="none"
+        stroke="currentColor"
+        viewbox="0 0 24 24"
+      >
+        <path
+          d="M5 10l7-7m0 0l7 7m-7-7v18"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2.5"
+        ></path>
+      </svg>
+    </button>
+    <!-- Scripts -->
+    <script src="../assets/js/core/core-taxonomy.js"></script>
+    <script src="../assets/js/data/core-articles-data.js"></script>
+    <script src="../assets/js/data/core-articles-repository.js"></script>
+    <script src="../assets/js/core/core-header.js"></script>
+    <!-- Footer Component (自動感知並載入 ResponsiveTocComponent) -->
+    <script src="../assets/js/core/core-footer.js"></script>
+    <!-- Responsive TOC Component (若 Footer 未自動注入，此處顯式載入作為備援) -->
+    <script src="../assets/js/ui/ui-toc-responsive.js"></script>
+    <script src="../assets/js/ui/ui-toc-desktop.js"></script>
+    <script src="../assets/js/widgets/widget-track-navigator.js"></script>
+    <script src="../assets/js/widgets/algo-article-recommender.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles-styles.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles.js"></script>
+    <script src="../assets/js/ui/ui-section-wrapper.js"></script>
+    <!-- Smart Math Renderer Component (智慧按需數學公式渲染) -->
+    <script src="../assets/js/components/smart-math-renderer.js"></script>
+    <!-- Knowledge Tooltip Flywheel (知識庫詞條自動懸浮卡片) -->
+    <script src="../assets/js/data/app-knowledge-data.js"></script>
+    <script src="../assets/js/widgets/widget-knowledge-tooltip.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        // ── 1. Layout Shell ───────────────────────────────────
+        const header = new HeaderComponent();
+        header.setHomeUrl("../index.html");
+        header.init();
+        new FooterComponent().init();
+
+        // ── 2. Desktop TOC (Left Sidebar) ─────────────────────
+        if (typeof ArticleTOC !== "undefined") {
+          new ArticleTOC().init();
+        }
+
+        // ── 3. Mobile TOC ──────────────────────────────────────
+        if (window.ResponsiveTocComponent) {
+          new ResponsiveTocComponent().init();
+        }
+
+        // ── 4. Topic Track Navigator ───────────────────────────
+        if (window.TrackNavigatorComponent) {
+          new TrackNavigatorComponent().init();
+        }
+
+        // ── Related Articles (Common) ──────────────────────────
+        if (window.RelatedArticlesComponent) {
+          new RelatedArticlesComponent()
+            .setContainerId("related-articles-container")
+            .setLimit(3)
+            .init();
+
+          new RelatedArticlesComponent()
+            .setContainerId("related-articles-sidebar")
+            .setLayout("list")
+            .setShowHeader(false)
+            .setLimit(5)
+            .init();
+        }
+
+        // ── 4. Scroll Events ───────────────────────────────────
+        const progressBar = document.getElementById("scroll-progress-bar");
+        const bttBtn = document.getElementById("back-to-top");
+        const bttSidebarBtn = document.getElementById("back-to-top-sidebar");
+
+        let _scrollRafPending = false;
+        window.addEventListener(
+          "scroll",
+          () => {
+            if (_scrollRafPending) return;
+            _scrollRafPending = true;
+            window.requestAnimationFrame(() => {
+              _scrollRafPending = false;
+              const winScroll = document.documentElement.scrollTop;
+              const height =
+                document.documentElement.scrollHeight -
+                document.documentElement.clientHeight;
+
+              if (progressBar) {
+                progressBar.style.transform = `scaleX(${height > 0 ? Math.min(1, Math.max(0, winScroll / height)) : 0})`;
+              }
+
+              const isScrolled = winScroll > 500;
+              if (bttBtn) {
+                bttBtn.classList.toggle("translate-y-20", !isScrolled);
+                bttBtn.classList.toggle("opacity-0", !isScrolled);
+                bttBtn.classList.toggle("translate-y-0", isScrolled);
+                bttBtn.classList.toggle("opacity-100", isScrolled);
+              }
+              if (bttSidebarBtn) {
+                bttSidebarBtn.classList.toggle("hidden", !isScrolled);
+              }
+            });
+          },
+          { passive: true },
+        );
+
+        [bttBtn, bttSidebarBtn].forEach((btn) => {
+          if (btn)
+            btn.addEventListener("click", () =>
+              window.scrollTo({ top: 0, behavior: "smooth" }),
+            );
+        });
+      });
+    </script>
+  </body>
+</html>

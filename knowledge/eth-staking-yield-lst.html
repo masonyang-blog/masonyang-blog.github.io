@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script>
+        if (window.location.hostname === "masonyang-blog.github.io") {
+            const gtagScript = document.createElement("script");
+            gtagScript.async = true;
+            gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-4RKTYWVLXN";
+            document.head.appendChild(gtagScript);
+
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            gtag("js", new Date());
+            gtag("config", "G-4RKTYWVLXN");
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/brand/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/brand/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+    <title>什麼是以太坊質押殖利率與 LST (ETH Staking)？淨報酬與退出佇列</title>
+    <meta property="og:title" content="什麼是以太坊質押殖利率與 LST (ETH Staking)？淨報酬與退出佇列" />
+    <meta property="og:description" content="以太坊質押殖利率 (ETH Staking Yield) 源自驗證者鎖倉 32 ETH 維護權益證明共識所得之發行獎勵與優先費；本文拆解全網質押稀釋曲線、Blob 手續費結構、ETF 抽成漏斗與 LST (stETH/weETH) 流動性退出佇列錯配。" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://masonyang-blog.github.io/knowledge/eth-staking-yield-lst.html" />
+    <meta name="twitter:title" content="什麼是以太坊質押殖利率與 LST (ETH Staking)？淨報酬與退出佇列" />
+    <meta name="description"
+        content="以太坊質押殖利率 (ETH Staking Yield) 源自驗證者鎖倉 32 ETH 維護權益證明共識所得之發行獎勵與優先費；本文拆解全網質押稀釋曲線、Blob 手續費結構、ETF 抽成漏斗與 LST (stETH/weETH) 流動性退出佇列錯配。">
+    <meta name="keywords" content="以太坊質押殖利率, ETH Staking Yield, 流動性質押, LST, stETH, weETH, 退出佇列, 質押 ETF, 知識百科">
+    <meta name="category" content="knowledge">
+    <meta name="topic" content="topic-crypto-web3">
+    <meta name="tags" content="web3, eth, staking, lst, defi">
+    <link rel="canonical" href="https://masonyang-blog.github.io/knowledge/eth-staking-yield-lst.html">
+
+    <!-- Theme Core (Must be first to prevent FOUC) -->
+    <script src="../assets/js/core/core-theme.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#15202e' }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+
+    <!-- Custom Styles (Zero-Build Relative Paths) -->
+    <link rel="stylesheet" href="../assets/css/custom-tokens.css">
+    <link rel="stylesheet" href="../assets/css/custom-typography.css">
+    <link rel="stylesheet" href="../assets/css/custom-layout.css">
+    <link rel="stylesheet" href="../assets/css/custom-components.css">
+    <link rel="stylesheet" href="../assets/css/custom-article.css">
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        html { scroll-behavior: smooth; }
+        h2[id], h3[id], section[id] { scroll-margin-top: 6rem; }
+        .toc-sidebar::-webkit-scrollbar { width: 4px; }
+        .toc-sidebar::-webkit-scrollbar-track { background: transparent; }
+        .toc-sidebar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 2px; }
+        body[data-domain="finance"] {
+            --domain-badge-bg: #dbeafe;
+            --domain-badge-fg: #1d4ed8;
+            --domain-card-bg: rgba(239, 246, 255, 0.7);
+            --domain-card-border: rgba(147, 197, 253, 0.85);
+            --domain-accent-text: #1d4ed8;
+            --domain-ymyl-bg: #f8fafc;
+            --domain-ymyl-border: #e2e8f0;
+            --domain-ymyl-fg: #475569;
+        }
+        html.dark body[data-domain="finance"] {
+            --domain-badge-bg: rgba(30, 58, 138, 0.45);
+            --domain-badge-fg: #93c5fd;
+            --domain-card-bg: rgba(15, 23, 42, 0.7);
+            --domain-card-border: rgba(30, 64, 175, 0.65);
+            --domain-accent-text: #60a5fa;
+            --domain-ymyl-bg: rgba(15, 23, 42, 0.55);
+            --domain-ymyl-border: #334155;
+            --domain-ymyl-fg: #94a3b8;
+        }
+        .domain-pill { background-color: var(--domain-badge-bg); color: var(--domain-badge-fg); }
+        .bluf-card { background-color: var(--domain-card-bg); border-color: var(--domain-card-border); }
+        .domain-accent-label { color: var(--domain-accent-text); }
+        .ymyl-banner { background-color: var(--domain-ymyl-bg); border-color: var(--domain-ymyl-border); color: var(--domain-ymyl-fg); }
+    </style>
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "TechArticle",
+        "DefinedTerm"
+      ],
+      "@id": "https://masonyang-blog.github.io/knowledge/eth-staking-yield-lst.html#article",
+      "isPartOf": {
+        "@id": "https://masonyang-blog.github.io/#website"
+      },
+      "author": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "publisher": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "headline": "以太坊質押殖利率與 LST (ETH Staking Yield)",
+      "name": "以太坊質押殖利率與 LST",
+      "alternateName": "Ethereum Staking Yield and Liquid Staking Token",
+      "termCode": "eth-staking-yield-lst",
+      "description": "以太坊權益證明 (PoS) 機制下驗證者鎖倉 32 ETH 所獲之協議發行、優先費與 MEV 報酬結構，以及流動性質押憑證 (LST) 在資本效率、費率漏斗與解押退出佇列上的流動性權衡。",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html#glossary",
+        "name": "Mason Yang Blog 跨領域知識百科",
+        "url": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+      },
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://masonyang-blog.github.io/knowledge/eth-staking-yield-lst.html"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Proof of stake",
+          "sameAs": "https://en.wikipedia.org/wiki/Proof_of_stake"
+        },
+        {
+          "@type": "Thing",
+          "name": "Ethereum",
+          "sameAs": "https://en.wikipedia.org/wiki/Ethereum"
+        }
+      ],
+      "citation": [
+        {
+          "@type": "Article",
+          "name": "ETH 質押 ETF vs. 鏈上原生質押｜18% 抽成與流動性錯配",
+          "url": "https://masonyang-blog.github.io/post/eth-etf-staking-vs-onchain-staking-comparison.html"
+        },
+        {
+          "@type": "WebPage",
+          "name": "Ethereum Staking Documentation — ethereum.org",
+          "url": "https://ethereum.org/en/staking/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://masonyang-blog.github.io/knowledge/eth-staking-yield-lst.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "為什麼全網質押比例上升反而會壓低單一 ETH 的毛殖利率？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "以太坊的共識層總發行獎勵與總有效質押量 (Total Effective Balance) 的平方根成正比，因此單一驗證者的年化發行報酬率會隨總質押量平方根倒數遞減。當全網質押率攀升至 36% 以上，即使手續費不變，協議層毛 APR 也會被稀釋至約 2.4% 至 2.6%。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "質押型 ETF 與鏈上 LST (如 stETH、weETH) 最大的結構性差異是什麼？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "質押型 ETF 提供法規託管隔離與券商 T+1 交易便利，但通常收取 15% 至 18% 獎勵抽成加上 0.12% 至 0.25% 管理費；鏈上 LST 則將鎖倉份額代幣化，可在 DeFi 內作為抵押品或流動性再利用，但需承擔智能合約風險、二級市場折價脫鉤風險以及自託管責任。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "遇到極端行情時，LST 二級市場為什麼會出現明顯折價？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "原生解押必須排入以太坊協議層退出佇列 (Exit Queue)，於擁擠時期可能長達數週（如約 24 天）。當槓桿循環貸玩家急需即時換回 ETH 補保證金時，二級市場流動性池的即時拋售會超過套利資金吸收速度，導致 LST 相較底層 ETH 出現暫時性折價。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://masonyang-blog.github.io/#author",
+      "name": "Mason Yang",
+      "url": "https://masonyang-blog.github.io/about.html",
+      "jobTitle": "Independent Researcher",
+      "description": "專注於總體經濟、半導體產業鏈與認知神經科學的跨領域研究者。",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://masonyang-blog.github.io/logo.png"
+      },
+      "sameAs": [
+        "https://x.com/MasonYang16"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://masonyang-blog.github.io/#website",
+      "url": "https://masonyang-blog.github.io",
+      "name": "Mason Yang Blog"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://masonyang-blog.github.io/knowledge/eth-staking-yield-lst.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首頁",
+          "item": "https://masonyang-blog.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "知識百科",
+          "item": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "以太坊質押殖利率與 LST (ETH Staking Yield)",
+          "item": "https://masonyang-blog.github.io/knowledge/eth-staking-yield-lst.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+
+<body class="theme-bg-body text-slate-800 dark:bg-slate-900 dark:text-slate-200"
+    data-knowledge-id="eth-staking-yield-lst"
+    data-domain="finance">
+
+    <!-- Scroll Progress Bar -->
+    <div id="scroll-progress-container" class="fixed top-0 left-0 w-full h-0.5 bg-transparent z-[60]">
+        <div id="scroll-progress-bar"
+            class="h-full bg-blue-500 w-full origin-left scale-x-0 transition-transform duration-150 ease-out"></div>
+    </div>
+
+    <!-- Header Host -->
+    <div id="header-host"></div>
+
+    <!-- MAIN -->
+    <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+            <!-- CENTER COLUMN -->
+            <div class="flex-1 min-w-0 lg:order-2">
+
+                <!-- Breadcrumb -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <nav aria-label="Breadcrumb" class="flex text-sm text-slate-500 dark:text-slate-400 mb-6">
+<ol class="flex items-center space-x-1.5 flex-wrap">
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../index.html">首頁</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../apps/topic-knowledge/topic-knowledge.html">知識百科</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li aria-current="page" class="font-medium text-slate-900 dark:text-slate-100 truncate max-w-[180px]">以太坊質押殖利率與 LST (ETH Staking Yield)</li>
+</ol>
+</nav>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="domain-pill px-2.5 py-1 rounded-full text-xs font-bold tracking-wide">
+                            加密資產 / 鏈上殖利率
+                        </span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">
+                            最後更新：<time datetime="2026-12-22">2026-12-22</time>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Hero + BLUF + YMYL -->
+                <header id="article-hero"
+                    class="theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-10 mb-6">
+                    <h1 class="text-2xl sm:text-3xl xl:text-4xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight leading-tight mb-3 font-noto">
+                        以太坊質押殖利率與 LST (ETH Staking Yield)
+                    </h1>
+                    <p class="text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                        解析權益證明 (PoS) 底層現金流來源、質押稀釋曲線，以及質押型 ETF 與流動性質押代幣在費率抽成與退出佇列上的結構權衡。
+                    </p>
+
+                    <section id="key-facts" aria-label="核心定義與量化指標快查卡"
+                        class="bluf-card rounded-2xl border p-5 sm:p-6 mb-4 shadow-sm">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h2 class="domain-accent-label text-xs font-bold uppercase tracking-widest">
+ 核心定義
+ </h2>
+                            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">eth-staking-yield-lst</span>
+                        </div>
+                        <p class="text-sm sm:text-base text-slate-900 dark:text-slate-100 leading-relaxed font-medium mb-4">
+                            以太坊質押殖利率（ETH Staking Yield）是驗證者鎖倉 32 ETH 參與區塊提議、見證投票與交易排序後，從「共識層發行獎勵」與「執行層優先費及 MEV」獲得的原生幣年化收益。流動性質押憑證（Liquid Staking Token, LST，如 stETH、weETH）則將原本不可自由轉讓的質押部位代幣化，讓持幣者在保留質押收益的同時維持二級市場流動性與 DeFi 可組合性。
+                        </p>
+
+                        <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">單一驗證者門檻</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">32 ETH / Validator</dd>
+                            </div>
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">高質押率下毛 APR</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">約 2.4% – 2.6%</dd>
+                            </div>
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">退出佇列錯配風險</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">T+1 ETF vs. 數週解押</dd>
+                            </div>
+                        </dl>
+                    </section>
+
+                    <aside id="ymyl-scope-banner" aria-label="研究範疇與免責提示"
+                        class="ymyl-banner rounded-xl border px-4 py-2.5 text-xs leading-relaxed mt-4 mb-0 flex items-start gap-2">
+                        <span class="font-bold shrink-0">[範疇聲明]</span>
+                        <p class="m-0">本文為區塊鏈共識機制與鏈上收益結構研究，供資產配置與風險分析參考，不構成任何加密資產或基金產品之投資建議。</p>
+                    </aside>
+                </header>
+
+                <!-- Mobile TOC -->
+                <details class="lg:hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 px-4 py-3 mb-6">
+                    <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center justify-between select-none">
+                        <span>頁面目錄</span>
+                        <span class="text-slate-400 text-[11px] font-normal">展開 / 收合</span>
+                    </summary>
+                    <div id="toc-mobile-target" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 text-sm"></div>
+                </details>
+
+                <!-- Article Body -->
+                <article
+                    class="article-body theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-9 prose prose-slate dark:prose-invert max-w-none prose-base sm:prose-lg leading-relaxed prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-5 prose-h3:text-lg prose-h3:mt-7 prose-h3:mb-3 prose-a:text-blue-600 dark:prose-a:text-blue-400">
+
+                    <!-- Section 1 -->
+                    <section class="mb-10">
+                        <h2 id="mechanism" class="not-prose indicator-h2">
+                            <span class="number-circle">1</span>
+                            <span class="title-main">淨殖利率三層漏斗與共識層稀釋數學</span>
+                        </h2>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-6 mb-3">
+                            名目 APR 與實質淨殖利率的落差來源
+                        </h3>
+                        <p>
+                            投資者實際到手的 ETH 質押收益並非單一協議參數，而是依序經過「協議層毛獎勵 → 節點/通道抽成 → 管理費與稅負」三層漏斗。當全網質押比例上升至 36% 以上，協議基礎發行報酬因稀釋公式被壓縮，再加上 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="eth-blob-economics" href="../knowledge/eth-blob-economics.html" title="ETH Blob 經濟學">EIP-4844 Blob 擴容</a> 分流了主網手續費燃燒，執行層小費與 MEV 彈性空間隨之縮小。
+                        </p>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-7 mb-3">
+                            核心量化公式：質押淨報酬率模型
+                        </h3>
+                        <p><strong>1. 協議層毛年化報酬率 (Gross Staking APR)</strong></p>
+                        <div class="overflow-x-auto my-4">
+                            $$\text{APR}_{\text{gross}} \approx \frac{c}{\sqrt{S_{\text{total}}}} + \frac{F_{\text{priority}} + \text{MEV}}{S_{\text{total}}}$$
+                        </div>
+                        <p>
+                            其中 $S_{\text{total}}$ 為全網有效質押 ETH 總量，$c$ 為共識層發行常數，$F_{\text{priority}}$ 為執行層優先費總和。總質押量越大，共識層單幣報酬越低。
+                        </p>
+
+                        <p><strong>2. 通道調整後淨殖利率 (Net Staking Yield)</strong></p>
+                        <div class="overflow-x-auto my-4">
+                            $$\text{Yield}_{\text{net}} = \text{APR}_{\text{gross}} \times (1 - r_{\text{cut}}) - f_{\text{mgmt}} - \lambda_{\text{drag}}$$
+                        </div>
+                        <p>
+                            其中 $r_{\text{cut}}$ 為質押服務商或 ETF 發行商之獎勵抽成（例如質押型 ETF 常見 15%–18% 獎勵抽成），$f_{\text{mgmt}}$ 為年化管理費率（0.12%–0.25%），$\lambda_{\text{drag}}$ 則為未質押現金緩衝比例帶來的稀釋損耗。
+                        </p>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-8 mb-3">
+                            三大質押通道結構對照矩陣
+                        </h3>
+                        <div class="not-prose overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mt-5">
+                            <table class="w-full min-w-[560px] text-left border-collapse theme-bg-card dark:bg-slate-800 text-sm">
+                                <thead class="bg-slate-50 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-700 text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                                    <tr>
+                                        <th class="py-3.5 px-4 font-bold">參與通道</th>
+                                        <th class="py-3.5 px-4 font-bold">費用漏斗結構</th>
+                                        <th class="py-3.5 px-4 font-bold">核心流動性與風險</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">質押型 ETF (如 ETHB / FETH)</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">15%–18% 獎勵抽成 + 管理費</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">券商 T+1 交易，須維護現金緩衝</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">鏈上 LST (如 stETH / weETH)</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">協議層約 10% 獎勵抽成，免資產管理費</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">可抵押複用，面臨智能合約與折價脫鉤風險</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">32 ETH 原生獨立質押</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">零抽成，僅負擔硬體與維運成本</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">無第三方託管風險，受限退出佇列與罰沒風險</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-8 mb-3">
+                            三層收益漏斗與退出佇列錯配傳導圖
+                        </h3>
+                        <figure class="not-prose my-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900/60 p-4 overflow-x-auto">
+                            <svg viewBox="0 0 760 190" class="w-full min-w-[600px] h-auto text-slate-800 dark:text-slate-200" role="img" aria-label="以太坊質押殖利率與退出佇列傳導圖">
+                                <defs>
+                                    <marker id="arrow-eth" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb" />
+                                    </marker>
+                                </defs>
+                                <rect x="15" y="25" width="180" height="54" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#64748b" stroke-width="1.5" />
+                                <text x="105" y="56" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">共識發行 + 優先費/MEV</text>
+
+                                <rect x="15" y="110" width="180" height="54" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#64748b" stroke-width="1.5" />
+                                <text x="105" y="141" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">全網 36%+ 質押稀釋</text>
+
+                                <rect x="280" y="60" width="190" height="70" rx="12" fill="#dbeafe" fill-opacity="0.55" stroke="#2563eb" stroke-width="2" />
+                                <text x="375" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">費率漏斗與憑證化</text>
+                                <text x="375" y="110" text-anchor="middle" font-size="10" fill="#1d4ed8">ETF 抽成 vs. LST 抵押複用</text>
+
+                                <rect x="550" y="25" width="195" height="54" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#16a34a" stroke-width="1.5" />
+                                <text x="647" y="56" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">DeFi 循環收益與流動性</text>
+
+                                <rect x="550" y="110" width="195" height="54" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#dc2626" stroke-width="1.5" />
+                                <text x="647" y="141" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">退出佇列塞車 → 折價脫鉤</text>
+
+                                <line x1="195" y1="52" x2="275" y2="85" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-eth)" />
+                                <line x1="195" y1="137" x2="275" y2="105" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-eth)" />
+                                <line x1="470" y1="85" x2="545" y2="52" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-eth)" />
+                                <line x1="470" y1="105" x2="545" y2="137" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-eth)" />
+                            </svg>
+                            <figcaption class="text-xs text-slate-500 dark:text-slate-400 mt-2 text-center">
+                                當鏈上解押時間遠長於二級市場或 ETF 的贖回承諾，流動性錯配會在去槓桿階段放大 LST 折價與踩踏壓力。
+                            </figcaption>
+                        </figure>
+                    </section>
+
+                    <!-- Section 2 -->
+                    <section class="mb-10">
+                        <h2 id="why-it-matters" class="not-prose indicator-h2">
+                            <span class="number-circle">2</span>
+                            <span class="title-main">實戰配置判準與常見誤區</span>
+                        </h2>
+                        <div class="not-prose grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    與無風險實質利率比較
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    機構評價質押 ETH 時，不應孤立看待名目年化率，而應比較其扣除通膨稀釋與通道費用後的幣本位淨報酬與 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="tokenized-treasuries" href="../knowledge/tokenized-treasuries.html" title="代幣化美債">代幣化美債</a> 實質殖利率的風險溢價差。
+                                </p>
+                            </div>
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    嚴防存續期與流動性錯配
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    把 LST 存入借貸協議疊加循環貸看似推升報酬，實質上承擔了 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="duration-mismatch" href="../knowledge/duration-mismatch.html" title="存續期錯配">存續期與流動性錯配</a> 風險：若借貸利差飆升或退出佇列排滿數週，二級市場 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="liquidity-illusion" href="../knowledge/liquidity-illusion.html" title="流動性幻覺">流動性幻覺</a> 會瞬間瓦解並觸發清算。
+                                </p>
+                            </div>
+                        </div>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-7 mb-3">
+                            實戰盲點與風險檢核
+                        </h3>
+                        <ul>
+                            <li><strong>盲點一：忽略 ETH 計價與美元計價報酬差異</strong>——質押 APR 以 ETH 數量計算，無法對沖 ETH 幣價本身的波動與回撤；高波動熊市中 2.5% 幣本位收益遠不足以覆蓋本金跌幅。</li>
+                            <li><strong>盲點二：低估退出佇列的非線性延遲</strong>——在平靜市況下 LST 可接近 1:1 兌換 ETH，但大量機構同步撤出時，協議每輪 (Epoch) 離場配額上限會讓贖回期拉長至數週（如約 24 天），折價幅度的核心取決於無套利資金之資金成本。</li>
+                        </ul>
+                    </section>
+
+                    <!-- FAQ -->
+                    <section id="faq-section" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80"
+                        aria-labelledby="faq-section-heading">
+                        <h2 id="faq-section-heading" class="indicator-h2 mb-4">
+                            <span class="number-circle">3</span>
+                            <span class="title-main">常見誤區與紅隊檢核</span>
+                        </h2>
+                        <div class="space-y-3">
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors" open>
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">為什麼全網質押比例上升反而會壓低單一 ETH 的毛殖利率？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">以太坊的共識層總發行獎勵與總有效質押量 (Total Effective Balance) 的平方根成正比，因此單一驗證者的年化發行報酬率會隨總質押量平方根倒數遞減。當全網質押率攀升至 36% 以上，即使手續費不變，協議層毛 APR 也會被稀釋至約 2.4% 至 2.6%。</div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors">
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">質押型 ETF 與鏈上 LST (如 stETH、weETH) 最大的結構性差異是什麼？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">質押型 ETF 提供法規託管隔離與券商 T+1 交易便利，但通常收取 15% 至 18% 獎勵抽成加上 0.12% 至 0.25% 管理費；鏈上 LST 則將鎖倉份額代幣化，可在 DeFi 內作為抵押品或流動性再利用，但需承擔智能合約風險、二級市場折價脫鉤風險以及自託管責任。</div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors">
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">遇到極端行情時，LST 二級市場為什麼會出現明顯折價？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">原生解押必須排入以太坊協議層退出佇列 (Exit Queue)，於擁擠時期可能長達數週（如約 24 天）。當槓桿循環貸玩家急需即時換回 ETH 補保證金時，二級市場流動性池的即時拋售會超過套利資金吸收速度，導致 LST 相較底層 ETH 出現暫時性折價。</div>
+                            </details>
+                        </div>
+                    </section>
+
+                    <!-- Hub & Spoke -->
+                    <section id="hub-spoke-links" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="hub-spoke-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            站內深度研報與關聯詞條
+                        </h2>
+
+                        <div class="grid grid-cols-1 gap-3 mb-5">
+                            <a href="../post/eth-etf-staking-vs-onchain-staking-comparison.html"
+                                class="block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+ 深度研報延伸
+ </span>
+                                <span class="text-sm font-bold text-slate-900 dark:text-slate-100 block">
+                                    ETH 質押 ETF vs. 鏈上原生質押比較：18% 抽成、淨殖利率與流動性錯配對決 →
+                                </span>
+                            </a>
+                        </div>
+
+                        <div class="mb-5">
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                                關聯知識詞條（拓撲鄰居）
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <a href="../knowledge/eth-blob-economics.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    ETH Blob 經濟學
+                                </a>
+                                <a href="../knowledge/duration-mismatch.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    存續期錯配
+                                </a>
+                                <a href="../knowledge/liquidity-illusion.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    流動性幻覺
+                                </a>
+                                <a href="../knowledge/tokenized-treasuries.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    代幣化美債
+                                </a>
+                                <a href="../apps/topic-knowledge/topic-knowledge.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold domain-accent-label hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    返回知識百科總覽 →
+                                </a>
+                            </div>
+                        </div>
+
+                        <div id="related-articles-container" class="lg:hidden mt-4"></div>
+                    </section>
+
+                    <!-- References & Author -->
+                    <section id="citations-author" class="not-prose pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="citations-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            權威文獻出處與作者資訊
+                        </h2>
+
+                        <div class="mb-6">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+ 參考文獻與一手資料來源
+ </h3>
+                            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                                <li>
+                                    Ethereum Foundation —
+                                    <a href="https://ethereum.org/en/staking/" target="_blank" rel="noopener noreferrer"
+                                        class="text-blue-600 dark:text-blue-400 hover:underline">
+                                        Ethereum Staking Documentation
+                                    </a>
+                                </li>
+                                <li>
+                                    Wikipedia —
+                                    <a href="https://en.wikipedia.org/wiki/Proof_of_stake" target="_blank" rel="noopener noreferrer"
+                                        class="text-blue-600 dark:text-blue-400 hover:underline">
+                                        Proof of stake
+                                    </a>
+                                </li>
+                                <li>
+                                    Wikipedia —
+                                    <a href="https://en.wikipedia.org/wiki/Ethereum" target="_blank" rel="noopener noreferrer"
+                                        class="text-blue-600 dark:text-blue-400 hover:underline">
+                                        Ethereum
+                                    </a>
+                                </li>
+                            </ol>
+                        </div>
+
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <p class="text-sm font-bold text-slate-900 dark:text-slate-100 m-0">
+                                    作者：<a href="../about.html" class="hover:underline">Mason Yang</a>
+                                </p>
+                                <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 mb-0">
+                                    專注於總體經濟、AI 半導體供應鏈與高壓工作者認知科學研究。
+                                </p>
+                            </div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                                <span>修訂紀錄：</span><time datetime="2026-12-22">2026-12-22</time>
+                            </div>
+                        </div>
+                    </section>
+
+                </article>
+            </div>
+
+            <!-- LEFT TOC -->
+            <aside class="hidden lg:block w-56 xl:w-60 shrink-0 lg:order-1">
+                <div class="toc-sidebar sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+                    <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 px-1">
+                        目錄導覽
+                    </p>
+                    <div id="toc-desktop-host" class="text-sm"></div>
+                    <button id="back-to-top-sidebar"
+                        class="mt-8 hidden w-full text-left text-xs text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors px-1 py-1 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+                        回到頂部
+                    </button>
+                </div>
+            </aside>
+
+            <!-- RIGHT SIDEBAR -->
+            <aside class="hidden lg:block w-72 xl:w-80 shrink-0 lg:order-3">
+                <div class="sticky top-24 space-y-5">
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+                            <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                                實體資訊卡
+                            </p>
+                        </div>
+                        <dl class="divide-y divide-slate-100 dark:divide-slate-700 text-xs">
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">領域標籤</dt>
+                                <dd class="font-medium text-slate-800 dark:text-slate-200">加密資產與鏈上生態 (Web3)</dd>
+                            </div>
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">核心指標</dt>
+                                <dd class="font-mono font-medium text-slate-800 dark:text-slate-200">Net APR / Exit Queue</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-4 space-y-3">
+                        <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                            母文深度研報 CTA
+                        </p>
+                        <a href="../post/eth-etf-staking-vs-onchain-staking-comparison.html"
+                            class="block w-full text-center px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors">
+                            閱讀 ETH 質押 ETF 對決 →
+                        </a>
+                        <div id="related-knowledge-sidebar-host" class="pt-2 border-t border-slate-100 dark:border-slate-700"></div>
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer Host -->
+    <div id="footer-host"></div>
+
+    <!-- Back to Top Button -->
+    <button id="back-to-top"
+        class="fixed bottom-8 right-8 z-50 bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-full shadow-lg transition-all duration-300 translate-y-20 opacity-0 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+        aria-label="回到頂部">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+    </button>
+
+    <!-- Scripts -->
+    <script src="../assets/js/core/core-header.js"></script>
+    <script src="../assets/js/core/core-footer.js"></script>
+    <script src="../assets/js/core/core-taxonomy.js"></script>
+    <script src="../assets/js/data/core-articles-data.js"></script>
+    <script src="../assets/js/data/core-articles-repository.js"></script>
+    <script src="../assets/js/data/app-knowledge-data.js"></script>
+    <script src="../assets/js/ui/ui-toc-responsive.js"></script>
+    <script src="../assets/js/ui/ui-toc-desktop.js"></script>
+    <script src="../assets/js/widgets/algo-article-recommender.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles-styles.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles.js"></script>
+    <script src="../assets/js/components/smart-math-renderer.js"></script>
+    <script src="../assets/js/widgets/widget-knowledge-tooltip.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            new HeaderComponent().setHomeUrl('../index.html').init();
+            new FooterComponent().init();
+
+            if (typeof ArticleTOC !== 'undefined') { new ArticleTOC().init(); }
+            if (window.ResponsiveTocComponent) { new ResponsiveTocComponent().init(); }
+
+            const progressBar = document.getElementById('scroll-progress-bar');
+            const bttBtn = document.getElementById('back-to-top');
+            const bttSidebarBtn = document.getElementById('back-to-top-sidebar');
+
+            let _scrollRafPending = false;
+            window.addEventListener('scroll', () => {
+                if (_scrollRafPending) return;
+                _scrollRafPending = true;
+                window.requestAnimationFrame(() => {
+                    _scrollRafPending = false;
+                    const winScroll = document.documentElement.scrollTop;
+                    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    if (progressBar) {
+                        progressBar.style.transform = `scaleX(${height > 0 ? Math.min(1, Math.max(0, winScroll / height)) : 0})`;
+                    }
+                    const isScrolled = winScroll > 500;
+                    if (bttBtn) {
+                        bttBtn.classList.toggle('translate-y-20', !isScrolled);
+                        bttBtn.classList.toggle('opacity-0', !isScrolled);
+                        bttBtn.classList.toggle('translate-y-0', isScrolled);
+                        bttBtn.classList.toggle('opacity-100', isScrolled);
+                    }
+                    if (bttSidebarBtn) {
+                        bttSidebarBtn.classList.toggle('hidden', !isScrolled);
+                    }
+                });
+            }, { passive: true });
+
+            [bttBtn, bttSidebarBtn].forEach(btn => {
+                if (btn) btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+            });
+
+            const knowledgeId = document.body.dataset.knowledgeId;
+            if (knowledgeId && window.RelatedArticlesComponent) {
+                const repo = window.CoreKnowledgeRepository;
+                const item = repo ? repo.getById(knowledgeId) : null;
+                const entityName = item ? item.title : '';
+
+                if (entityName) {
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-knowledge-sidebar-host')
+                        .setEntityName(entityName)
+                        .setLayout('list')
+                        .setLimit(5)
+                        .setShowHeader(false)
+                        .init();
+
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-articles-container')
+                        .setEntityName(entityName)
+                        .setLayout('grid')
+                        .setLimit(3)
+                        .setShowHeader(true)
+                        .init();
+                }
+            }
+        });
+    </script>
+
+</body>
+
+</html>

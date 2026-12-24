@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script>
+        if (window.location.hostname === "masonyang-blog.github.io") {
+            const gtagScript = document.createElement("script");
+            gtagScript.async = true;
+            gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-4RKTYWVLXN";
+            document.head.appendChild(gtagScript);
+
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            gtag("js", new Date());
+            gtag("config", "G-4RKTYWVLXN");
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/brand/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/brand/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+    <title>什麼是風險平價配置 (Risk Parity)？等風險貢獻與槓桿再平衡模型</title>
+    <meta property="og:title" content="什麼是風險平價配置 (Risk Parity)？等風險貢獻與槓桿再平衡模型" />
+    <meta property="og:description" content="風險平價配置 (Risk Parity) 是一種以「等邊際風險貢獻」取代傳統「資金市值權重」的資產配置框架；透過依各類資產波動率倒數分配權重，並對低波動防禦資產適度施加槓桿，消除傳統 60/40 股債組合高度集中於股市單一風險的結構失衡。" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://masonyang-blog.github.io/knowledge/risk-parity-allocation.html" />
+    <meta name="twitter:title" content="什麼是風險平價配置 (Risk Parity)？等風險貢獻與槓桿再平衡模型" />
+    <meta name="description"
+        content="風險平價配置 (Risk Parity) 是一種以「等邊際風險貢獻」取代傳統「資金市值權重」的資產配置框架；透過依各類資產波動率倒數分配權重，並對低波動防禦資產適度施加槓桿，消除傳統 60/40 股債組合高度集中於股市單一風險的結構失衡。">
+    <meta name="keywords" content="風險平價, Risk Parity, 全天候策略, 等風險貢獻, 資產配置, 60/40 股債組合, 波動率目標化, 知識百科">
+    <meta name="category" content="knowledge">
+    <meta name="topic" content="topic-strategies-tools">
+    <meta name="tags" content="risk, risk-parity, allocation, portfolio">
+    <link rel="canonical" href="https://masonyang-blog.github.io/knowledge/risk-parity-allocation.html">
+
+    <!-- Theme Core (Must be first to prevent FOUC) -->
+    <script src="../assets/js/core/core-theme.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#15202e' }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+
+    <!-- Custom Styles (Zero-Build Relative Paths) -->
+    <link rel="stylesheet" href="../assets/css/custom-tokens.css">
+    <link rel="stylesheet" href="../assets/css/custom-typography.css">
+    <link rel="stylesheet" href="../assets/css/custom-layout.css">
+    <link rel="stylesheet" href="../assets/css/custom-components.css">
+    <link rel="stylesheet" href="../assets/css/custom-article.css">
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        html { scroll-behavior: smooth; }
+        h2[id], h3[id], section[id] { scroll-margin-top: 6rem; }
+        .toc-sidebar::-webkit-scrollbar { width: 4px; }
+        .toc-sidebar::-webkit-scrollbar-track { background: transparent; }
+        .toc-sidebar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 2px; }
+        body[data-domain="finance"] {
+            --domain-badge-bg: #dbeafe;
+            --domain-badge-fg: #1d4ed8;
+            --domain-card-bg: rgba(239, 246, 255, 0.7);
+            --domain-card-border: rgba(147, 197, 253, 0.85);
+            --domain-accent-text: #1d4ed8;
+            --domain-ymyl-bg: #f8fafc;
+            --domain-ymyl-border: #e2e8f0;
+            --domain-ymyl-fg: #475569;
+        }
+        html.dark body[data-domain="finance"] {
+            --domain-badge-bg: rgba(30, 58, 138, 0.45);
+            --domain-badge-fg: #93c5fd;
+            --domain-card-bg: rgba(15, 23, 42, 0.7);
+            --domain-card-border: rgba(30, 64, 175, 0.65);
+            --domain-accent-text: #60a5fa;
+            --domain-ymyl-bg: rgba(15, 23, 42, 0.55);
+            --domain-ymyl-border: #334155;
+            --domain-ymyl-fg: #94a3b8;
+        }
+        .domain-pill { background-color: var(--domain-badge-bg); color: var(--domain-badge-fg); }
+        .bluf-card { background-color: var(--domain-card-bg); border-color: var(--domain-card-border); }
+        .domain-accent-label { color: var(--domain-accent-text); }
+        .ymyl-banner { background-color: var(--domain-ymyl-bg); border-color: var(--domain-ymyl-border); color: var(--domain-ymyl-fg); }
+    </style>
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "TechArticle",
+        "DefinedTerm"
+      ],
+      "@id": "https://masonyang-blog.github.io/knowledge/risk-parity-allocation.html#article",
+      "isPartOf": {
+        "@id": "https://masonyang-blog.github.io/#website"
+      },
+      "author": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "publisher": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "headline": "風險平價配置 (Risk Parity)",
+      "name": "風險平價配置",
+      "alternateName": "Risk Parity",
+      "termCode": "risk-parity-allocation",
+      "description": "以等風險貢獻 (ERC) 取代傳統資金比例的資產配置方法，透過波動率倒數加權與安全資產槓桿化平衡四大宏觀象限曝險。",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html#glossary",
+        "name": "Mason Yang Blog 跨領域知識百科",
+        "url": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+      },
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://masonyang-blog.github.io/knowledge/risk-parity-allocation.html"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Risk parity",
+          "sameAs": "https://en.wikipedia.org/wiki/Risk_parity"
+        },
+        {
+          "@type": "Thing",
+          "name": "Modern portfolio theory",
+          "sameAs": "https://en.wikipedia.org/wiki/Modern_portfolio_theory"
+        }
+      ],
+      "mentions": [
+        {
+          "@type": "Thing",
+          "name": "Volatility (finance)",
+          "sameAs": "https://en.wikipedia.org/wiki/Volatility_(finance)"
+        }
+      ],
+      "citation": [
+        {
+          "@type": "Article",
+          "name": "凱利公式 vs. 風險平價倉位管理｜複利最大化與均衡邊界",
+          "url": "https://masonyang-blog.github.io/post/kelly-criterion-vs-risk-parity-position-sizing.html"
+        },
+        {
+          "@type": "WebPage",
+          "name": "Risk parity — Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Risk_parity"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://masonyang-blog.github.io/knowledge/risk-parity-allocation.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "傳統 60/40 股債組合為什麼表面分散、實際上卻高度集中於股票風險？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "因為股票的年化波動率（約 15%–20%）通常是長期公債（約 5%–7%）的三倍以上。在 60% 股票與 40% 債券的資金比例下，計算各資產對組合總變異數的貢獻度後，會發現超過 85% 至 90% 的組合波動風險都來自股票單邊暴漲暴跌。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "風險平價為什麼常常需要對債券部位使用槓桿？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "若僅按波動率倒數配置而不加槓桿，低波動公債將佔據絕大多數資金，使整個組合的預期報酬率過低無法滿足機構目標。風險平價透過以低利率回購或國債期貨對防禦資產適度施加槓桿，在維持各類資產風險貢獻相等的前提下，將組合總波動率與長期報酬推升至目標水準。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "風險平價策略在什麼宏觀體制下會遭遇最大回撤？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "當經濟出現「停滯性通膨」或「央行激進鷹派升息導致股債相關性由負轉正」時（如實質利率飆升與流動性同時抽離），股票與長天期公債會同步下跌，此時債券端施加的槓桿不僅失去避險緩衝，反而放大組合淨值回撤並觸發波動率目標化強制降倉。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://masonyang-blog.github.io/#author",
+      "name": "Mason Yang",
+      "url": "https://masonyang-blog.github.io/about.html",
+      "jobTitle": "Independent Researcher",
+      "description": "專注於總體經濟、AI 半導體供應鏈與高壓工作者認知科學研究。",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://masonyang-blog.github.io/logo.png"
+      },
+      "sameAs": [
+        "https://x.com/MasonYang16"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://masonyang-blog.github.io/#website",
+      "url": "https://masonyang-blog.github.io",
+      "name": "Mason Yang Blog"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://masonyang-blog.github.io/knowledge/risk-parity-allocation.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首頁",
+          "item": "https://masonyang-blog.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "知識百科",
+          "item": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "風險平價配置 (Risk Parity)",
+          "item": "https://masonyang-blog.github.io/knowledge/risk-parity-allocation.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+
+<body class="theme-bg-body text-slate-800 dark:bg-slate-900 dark:text-slate-200"
+    data-knowledge-id="risk-parity-allocation"
+    data-domain="finance">
+
+    <!-- Scroll Progress Bar -->
+    <div id="scroll-progress-container" class="fixed top-0 left-0 w-full h-0.5 bg-transparent z-[60]">
+        <div id="scroll-progress-bar"
+            class="h-full bg-blue-500 w-full origin-left scale-x-0 transition-transform duration-150 ease-out"></div>
+    </div>
+
+    <!-- Header Host -->
+    <div id="header-host"></div>
+
+    <!-- MAIN -->
+    <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+            <!-- CENTER COLUMN -->
+            <div class="flex-1 min-w-0 lg:order-2">
+
+                <!-- 區塊 1：麵包屑 -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <nav aria-label="Breadcrumb" class="flex text-sm text-slate-500 dark:text-slate-400 mb-6">
+<ol class="flex items-center space-x-1.5 flex-wrap">
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../index.html">首頁</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../apps/topic-knowledge/topic-knowledge.html">知識百科</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li aria-current="page" class="font-medium text-slate-900 dark:text-slate-100 truncate max-w-[180px]">風險平價配置 (Risk Parity)</li>
+</ol>
+</nav>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="domain-pill px-2.5 py-1 rounded-full text-xs font-bold tracking-wide">
+                            風險管理 / 資產配置
+                        </span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">
+                            最後更新：<time datetime="2026-12-22">2026-12-22</time>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Hero + BLUF + YMYL -->
+                <header id="article-hero"
+                    class="theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-10 mb-6">
+                    <h1 class="text-2xl sm:text-3xl xl:text-4xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight leading-tight mb-3 font-noto">
+                        風險平價配置 (Risk Parity)
+                    </h1>
+                    <p class="text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                        橋水全天候策略的底層引擎：擺脫傳統 60/40 股債組合 90% 風險集中於股市的假分散幻覺，改以等邊際風險貢獻建構跨週期防線。
+                    </p>
+
+                    <section id="key-facts" aria-label="核心定義與量化指標快查卡"
+                        class="bluf-card rounded-2xl border p-5 sm:p-6 mb-4 shadow-sm">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h2 class="domain-accent-label text-xs font-bold uppercase tracking-widest">
+ 核心定義
+ </h2>
+                            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">risk-parity-allocation</span>
+                        </div>
+                        <p class="text-sm sm:text-base text-slate-900 dark:text-slate-100 leading-relaxed font-medium mb-4">
+                            風險平價（Risk Parity）是一種以「風險預算均等」而非「資金比例均等」為目標的投資組合建構模型。核心邏輯是依各類資產（股票、名目公債、抗通膨債 TIPS、大宗商品）的波動率倒數進行加權，確保每類資產對組合總波動率的邊際貢獻相等，不需精準預測未來宏觀景氣即可穿越通膨、通縮、繁榮與衰退四種體制。
+                        </p>
+
+                        <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">核心均衡條件</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">等風險貢獻 (ERC)</dd>
+                            </div>
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">與凱利公式互補</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">無預測防禦 vs. 勝率進攻</dd>
+                            </div>
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">最大結構脆弱點</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">股債正相關・融資成本飆升</dd>
+                            </div>
+                        </dl>
+                    </section>
+
+                    <aside id="ymyl-scope-banner" aria-label="研究範疇與免責提示"
+                        class="ymyl-banner rounded-xl border px-4 py-2.5 text-xs leading-relaxed mt-4 mb-0 flex items-start gap-2">
+                        <span class="font-bold shrink-0">[範疇聲明]</span>
+                        <p class="m-0">本文為現代投資組合理論與風險預算模型解析，僅供機構資產配置研究參考，不構成個人投資建議。</p>
+                    </aside>
+                </header>
+
+                <!-- Mobile TOC -->
+                <details class="lg:hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 px-4 py-3 mb-6">
+                    <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center justify-between select-none">
+                        <span>頁面目錄</span>
+                        <span class="text-slate-400 text-[11px] font-normal">展開 / 收合</span>
+                    </summary>
+                    <div id="toc-mobile-target" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 text-sm"></div>
+                </details>
+
+                <!-- Article Body -->
+                <article
+                    class="article-body theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-9 prose prose-slate dark:prose-invert max-w-none prose-base sm:prose-lg leading-relaxed prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-5 prose-h3:text-lg prose-h3:mt-7 prose-h3:mb-3 prose-a:text-blue-600 dark:prose-a:text-blue-400">
+
+                    <!-- 區塊 5：核心機制與量化公式 -->
+                    <section class="mb-10">
+                        <h2 id="mechanism" class="not-prose indicator-h2">
+                            <span class="number-circle">1</span>
+                            <span class="title-main">等風險貢獻公式 (ERC) 與波動率倒數權重推導</span>
+                        </h2>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-6 mb-3">
+                            為什麼 60/40 組合不是真正的分散？
+                        </h3>
+                        <p>
+                            在傳統「60% 股票 / 40% 公債」組合中，股票年化波動率約為 18%，長期公債僅約 6%。依變異數貢獻計算，股票對組合總風險的佔比高達 90% 以上，一旦股市步入熊市，債券部位根本無法完全對沖淨值重挫。風險平價透過重設權重，讓低波動資產與高波動資產承擔等量的波動貢獻。
+                        </p>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-7 mb-3">
+                            核心風險貢獻公式
+                        </h3>
+                        <p><strong>1. 資產邊際風險貢獻與等風險貢獻 (ERC) 條件</strong></p>
+                        <div class="overflow-x-auto my-4">
+                            $$\text{RC}_i = w_i \cdot \frac{(\Sigma w)_i}{\sqrt{w^\top \Sigma w}}, \quad \text{目標：}\text{RC}_1 = \text{RC}_2 = \dots = \text{RC}_N = \frac{\sigma_p}{N}$$
+                        </div>
+                        <p>
+                            其中 $\Sigma$ 為資產共變異數矩陣，$w_i$ 為資產 $i$ 權重。若簡化忽略跨資產相關性（Naive Risk Parity），權重直接正比於各自波動率倒數：
+                        </p>
+                        <div class="overflow-x-auto my-4">
+                            $$w_i = \frac{1 / \sigma_i}{\sum_{j=1}^{N} 1 / \sigma_j}$$
+                        </div>
+                        <p>
+                            <strong>簡化代入試算</strong>：若僅配置股票（$\sigma_E = 18\%$）與公債（$\sigma_B = 6\%$），依波動率倒數分配，公債資金權重須達 $\frac{1/6}{1/18 + 1/6} = 75\%$、股票佔 25%；再將此無槓桿組合（總波動約 5%）放大約 2× 槓桿至 10% 目標波動，即形成 50% 股票 + 150% 公債之機構風險平價原型。
+                        </p>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-8 mb-3">
+                            宏觀四象限資產配置對應矩陣
+                        </h3>
+                        <div class="not-prose overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mt-5">
+                            <table class="w-full min-w-[560px] text-left border-collapse theme-bg-card dark:bg-slate-800 text-sm">
+                                <thead class="bg-slate-50 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-700 text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                                    <tr>
+                                        <th class="py-3.5 px-4 font-bold">宏觀體制象限</th>
+                                        <th class="py-3.5 px-4 font-bold">核心驅動因子</th>
+                                        <th class="py-3.5 px-4 font-bold">受惠對應資產類別</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">經濟成長超預期</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">企業盈餘擴張、風險溢酬收斂</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">全球股票、企業信用債、大宗商品</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">經濟衰退低於預期</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">央行降息寬鬆、避險買盤湧入</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">長天期名目國債（高存續期久期）</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-amber-700 dark:text-amber-400">通膨升溫超預期</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">供給衝擊、實質購買力稀釋</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">大宗商品、黃金、抗通膨債券 (TIPS)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-8 mb-3">
+                            風險平價與系統去槓桿傳導機制
+                        </h3>
+                        <figure class="not-prose my-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900/60 p-4 overflow-x-auto">
+                            <svg viewBox="0 0 760 200" class="w-full min-w-[600px] h-auto text-slate-800 dark:text-slate-200" role="img" aria-label="風險平價動態波動再平衡傳導圖">
+                                <defs>
+                                    <marker id="arrow-rp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb" />
+                                    </marker>
+                                </defs>
+                                <rect x="15" y="25" width="185" height="54" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#64748b" stroke-width="1.5" />
+                                <text x="107" y="56" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">跨資產波動率倒數配權</text>
+
+                                <rect x="15" y="115" width="185" height="54" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#64748b" stroke-width="1.5" />
+                                <text x="107" y="146" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">短端融資槓桿疊加</text>
+
+                                <rect x="280" y="65" width="190" height="70" rx="12" fill="#dbeafe" fill-opacity="0.55" stroke="#2563eb" stroke-width="2" />
+                                <text x="375" y="95" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">等風險貢獻平衡</text>
+                                <text x="375" y="115" text-anchor="middle" font-size="10" fill="#1d4ed8">追蹤目標波動率上限</text>
+
+                                <rect x="550" y="25" width="195" height="54" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#16a34a" stroke-width="1.5" />
+                                <text x="647" y="56" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">低波動常態 ➔ 提升夏普</text>
+
+                                <rect x="550" y="115" width="195" height="54" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#dc2626" stroke-width="1.5" />
+                                <text x="647" y="146" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">波動飆升 ➔ 自動降倉砍單</text>
+
+                                <line x1="200" y1="52" x2="275" y2="88" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-rp)" />
+                                <line x1="200" y1="142" x2="275" y2="112" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-rp)" />
+                                <line x1="470" y1="88" x2="545" y2="52" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-rp)" />
+                                <line x1="470" y1="112" x2="545" y2="142" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-rp)" />
+                            </svg>
+                            <figcaption class="text-xs text-slate-500 dark:text-slate-400 mt-2 text-center">
+                                風險平價在平穩期提供優異的風險調整報酬，但在波動率急劇飆升時會依機制同步減倉，成為市場順週期去槓桿賣壓來源之一。
+                            </figcaption>
+                        </figure>
+                    </section>
+
+                    <!-- 區塊 6：實戰追蹤與誤區 -->
+                    <section class="mb-10">
+                        <h2 id="why-it-matters" class="not-prose indicator-h2">
+                            <span class="number-circle">2</span>
+                            <span class="title-main">實戰倉位比較與極端體制失效風險</span>
+                        </h2>
+                        <div class="not-prose grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    風險平價 vs. 凱利公式的互補分工
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="kelly-criterion" href="../knowledge/kelly-criterion.html" title="凱利公式">凱利公式</a> 假設你已精準掌握勝率與賠率優勢，適合用於主動交易的單筆進攻倉位；風險平價則刻意承認「無法精準預測未來宏觀拐點」，透過均衡防禦追求極致的組合 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="sharpe-sortino-ratio" href="../knowledge/sharpe-sortino-ratio.html" title="夏普比率">夏普比率</a> 與長期生存率。
+                                </p>
+                            </div>
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    實質利率錨與現金流倒掛壓力
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    風險平價大量依賴槓桿持有長債與抗通膨債，當 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="tips-real-yield" href="../knowledge/tips-real-yield.html" title="抗通膨債實質殖利率">TIPS 實質殖利率</a> 快速拉升且短端融資利率高於長債票息（殖利率曲線倒掛）時，槓桿持債會產生負利差（Negative Carry），同時引爆股債雙殺。
+                                </p>
+                            </div>
+                        </div>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-7 mb-3">
+                            實戰盲點與系統性反噬
+                        </h3>
+                        <ul>
+                            <li><strong>盲點一：波動率目標化（Vol Targeting）造成的順週期踩踏</strong>——當市場因 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="yen-carry-trade" href="../knowledge/yen-carry-trade.html" title="日圓套息交易">日圓套息平倉</a> 或流動性危機導致波動率驟升時，風險平價基金必須同步拋售股債降槓桿，反而成為加劇市場急跌的被動賣壓。</li>
+                            <li><strong>盲點二：把「低波動」當成「零違約/零流動性風險」</strong>——若將私募信貸或低流動性資產誤納入低波動分母而過度配權，危機時將面臨無法變現的 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="cross-asset-contagion" href="../knowledge/cross-asset-contagion.html" title="跨資產連鎖反應">跨資產傳染</a> 重擊。</li>
+                        </ul>
+                    </section>
+
+                    <!-- FAQ -->
+                    <section id="faq-section" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80"
+                        aria-labelledby="faq-section-heading">
+                        <h2 id="faq-section-heading" class="indicator-h2 mb-4">
+                            <span class="number-circle">3</span>
+                            <span class="title-main">常見誤區與紅隊檢核</span>
+                        </h2>
+                        <div class="space-y-3">
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors" open>
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">傳統 60/40 股債組合為什麼表面分散、實際上卻高度集中於股票風險？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">因為股票的年化波動率（約 15%–20%）通常是長期公債（約 5%–7%）的三倍以上。在 60% 股票與 40% 債券的資金比例下，計算各資產對組合總變異數的貢獻度後，會發現超過 85% 至 90% 的組合波動風險都來自股票單邊暴漲暴跌。</div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors">
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">風險平價為什麼常常需要對債券部位使用槓桿？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">若僅按波動率倒數配置而不加槓桿，低波動公債將佔據絕大多數資金，使整個組合的預期報酬率過低無法滿足機構目標。風險平價透過以低利率回購或國債期貨對防禦資產適度施加槓桿，在維持各類資產風險貢獻相等的前提下，將組合總波動率與長期報酬推升至目標水準。</div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors">
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">風險平價策略在什麼宏觀體制下會遭遇最大回撤？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">當經濟出現「停滯性通膨」或「央行激進鷹派升息導致股債相關性由負轉正」時（如實質利率飆升與流動性同時抽離），股票與長天期公債會同步下跌，此時債券端施加的槓桿不僅失去避險緩衝，反而放大組合淨值回撤並觸發波動率目標化強制降倉。</div>
+                            </details>
+                        </div>
+                    </section>
+
+                    <!-- Hub & Spoke -->
+                    <section id="hub-spoke-links" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="hub-spoke-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            站內深度研報與關聯詞條
+                        </h2>
+
+                        <div class="grid grid-cols-1 gap-3 mb-5">
+                            <a href="../post/kelly-criterion-vs-risk-parity-position-sizing.html"
+                                class="block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+ 深度研報延伸
+ </span>
+                                <span class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 block">
+                                    凱利公式 vs. 風險平價倉位管理比較：複利最大化與均衡邊界 →
+                                </span>
+                            </a>
+                        </div>
+
+                        <div class="mb-5">
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                                關聯知識詞條（拓撲鄰居）
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <a href="../knowledge/kelly-criterion.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    凱利公式
+                                </a>
+                                <a href="../knowledge/sharpe-sortino-ratio.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    夏普與索提諾比率
+                                </a>
+                                <a href="../knowledge/tips-real-yield.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    TIPS 實質殖利率
+                                </a>
+                                <a href="../knowledge/yen-carry-trade.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    日圓套息交易
+                                </a>
+                                <a href="../knowledge/cross-asset-contagion.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    跨資產連鎖反應
+                                </a>
+                                <a href="../apps/topic-knowledge/topic-knowledge.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold domain-accent-label hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    返回知識百科總覽 →
+                                </a>
+                            </div>
+                        </div>
+
+                        <div id="related-articles-container" class="lg:hidden mt-4"></div>
+                    </section>
+
+                    <!-- References & Author -->
+                    <section id="citations-author" class="not-prose pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="citations-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            權威文獻出處與作者資訊
+                        </h2>
+
+                        <div class="mb-6">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+ 參考文獻與一手資料來源
+ </h3>
+                            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                                <li>
+                                    Wikipedia —
+                                    <a href="https://en.wikipedia.org/wiki/Risk_parity" target="_blank" rel="noopener noreferrer"
+                                        class="text-blue-600 dark:text-blue-400 hover:underline">
+                                        Risk parity
+                                    </a>
+                                </li>
+                                <li>
+                                    Edward Qian (2005), <em>Risk Parity Portfolios: Efficient Portfolios Through True Diversification</em>, PanAgora Asset Management.
+                                </li>
+                                <li>
+                                    Bridgewater Associates, <em>The All Weather Story</em> — Asset Allocation by Environmental Biases.
+                                </li>
+                            </ol>
+                        </div>
+
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <p class="text-sm font-bold text-slate-900 dark:text-slate-100 m-0">
+                                    作者：<a href="../about.html" class="hover:underline">Mason Yang</a>
+                                </p>
+                                <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 mb-0">
+                                    專注於總體經濟、AI 半導體供應鏈與高壓工作者認知科學研究。
+                                </p>
+                            </div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                                <span>修訂紀錄：</span><time datetime="2026-12-22">2026-12-22</time>
+                            </div>
+                        </div>
+                    </section>
+
+                </article>
+            </div>
+
+            <!-- LEFT TOC -->
+            <aside class="hidden lg:block w-56 xl:w-60 shrink-0 lg:order-1">
+                <div class="toc-sidebar sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+                    <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 px-1">
+                        目錄導覽
+                    </p>
+                    <div id="toc-desktop-host" class="text-sm"></div>
+                    <button id="back-to-top-sidebar"
+                        class="mt-8 hidden w-full text-left text-xs text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors px-1 py-1 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+                        回到頂部
+                    </button>
+                </div>
+            </aside>
+
+            <!-- RIGHT SIDEBAR -->
+            <aside class="hidden lg:block w-72 xl:w-80 shrink-0 lg:order-3">
+                <div class="sticky top-24 space-y-5">
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+                            <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                                實體資訊卡
+                            </p>
+                        </div>
+                        <dl class="divide-y divide-slate-100 dark:divide-slate-700 text-xs">
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">領域標籤</dt>
+                                <dd class="font-medium text-slate-800 dark:text-slate-200">風險管理 (Risk)</dd>
+                            </div>
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">核心模型</dt>
+                                <dd class="font-mono font-medium text-slate-800 dark:text-slate-200">ERC / 1/σ Weighting</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-4 space-y-3">
+                        <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                            閱讀母文 CTA
+                        </p>
+                        <a href="../post/kelly-criterion-vs-risk-parity-position-sizing.html"
+                            class="block w-full text-center px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors">
+                            前往凱利 vs. 風險平價比較 →
+                        </a>
+                        <div id="related-knowledge-sidebar-host" class="pt-2 border-t border-slate-100 dark:border-slate-700"></div>
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer Host -->
+    <div id="footer-host"></div>
+
+    <!-- Back to Top Button -->
+    <button id="back-to-top"
+        class="fixed bottom-8 right-8 z-50 bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-full shadow-lg transition-all duration-300 translate-y-20 opacity-0 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+        aria-label="回到頂部">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+    </button>
+
+    <!-- Scripts -->
+    <script src="../assets/js/core/core-header.js"></script>
+    <script src="../assets/js/core/core-footer.js"></script>
+    <script src="../assets/js/core/core-taxonomy.js"></script>
+    <script src="../assets/js/data/core-articles-data.js"></script>
+    <script src="../assets/js/data/core-articles-repository.js"></script>
+    <script src="../assets/js/data/app-knowledge-data.js"></script>
+    <script src="../assets/js/ui/ui-toc-responsive.js"></script>
+    <script src="../assets/js/ui/ui-toc-desktop.js"></script>
+    <script src="../assets/js/widgets/algo-article-recommender.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles-styles.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles.js"></script>
+    <script src="../assets/js/components/smart-math-renderer.js"></script>
+    <script src="../assets/js/widgets/widget-knowledge-tooltip.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            new HeaderComponent().setHomeUrl('../index.html').init();
+            new FooterComponent().init();
+
+            if (typeof ArticleTOC !== 'undefined') { new ArticleTOC().init(); }
+            if (window.ResponsiveTocComponent) { new ResponsiveTocComponent().init(); }
+
+            const progressBar = document.getElementById('scroll-progress-bar');
+            const bttBtn = document.getElementById('back-to-top');
+            const bttSidebarBtn = document.getElementById('back-to-top-sidebar');
+
+            let _scrollRafPending = false;
+            window.addEventListener('scroll', () => {
+                if (_scrollRafPending) return;
+                _scrollRafPending = true;
+                window.requestAnimationFrame(() => {
+                    _scrollRafPending = false;
+                    const winScroll = document.documentElement.scrollTop;
+                    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    if (progressBar) {
+                        progressBar.style.transform = `scaleX(${height > 0 ? Math.min(1, Math.max(0, winScroll / height)) : 0})`;
+                    }
+                    const isScrolled = winScroll > 500;
+                    if (bttBtn) {
+                        bttBtn.classList.toggle('translate-y-20', !isScrolled);
+                        bttBtn.classList.toggle('opacity-0', !isScrolled);
+                        bttBtn.classList.toggle('translate-y-0', isScrolled);
+                        bttBtn.classList.toggle('opacity-100', isScrolled);
+                    }
+                    if (bttSidebarBtn) {
+                        bttSidebarBtn.classList.toggle('hidden', !isScrolled);
+                    }
+                });
+            }, { passive: true });
+
+            [bttBtn, bttSidebarBtn].forEach(btn => {
+                if (btn) btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+            });
+
+            const knowledgeId = document.body.dataset.knowledgeId;
+            if (knowledgeId && window.RelatedArticlesComponent) {
+                const repo = window.CoreKnowledgeRepository;
+                const item = repo ? repo.getById(knowledgeId) : null;
+                const entityName = item ? item.title : '';
+
+                if (entityName) {
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-knowledge-sidebar-host')
+                        .setEntityName(entityName)
+                        .setLayout('list')
+                        .setLimit(5)
+                        .setShowHeader(false)
+                        .init();
+
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-articles-container')
+                        .setEntityName(entityName)
+                        .setLayout('grid')
+                        .setLimit(3)
+                        .setShowHeader(true)
+                        .init();
+                }
+            }
+        });
+    </script>
+
+</body>
+
+</html>

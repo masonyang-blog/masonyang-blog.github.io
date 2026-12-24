@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script>
+        if (window.location.hostname === "masonyang-blog.github.io") {
+            const gtagScript = document.createElement("script");
+            gtagScript.async = true;
+            gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-4RKTYWVLXN";
+            document.head.appendChild(gtagScript);
+
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            gtag("js", new Date());
+            gtag("config", "G-4RKTYWVLXN");
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/brand/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/brand/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+    <!--
+        ==========================================================================
+        [SEO & AEO] L2 ATOMIC KNOWLEDGE TEMPLATE (雙受眾 8 區塊黃金模板)
+        ==========================================================================
+    -->
+    <title>什麼是 Blob 經濟學 (Blob Economics)？以太坊 L2 價值捕獲</title>
+    <meta property="og:title" content="什麼是 Blob 經濟學 (Blob Economics)？以太坊 L2 價值捕獲"/>
+    <meta property="og:description" content="Blob 經濟學（EIP-4844）將以太坊 L2 數據可用性從 L1 執行 Gas 空間拆分為獨立雙軌定價市場，使 Rollup 交易佔比躍升至 98.5% 並將主網均費壓低 99% 至 $0.097，同時讓 ETH 銷毀隨 Blob 利用率波動，重構以太坊從零售燃料轉向 L1 結算租金的價值捕獲邏輯。"/>
+    <meta property="og:type" content="article"/>
+    <meta property="og:url" content="https://masonyang-blog.github.io/knowledge/eth-blob-economics.html"/>
+    <meta name="twitter:title" content="什麼是 Blob 經濟學 (Blob Economics)？以太坊 L2 價值捕獲"/>
+    <meta name="description"
+        content="Blob 經濟學（EIP-4844）將以太坊 L2 數據可用性從 L1 執行 Gas 空間拆分為獨立雙軌定價市場，使 Rollup 交易佔比躍升至 98.5% 並將主網均費壓低 99% 至 $0.097，同時讓 ETH 銷毀隨 Blob 利用率波動，重構以太坊從零售燃料轉向 L1 結算租金的價值捕獲邏輯。">
+    <meta name="keywords" content="Blob 經濟學, EIP-4844, Blob Economics, L2 吸血效應, 以太坊 L1 結算租金, EIP-1559 銷毀, Glamsterdam, eth, crypto, 知識百科">
+    <meta name="category" content="knowledge">
+    <meta name="topic" content="topic-crypto-web3">
+    <meta name="tags" content="eth, crypto, scaling">
+    <link rel="canonical" href="https://masonyang-blog.github.io/knowledge/eth-blob-economics.html">
+
+    <!-- Theme Core (Must be first to prevent FOUC) -->
+    <script src="../assets/js/core/core-theme.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#15202e' }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+
+    <!-- Custom Styles (Zero-Build Relative Paths) -->
+    <link rel="stylesheet" href="../assets/css/custom-tokens.css">
+    <link rel="stylesheet" href="../assets/css/custom-typography.css">
+    <link rel="stylesheet" href="../assets/css/custom-layout.css">
+    <link rel="stylesheet" href="../assets/css/custom-components.css">
+    <link rel="stylesheet" href="../assets/css/custom-article.css">
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        h2[id],
+        h3[id],
+        section[id] {
+            scroll-margin-top: 6rem;
+        }
+
+        .toc-sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .toc-sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .toc-sidebar::-webkit-scrollbar-thumb {
+            background: #e2e8f0;
+            border-radius: 2px;
+        }
+
+        /* Domain Theme Tokens: finance */
+        body[data-domain="finance"] {
+            --domain-badge-bg: #dbeafe;
+            --domain-badge-fg: #1d4ed8;
+            --domain-card-bg: rgba(239, 246, 255, 0.7);
+            --domain-card-border: rgba(147, 197, 253, 0.85);
+            --domain-accent-text: #1d4ed8;
+            --domain-ymyl-bg: #f8fafc;
+            --domain-ymyl-border: #e2e8f0;
+            --domain-ymyl-fg: #475569;
+        }
+
+        html.dark body[data-domain="finance"] {
+            --domain-badge-bg: rgba(30, 58, 138, 0.45);
+            --domain-badge-fg: #93c5fd;
+            --domain-card-bg: rgba(15, 23, 42, 0.7);
+            --domain-card-border: rgba(30, 64, 175, 0.65);
+            --domain-accent-text: #60a5fa;
+            --domain-ymyl-bg: rgba(15, 23, 42, 0.55);
+            --domain-ymyl-border: #334155;
+            --domain-ymyl-fg: #94a3b8;
+        }
+
+        .domain-pill {
+            background-color: var(--domain-badge-bg);
+            color: var(--domain-badge-fg);
+        }
+
+        .bluf-card {
+            background-color: var(--domain-card-bg);
+            border-color: var(--domain-card-border);
+        }
+
+        .domain-accent-label {
+            color: var(--domain-accent-text);
+        }
+
+        .ymyl-banner {
+            background-color: var(--domain-ymyl-bg);
+            border-color: var(--domain-ymyl-border);
+            color: var(--domain-ymyl-fg);
+        }
+    </style>
+
+    <!--
+        ==========================================================================
+        [AI SCHEMA] JSON-LD (雙領域適配契約: TechArticle + DefinedTerm)
+        ==========================================================================
+    -->
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "TechArticle",
+        "DefinedTerm"
+      ],
+      "@id": "https://masonyang-blog.github.io/knowledge/eth-blob-economics.html#article",
+      "isPartOf": {
+        "@id": "https://masonyang-blog.github.io/#website"
+      },
+      "author": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "publisher": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "headline": "以太坊 Blob 經濟學 (ETH Blob Economics)",
+      "name": "以太坊 Blob 經濟學",
+      "alternateName": "ETH Blob Economics",
+      "termCode": "eth-blob-economics",
+      "description": "Blob 經濟學（EIP-4844）將以太坊 L2 數據可用性從 L1 執行 Gas 空間拆分為獨立雙軌定價市場，使 Rollup 交易佔比躍升至 98.5% 並將主網均費壓低 99% 至 $0.097，同時讓 ETH 銷毀隨 Blob 利用率波動，重構以太坊從零售燃料轉向 L1 結算租金的價值捕獲邏輯。",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html#glossary",
+        "name": "Mason Yang Blog 跨領域知識百科",
+        "url": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+      },
+      "datePublished": "2026-12-13",
+      "dateModified": "2026-12-13",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://masonyang-blog.github.io/knowledge/eth-blob-economics.html"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "EIP-4844 (Proto-Danksharding)",
+          "sameAs": "https://eips.ethereum.org/EIPS/eip-4844"
+        },
+        {
+          "@type": "Thing",
+          "name": "Ethereum (ETH)",
+          "sameAs": "https://ethereum.org/"
+        }
+      ],
+      "mentions": [
+        {
+          "@type": "Thing",
+          "name": "模組化區塊鏈與數據可用性層 (Modular Data Availability)"
+        },
+        {
+          "@type": "Thing",
+          "name": "EIP-1559 基礎手續費銷毀機制 (Base Fee Burn)"
+        },
+        {
+          "@type": "Thing",
+          "name": "Glamsterdam 升級 (EIP-7732 ePBS / EIP-7928 BALs)"
+        }
+      ],
+      "citation": [
+        {
+          "@type": "Article",
+          "name": "[ETH] 破 2,300 美元 × 貝萊德 ETHB 鎖倉與回測風險",
+          "url": "https://masonyang-blog.github.io/news/20260317-eth-surge-analysis.html"
+        },
+        {
+          "@type": "Article",
+          "name": "[MACRO] 原油飆 112 × BTC 逆漲 12% 與黃金清算",
+          "url": "https://masonyang-blog.github.io/news/20260322-oil-gold-usd-btc-eth-global-macro-analysis.html"
+        },
+        {
+          "@type": "Article",
+          "name": "[ETH] 以太坊 PoS 與 L2 擴展 × Gas 費率與質押壁壘",
+          "url": "https://masonyang-blog.github.io/project/eth.html"
+        },
+        {
+          "@type": "TechArticle",
+          "name": "EIP-4844: Shard Blob Transactions",
+          "url": "https://eips.ethereum.org/EIPS/eip-4844"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://masonyang-blog.github.io/knowledge/eth-blob-economics.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "為何 EIP-4844 上線後以太坊網路活躍度創高，ETH 反而一度由通縮轉為輕微膨脹？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "EIP-4844 將 Rollup 數據從高價的 L1 Calldata 遷移至獨立計價的 Blob 空間，成功將主網平均手續費壓低 99% 至 $0.097 並推升 L2 交易佔比至 98.5%。然而當每個區塊的 Blob 需求尚未持續超越協議目標值時，指數定價公式會將 Blob 基礎費壓近 1 wei 下限，使 L1 EIP-1559 燃燒總量短暫低於 PoS 驗證者增發量，形成轉型期的「L2 吸血效應」。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "實務上應追蹤哪些鏈上與協議指標來判斷 Blob 經濟學的價值捕獲反轉拐點？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "核心追蹤三大指標：（1）單區塊平均 Blob 使用率相對於協議目標值（Target Blobs）的飽和度，一旦持續飽和將觸發 Blob 基礎費指數級跳升與高強度 ETH 銷毀；（2）L1 執行層高價值需求佔比，包含摩根大通 Kinexys（日結算破 10 億美元）與鏈上 RWA（逼近 126 億美元）等機構結算量；（3）質押鎖倉率與 Glamsterdam（EIP-7732 ePBS、EIP-7928 BALs）等擴容升級進度。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://masonyang-blog.github.io/#author",
+      "name": "Mason Yang",
+      "url": "https://masonyang-blog.github.io/about.html",
+      "jobTitle": "Independent Researcher",
+      "description": "專注於總體經濟、半導體產業鏈與數位資產基礎設施的跨領域研究者。",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://masonyang-blog.github.io/logo.png"
+      },
+      "sameAs": [
+        "https://x.com/MasonYang16"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://masonyang-blog.github.io/#website",
+      "url": "https://masonyang-blog.github.io",
+      "name": "Mason Yang Blog"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://masonyang-blog.github.io/knowledge/eth-blob-economics.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首頁",
+          "item": "https://masonyang-blog.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "知識百科",
+          "item": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "以太坊 Blob 經濟學 (ETH Blob Economics)",
+          "item": "https://masonyang-blog.github.io/knowledge/eth-blob-economics.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+
+<body class="theme-bg-body text-slate-800 dark:bg-slate-900 dark:text-slate-200"
+    data-knowledge-id="eth-blob-economics"
+    data-domain="finance">
+
+    <!-- Scroll Progress Bar -->
+    <div id="scroll-progress-container" class="fixed top-0 left-0 w-full h-0.5 bg-transparent z-[60]">
+        <div id="scroll-progress-bar"
+            class="h-full bg-blue-500 w-full origin-left scale-x-0 transition-transform duration-150 ease-out"></div>
+    </div>
+
+    <!-- Header Host (Closed Shadow DOM Single Nav) -->
+    <div id="header-host"></div>
+
+    <!-- MAIN: Three-Column Layout -->
+    <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+            <!-- CENTER COLUMN: 8-Block Golden Flow -->
+            <div class="flex-1 min-w-0 lg:order-2">
+
+                <!-- 區塊 1：麵包屑與領域屬性列 -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <nav aria-label="Breadcrumb" class="flex text-sm text-slate-500 dark:text-slate-400 mb-6">
+<ol class="flex items-center space-x-1.5 flex-wrap">
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../index.html">首頁</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../apps/topic-knowledge/topic-knowledge.html">知識百科</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li aria-current="page" class="font-medium text-slate-900 dark:text-slate-100 truncate max-w-[180px]">以太坊 Blob 經濟學 (ETH Blob Economics)</li>
+</ol>
+</nav>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="domain-pill px-2.5 py-1 rounded-full text-xs font-bold tracking-wide">
+                            以太坊架構 / L2 結算經濟學
+                        </span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">
+                            最後更新：<time datetime="2026-12-13">2026-12-13</time>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 區塊 2-4：Hero Header Card + BLUF + YMYL -->
+                <header id="article-hero"
+                    class="theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-10 mb-6">
+                    <h1
+                        class="text-2xl sm:text-3xl xl:text-4xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight leading-tight mb-3 font-noto">
+                        以太坊 Blob 經濟學 (ETH Blob Economics)
+                    </h1>
+                    <p class="text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                        從 EIP-4844 雙軌費用市場到 Glamsterdam 升級：拆解主網 Gas 驟降 99% 與 L2 吸血效應下，以太坊如何從零售燃料重構為高安全結算租金模型。
+                    </p>
+
+                <!-- 區塊 3：首屏核心定義卡 (Answer-First / BLUF Box + 3 量化指標條) -->
+                <section id="key-facts" aria-label="核心定義與量化指標快查卡"
+                    class="bluf-card rounded-2xl border p-5 sm:p-6 mb-4 shadow-sm">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <h2 class="domain-accent-label text-xs font-bold uppercase tracking-widest">
+ 核心定義
+ </h2>
+                        <span class="text-xs font-mono text-slate-500 dark:text-slate-400">eth-blob-economics</span>
+                    </div>
+                    <p class="text-sm sm:text-base text-slate-900 dark:text-slate-100 leading-relaxed font-medium mb-4">
+                        Blob 經濟學（源自 EIP-4844）是指將 Layer 2 Rollup 的批次交易數據從高昂的 L1 執行 Gas（Calldata）拆分出來，改由獨立定價、暫存約 18 天的二進位大物件（Blob）空間承載，進而形成執行層與數據可用性層雙軌計價的協議財政機制。
+                    </p>
+
+                    <!-- 3 關鍵量化錨點 (Key Metrics Strip) -->
+                    <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                            <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">L2 交易量佔比</dt>
+                            <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">90% – 98.5%</dd>
+                        </div>
+                        <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                            <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">L1 主網均費變動</dt>
+                            <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">$0.097（降幅 99%）</dd>
+                        </div>
+                        <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                            <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">Blob 節點暫存週期</dt>
+                            <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">約 18 天 (4,096 epochs)</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <!-- 區塊 4：YMYL 定位與免責提示條 -->
+                <aside id="ymyl-scope-banner" aria-label="研究範疇與免責提示"
+                    class="ymyl-banner rounded-xl border px-4 py-2.5 text-xs leading-relaxed mt-4 mb-0 flex items-start gap-2">
+                    <span class="font-bold shrink-0">[範疇聲明]</span>
+                    <p class="m-0">本文為區塊鏈協議經濟學與基礎設施研究筆記，供機構研究與教學參考，無構成任何加密資產買賣建議之意圖。</p>
+                </aside>
+                </header>
+
+                <!-- Mobile TOC -->
+                <details class="lg:hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 px-4 py-3 mb-6">
+                    <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center justify-between select-none">
+                        <span>頁面目錄</span>
+                        <span class="text-slate-400 text-[11px] font-normal">展開 / 收合</span>
+                    </summary>
+                    <div id="toc-mobile-target" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 text-sm"></div>
+                </details>
+
+                <!-- Article Body Card -->
+                <article
+                    class="article-body theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-9 prose prose-slate dark:prose-invert max-w-none prose-base sm:prose-lg leading-relaxed prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-5 prose-h3:text-lg prose-h3:mt-7 prose-h3:mb-3 prose-a:text-blue-600 dark:prose-a:text-blue-400">
+
+                    <!-- 區塊 5：核心機制拆解與結構化對照表 -->
+                    <section class="mb-10">
+                        <h2 id="mechanism" class="not-prose indicator-h2">
+                            <span class="number-circle">1</span>
+                            <span class="title-main">Blob 費用市場如何運作？底層因果鏈與世代對照</span>
+                        </h2>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-6 mb-3">
+                            底層因果鏈如何一步步傳導與放大？
+                        </h3>
+                        <p>以太坊轉向以 Rollup 為中心的<a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="modular-blockchain" href="../knowledge/modular-blockchain.html" title="模組化區塊鏈 (Modular Blockchain)">模組化區塊鏈</a>架構後，L2 結算成本與 L1 價值捕獲之間產生了結構性重排，其傳導路徑可分為三個階段：</p>
+                        <ol>
+                            <li><strong>步驟一（雙軌計價解耦 Calldata 擁擠）</strong>：過去 Optimistic Rollup 與 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="zk-rollup" href="../knowledge/zk-rollup.html" title="零知識證明 (ZK-Rollup)">ZK-Rollup</a> 必須將壓縮交易寫入永久性的 L1 Calldata，直接與主網 DeFi 爭搶執行空間。EIP-4844 導入獨立的 Type-3 Blob 交易類型，將共識層暫存的 128 KB 數據封包從執行層隔離，賦予獨立的指數調整費率公式（$$p_{\text{blob}} = p_0 \cdot e^{\text{excess}/\text{target}}$$）。</li>
+                            <li><strong>步驟二（L2 流量遷移引發轉型期「吸血效應」）</strong>：L2 數據發佈成本暴跌逾九成，推動 Base、Arbitrum 等網路承載 90% 至 <strong>98.5%</strong> 的零售交易量與每日 1,800 TPS 吞吐。主網 L1 平均手續費跌至 <strong>$0.097</strong>（較歷史峰值降 99%），當 Blob 需求低於區塊目標水位時，Blob 基礎費滑落至 1 wei 地板價，連帶壓低 EIP-1559 基礎費銷毀量，使 ETH 淨供應量在轉型期短暫轉為輕微正成長。</li>
+                            <li><strong>步驟三（結算租金重構與飽和跳躍拐點）</strong>：當零售交易全面遷移至 L2，以太坊 L1 轉化為高安全性 B2B 結算層與數據可用性出租商。隨機構級 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="tokenized-treasuries" href="../knowledge/tokenized-treasuries.html" title="什麼是代幣化美債與鏈上無風險利率？RWA 結算架構、合規 SPV 與流動性溢價">RWA 代幣化</a>（鏈上規模逼近 126 億美元）與銀行級結算（如摩根大通 Kinexys 日結算突破 10 億美元）放大驗證需求，一旦 Blob 利用率持續高於目標值，指數定價曲線將快速拉升 Blob 銷毀斜率，與 Glamsterdam 升級（EIP-7732 ePBS 與 EIP-7928 BALs）共同重建 ETH 的結算租金現金流。</li>
+                        </ol>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-8 mb-3">
+                            不同結算世代與執行空間的關鍵差異如何判讀？
+                        </h3>
+                        <div class="responsive-table-wrapper not-prose overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mt-6">
+                            <table class="w-full min-w-[540px] text-left border-collapse theme-bg-card dark:bg-slate-800 text-sm">
+                                <thead class="bg-slate-50 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-700 text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                                    <tr>
+                                        <th class="py-3.5 px-4 font-bold">比較維度</th>
+                                        <th class="py-3.5 px-4 font-bold">EIP-4844 前 (Calldata)</th>
+                                        <th class="py-3.5 px-4 font-bold">EIP-4844 後 (Blob 雙軌)</th>
+                                        <th class="py-3.5 px-4 font-bold">Glamsterdam 演進預期</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">L1 數據儲存生命週期</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">永久保留於執行狀態</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">共識層暫存約 18 天</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">結合 ePBS 與並行處理</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">定價市場與擁擠傳導</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">與 L1 DeFi 共用單一 Gas</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">獨立 Blob 指數定價市場</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">減少 70% MEV 榨取</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">ETH 銷毀與供應動態</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">高 Gas 推升持續通縮</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">未飽和時轉為輕微正成長</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">機構 RWA 飽和觸發再燃燒</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- 區塊 6：實戰與決策意義 -->
+                    <section class="mb-10">
+                        <h2 id="why-it-matters" class="not-prose indicator-h2">
+                            <span class="number-circle">2</span>
+                            <span class="title-main">實戰中如何提早觀測與做出決策應對？</span>
+                        </h2>
+                        <div class="not-prose grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    如何從數據或訊號提早觀測與驗證？
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    追蹤三大實證訊號：（1）<strong>Blob 目標飽和度與基礎費斜率</strong>：單區塊平均 Blob 數量一旦跨過協議目標線，指數函數將瞬間放大銷毀額；（2）<strong>L2 流量與主網日活躍地址背離</strong>：當日活躍地址維持高檔（83.6 萬歷史高點）且 L2 佔比達 98.5% 時，代表<a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="metcalfe-network-effect" href="../knowledge/metcalfe-network-effect.html" title="什麼是梅特卡夫定律 (Metcalfe's Law)？網路效應與超線性護城河">網路效應</a>持續擴張但尚處費率讓利期；（3）<strong>機構生息鎖倉與現貨實現價格</strong>：觀察質押 ETF（如 ETHB 3%–5% 原生收益）帶動的 CEX 庫存緊縮及現貨相對於實現價格（$2,241）的折溢價位置。
+                                </p>
+                            </div>
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    這對實戰決策與風控有什麼實質影響？
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    Blob 經濟學改變了市場評估 ETH 內在價值的核心座標。當市場因「主網均費跌 99% 與通膨轉正」而對以太坊折價定價（如跌破實現價格形成「壓縮彈簧」區間）時，短線須防範高利率宏觀環境下資金流向 BTC 與美元的流動性抽離；中長線則應檢視「質押鎖倉（約 15%–50% 流通供應鎖定）＋ RWA 與銀行級 L2 結算需求」是否同步推升 Blob 租金與生息護城河，避開在 L2 讓利期誤將結構擴容誤判為網路衰敗。
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 區塊 7：常見誤區與紅隊檢核 (FAQ) -->
+                    <section id="faq-section" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80"
+                        aria-labelledby="faq-section-heading">
+                        <h2 id="faq-section-heading" class="indicator-h2 mb-4">
+                            <span class="number-circle">3</span>
+                            <span class="title-main">常見誤區與紅隊檢核</span>
+                        </h2>
+                        <div class="space-y-3">
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors" open>
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">為何 EIP-4844 上線後以太坊網路活躍度創高，ETH 反而一度由通縮轉為輕微膨脹？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    EIP-4844 將 Rollup 數據從高價的 L1 Calldata 遷移至獨立計價的 Blob 空間，成功將主網平均手續費壓低 99% 至 $0.097 並推升 L2 交易佔比至 98.5%。然而當每個區塊的 Blob 需求尚未持續超越協議目標值時，指數定價公式會將 Blob 基礎費壓近 1 wei 下限，使 L1 EIP-1559 燃燒總量短暫低於 PoS 驗證者增發量，形成轉型期的「L2 吸血效應」。
+                                </div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors">
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">實務上應追蹤哪些鏈上與協議指標來判斷 Blob 經濟學的價值捕獲反轉拐點？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    核心追蹤三大指標：（1）單區塊平均 Blob 使用率相對於協議目標值（Target Blobs）的飽和度，一旦持續飽和將觸發 Blob 基礎費指數級跳升與高強度 ETH 銷毀；（2）L1 執行層高價值需求佔比，包含摩根大通 Kinexys（日結算破 10 億美元）與鏈上 RWA（逼近 126 億美元）等機構結算量；（3）質押鎖倉率與 Glamsterdam（EIP-7732 ePBS、EIP-7928 BALs）等擴容升級進度。
+                                </div>
+                            </details>
+                        </div>
+                    </section>
+
+                    <!-- 區塊 7：站內知識圖譜與深度閱讀橋樑 -->
+                    <section id="hub-spoke-links" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="hub-spoke-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            站內深度研報與關聯詞條
+                        </h2>
+
+                        <!-- 主推母文與深度切片研報卡 -->
+                        <div class="grid grid-cols-1 gap-3 mb-5">
+                            <a href="../news/20260317-eth-surge-analysis.html"
+                                class="block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+ ETH 協議升級與機構質押研報
+ </span>
+                                <span class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 block">
+                                    [ETH] 破 2,300 美元 × 貝萊德 ETHB 鎖倉與回測風險 — Glamsterdam 升級與 L2 Blob 租金模式 →
+                                </span>
+                            </a>
+                            <a href="../news/20260322-oil-gold-usd-btc-eth-global-macro-analysis.html"
+                                class="block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+ 模組化轉型陣痛與實證對比
+ </span>
+                                <span class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 block">
+                                    [MACRO] 原油飆 112 × BTC 逆漲 12% 與黃金清算 — EIP-4844 均費降 99% 與實現價格築底實證 →
+                                </span>
+                            </a>
+                            <a href="../project/eth.html"
+                                class="block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+                                    資產實體中樞 (Project Hub)
+                                </span>
+                                <span class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 block">
+                                    [ETH] 以太坊 PoS 與 L2 擴展 × Gas 費率與質押壁壘 →
+                                </span>
+                            </a>
+                            <a href="../post/crypto-tech.html"
+                                class="block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+                                    長青技術專題 (Evergreen Guide)
+                                </span>
+                                <span class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 block">
+                                    區塊鏈關鍵技術 (TECH)：模組化、ZK 與預測市場深度解析 →
+                                </span>
+                            </a>
+                        </div>
+
+                        <!-- 關聯知識詞條 -->
+                        <div class="mb-5">
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                                關聯知識詞條
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <a href="../knowledge/modular-blockchain.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    模組化區塊鏈 (Modular Blockchain)
+                                </a>
+                                <a href="../knowledge/zk-rollup.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    零知識證明 (ZK-Rollup)
+                                </a>
+                                <a href="../knowledge/tokenized-treasuries.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    代幣化美債與鏈上無風險利率
+                                </a>
+                                <a href="../knowledge/metcalfe-network-effect.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    梅特卡夫定律 (Metcalfe's Law)
+                                </a>
+                                <a href="../apps/topic-knowledge/topic-knowledge.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold domain-accent-label hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    返回知識百科總覽 →
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- 動態關聯文章補強 -->
+                        <div id="related-articles-container" class="lg:hidden mt-4"></div>
+                    </section>
+
+                    <!-- 區塊 8：權威文獻出處與作者 E-E-A-T 卡 -->
+                    <section id="citations-author" class="not-prose pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="citations-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            權威文獻出處與作者資訊
+                        </h2>
+
+                        <div class="mb-6">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+ 參考文獻與一手資料來源
+ </h3>
+                            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                                <li><a href="https://eips.ethereum.org/EIPS/eip-4844" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline">Ethereum Improvement Proposals: EIP-4844 Shard Blob Transactions</a></li>
+                                <li><a href="../news/20260317-eth-surge-analysis.html" class="text-blue-600 dark:text-blue-400 hover:underline">[ETH] 破 2,300 美元 × 貝萊德 ETHB 鎖倉與回測風險</a></li>
+                                <li><a href="../news/20260322-oil-gold-usd-btc-eth-global-macro-analysis.html" class="text-blue-600 dark:text-blue-400 hover:underline">[MACRO] 原油飆 112 × BTC 逆漲 12% 與黃金清算</a></li>
+                                <li><a href="../project/eth.html" class="text-blue-600 dark:text-blue-400 hover:underline">[ETH] 以太坊 PoS 與 L2 擴展 × Gas 費率與質押壁壘</a></li>
+                            </ol>
+                        </div>
+
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <p class="text-sm font-bold text-slate-900 dark:text-slate-100 m-0">
+                                    作者：<a href="../about.html" class="hover:underline">Mason Yang</a>
+                                </p>
+                                <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 mb-0">
+                                    專注於總體經濟、AI 半導體供應鏈與數位資產基礎設施研究。
+                                </p>
+                            </div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                                <span>修訂紀錄：</span><time datetime="2026-12-13">2026-12-13</time>
+                            </div>
+                        </div>
+                    </section>
+
+                </article>
+            </div>
+
+            <!-- LEFT STICKY SIDEBAR: Desktop TOC -->
+            <aside class="hidden lg:block w-56 xl:w-60 shrink-0 lg:order-1">
+                <div class="toc-sidebar sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+                    <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 px-1">
+                        目錄導覽
+                    </p>
+                    <div id="toc-desktop-host" class="text-sm"></div>
+                    <button id="back-to-top-sidebar"
+                        class="mt-8 hidden w-full text-left text-xs text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors px-1 py-1 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+                        </svg>
+                        回到頂部
+                    </button>
+                </div>
+            </aside>
+
+            <!-- RIGHT STICKY SIDEBAR -->
+            <aside class="hidden lg:block w-72 xl:w-80 shrink-0 lg:order-3">
+                <div class="sticky top-24 space-y-5">
+
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+                            <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                                實體資訊卡
+                            </p>
+                        </div>
+                        <dl class="divide-y divide-slate-100 dark:divide-slate-700 text-xs">
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">領域標籤</dt>
+                                <dd class="font-medium text-slate-800 dark:text-slate-200">擴容方案 / 以太坊 (ETH)</dd>
+                            </div>
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">關鍵數值</dt>
+                                <dd class="font-mono font-medium text-slate-800 dark:text-slate-200">L2 98.5% / L1 $0.097</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-4 space-y-3">
+                        <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                            延伸專題中樞 CTA
+                        </p>
+                        <a href="../post/topic-crypto.html"
+                            class="block w-full text-center px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors">
+                            前往 Web3 加密專題總覽 →
+                        </a>
+                        <div id="related-knowledge-sidebar-host" class="pt-2 border-t border-slate-100 dark:border-slate-700"></div>
+                    </div>
+
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer Host (Closed Shadow DOM) -->
+    <div id="footer-host"></div>
+
+    <!-- Back to Top Button -->
+    <button id="back-to-top"
+        class="fixed bottom-8 right-8 z-50 bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-full shadow-lg transition-all duration-300 translate-y-20 opacity-0 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+        aria-label="回到頂部">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+        </svg>
+    </button>
+
+    <!-- Scripts (Zero-Build Relative Paths) -->
+    <script src="../assets/js/core/core-header.js"></script>
+    <script src="../assets/js/core/core-footer.js"></script>
+    <script src="../assets/js/core/core-taxonomy.js"></script>
+    <script src="../assets/js/data/core-articles-data.js"></script>
+    <script src="../assets/js/data/core-articles-repository.js"></script>
+    <script src="../assets/js/data/app-knowledge-data.js"></script>
+    <script src="../assets/js/ui/ui-toc-responsive.js"></script>
+    <script src="../assets/js/ui/ui-toc-desktop.js"></script>
+    <script src="../assets/js/widgets/algo-article-recommender.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles-styles.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles.js"></script>
+    <script src="../assets/js/components/smart-math-renderer.js"></script>
+    <script src="../assets/js/widgets/widget-knowledge-tooltip.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Header & Footer (Closed Shadow DOM)
+            new HeaderComponent().setHomeUrl('../index.html').init();
+            new FooterComponent().init();
+
+            // TOC
+            if (typeof ArticleTOC !== 'undefined') { new ArticleTOC().init(); }
+            if (window.ResponsiveTocComponent) { new ResponsiveTocComponent().init(); }
+
+            // Scroll Events
+            const progressBar = document.getElementById('scroll-progress-bar');
+            const bttBtn = document.getElementById('back-to-top');
+            const bttSidebarBtn = document.getElementById('back-to-top-sidebar');
+
+            let _scrollRafPending = false;
+            window.addEventListener('scroll', () => {
+                if (_scrollRafPending) return;
+                _scrollRafPending = true;
+                window.requestAnimationFrame(() => {
+                    _scrollRafPending = false;
+                    const winScroll = document.documentElement.scrollTop;
+                    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    if (progressBar) {
+                        progressBar.style.transform = `scaleX(${height > 0 ? Math.min(1, Math.max(0, winScroll / height)) : 0})`;
+                    }
+                    const isScrolled = winScroll > 500;
+                    if (bttBtn) {
+                        bttBtn.classList.toggle('translate-y-20', !isScrolled);
+                        bttBtn.classList.toggle('opacity-0', !isScrolled);
+                        bttBtn.classList.toggle('translate-y-0', isScrolled);
+                        bttBtn.classList.toggle('opacity-100', isScrolled);
+                    }
+                    if (bttSidebarBtn) {
+                        bttSidebarBtn.classList.toggle('hidden', !isScrolled);
+                    }
+                });
+            }, { passive: true });
+
+            [bttBtn, bttSidebarBtn].forEach(btn => {
+                if (btn) btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+            });
+
+            // Related Articles Logic (Keyword-based)
+            const knowledgeId = document.body.dataset.knowledgeId;
+            if (knowledgeId && window.RelatedArticlesComponent) {
+                const repo = window.CoreKnowledgeRepository;
+                const item = repo ? repo.getById(knowledgeId) : null;
+                const entityName = item ? item.title : '';
+
+                if (entityName) {
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-knowledge-sidebar-host')
+                        .setEntityName(entityName)
+                        .setLayout('list')
+                        .setLimit(5)
+                        .setShowHeader(false)
+                        .init();
+
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-articles-container')
+                        .setEntityName(entityName)
+                        .setLayout('grid')
+                        .setLimit(3)
+                        .setShowHeader(true)
+                        .init();
+                }
+            }
+        });
+    </script>
+
+</body>
+
+</html>

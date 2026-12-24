@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script>
+        if (window.location.hostname === "masonyang-blog.github.io") {
+            const gtagScript = document.createElement("script");
+            gtagScript.async = true;
+            gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-4RKTYWVLXN";
+            document.head.appendChild(gtagScript);
+
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            gtag("js", new Date());
+            gtag("config", "G-4RKTYWVLXN");
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/brand/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/brand/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+    <title>什麼是夏普比率與索提諾比率 (Sharpe &amp; Sortino)？風險調整報酬指標</title>
+    <meta property="og:title" content="什麼是夏普比率與索提諾比率 (Sharpe &amp; Sortino)？風險調整報酬指標" />
+    <meta property="og:description" content="夏普比率 (Sharpe Ratio) 以總波動率為分母衡量每單位風險的超額報酬；索提諾比率 (Sortino Ratio) 則僅懲罰下行虧損波動，避免對正偏態爆發獲利產生誤判。兩者搭配通縮夏普比率 (DSR) 是量化策略篩選與回測過擬合防線的核心基準。" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://masonyang-blog.github.io/knowledge/sharpe-sortino-ratio.html" />
+    <meta name="twitter:title" content="什麼是夏普比率與索提諾比率 (Sharpe &amp; Sortino)？風險調整報酬指標" />
+    <meta name="description"
+        content="夏普比率 (Sharpe Ratio) 以總波動率為分母衡量每單位風險的超額報酬；索提諾比率 (Sortino Ratio) 則僅懲罰下行虧損波動，避免對正偏態爆發獲利產生誤判。兩者搭配通縮夏普比率 (DSR) 是量化策略篩選與回測過擬合防線的核心基準。">
+    <meta name="keywords" content="夏普比率, 索提諾比率, Sharpe Ratio, Sortino Ratio, 風險調整報酬, 下行風險, 通縮夏普比率, 量化績效評估, 知識百科">
+    <meta name="category" content="knowledge">
+    <meta name="topic" content="topic-strategies-tools">
+    <meta name="tags" content="risk, sharpe, sortino, performance">
+    <link rel="canonical" href="https://masonyang-blog.github.io/knowledge/sharpe-sortino-ratio.html">
+
+    <!-- Theme Core (Must be first to prevent FOUC) -->
+    <script src="../assets/js/core/core-theme.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#15202e' }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+
+    <!-- Custom Styles (Zero-Build Relative Paths) -->
+    <link rel="stylesheet" href="../assets/css/custom-tokens.css">
+    <link rel="stylesheet" href="../assets/css/custom-typography.css">
+    <link rel="stylesheet" href="../assets/css/custom-layout.css">
+    <link rel="stylesheet" href="../assets/css/custom-components.css">
+    <link rel="stylesheet" href="../assets/css/custom-article.css">
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        html { scroll-behavior: smooth; }
+        h2[id], h3[id], section[id] { scroll-margin-top: 6rem; }
+        .toc-sidebar::-webkit-scrollbar { width: 4px; }
+        .toc-sidebar::-webkit-scrollbar-track { background: transparent; }
+        .toc-sidebar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 2px; }
+        body[data-domain="finance"] {
+            --domain-badge-bg: #dbeafe;
+            --domain-badge-fg: #1d4ed8;
+            --domain-card-bg: rgba(239, 246, 255, 0.7);
+            --domain-card-border: rgba(147, 197, 253, 0.85);
+            --domain-accent-text: #1d4ed8;
+            --domain-ymyl-bg: #f8fafc;
+            --domain-ymyl-border: #e2e8f0;
+            --domain-ymyl-fg: #475569;
+        }
+        html.dark body[data-domain="finance"] {
+            --domain-badge-bg: rgba(30, 58, 138, 0.45);
+            --domain-badge-fg: #93c5fd;
+            --domain-card-bg: rgba(15, 23, 42, 0.7);
+            --domain-card-border: rgba(30, 64, 175, 0.65);
+            --domain-accent-text: #60a5fa;
+            --domain-ymyl-bg: rgba(15, 23, 42, 0.55);
+            --domain-ymyl-border: #334155;
+            --domain-ymyl-fg: #94a3b8;
+        }
+        .domain-pill { background-color: var(--domain-badge-bg); color: var(--domain-badge-fg); }
+        .bluf-card { background-color: var(--domain-card-bg); border-color: var(--domain-card-border); }
+        .domain-accent-label { color: var(--domain-accent-text); }
+        .ymyl-banner { background-color: var(--domain-ymyl-bg); border-color: var(--domain-ymyl-border); color: var(--domain-ymyl-fg); }
+    </style>
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "TechArticle",
+        "DefinedTerm"
+      ],
+      "@id": "https://masonyang-blog.github.io/knowledge/sharpe-sortino-ratio.html#article",
+      "isPartOf": {
+        "@id": "https://masonyang-blog.github.io/#website"
+      },
+      "author": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "publisher": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "headline": "夏普比率與索提諾比率 (Sharpe & Sortino Ratio)",
+      "name": "夏普比率與索提諾比率",
+      "alternateName": "Sharpe Ratio and Sortino Ratio",
+      "termCode": "sharpe-sortino-ratio",
+      "description": "比較總波動率風險調整指標（夏普比率）與下行標準差指標（索提諾比率）之數學定義與非對稱報酬評估應用，涵蓋通縮夏普比率防過擬合檢核。",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html#glossary",
+        "name": "Mason Yang Blog 跨領域知識百科",
+        "url": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+      },
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://masonyang-blog.github.io/knowledge/sharpe-sortino-ratio.html"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Sharpe ratio",
+          "sameAs": "https://en.wikipedia.org/wiki/Sharpe_ratio"
+        },
+        {
+          "@type": "Thing",
+          "name": "Sortino ratio",
+          "sameAs": "https://en.wikipedia.org/wiki/Sortino_ratio"
+        }
+      ],
+      "mentions": [
+        {
+          "@type": "Thing",
+          "name": "Downside risk",
+          "sameAs": "https://en.wikipedia.org/wiki/Downside_risk"
+        }
+      ],
+      "citation": [
+        {
+          "@type": "Article",
+          "name": "投資策略｜技術分析與統計套利｜量化多因子動能、布林帶體制切換與通縮夏普實戰框架",
+          "url": "https://masonyang-blog.github.io/post/trading-strategies-technical-analysis-strategies.html"
+        },
+        {
+          "@type": "WebPage",
+          "name": "Sharpe ratio — Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Sharpe_ratio"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://masonyang-blog.github.io/knowledge/sharpe-sortino-ratio.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "為什麼賣出深度價外選擇權的策略夏普比率極高，實戰卻可能一夕爆倉？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "夏普比率僅看二階矩（標準差），並假設報酬呈常態分佈。賣出選擇權或套息策略呈現「高勝率小賺、極低機率巨虧」的負偏態（Negative Skewness）與肥尾分佈，平時波動率極低推高夏普值，一旦極端左尾事件發生便直接吞噬數年累積利潤。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "什麼情況下應該優先看索提諾比率 (Sortino Ratio) 而非夏普比率？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "在評估順勢動能追蹤 (CTA)、加密資產或非對稱選擇權買方策略時，獲利往往呈現爆發式上漲（正偏態）。夏普比率會把向上噴發的獲利也當作「風險波動」加以懲罰而低估策略品質；索提諾比率僅將低於目標門檻的負報酬納入分母，更能反映真實下行風險控制能力。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "回測夏普比率超過 2.0 就一定能穩定獲利嗎？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不一定。當研究人員在歷史數據上進行數百次參數網格搜索時，總會隨機撞出表觀夏普超過 2.0 的過擬合曲線。實戰必須計算通縮夏普比率 (Deflated Sharpe Ratio, DSR)，將測試次數 (N)、樣本數與偏度/峰度納入統計修正，才能確認超額報酬是否具備統計顯著性。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://masonyang-blog.github.io/#author",
+      "name": "Mason Yang",
+      "url": "https://masonyang-blog.github.io/about.html",
+      "jobTitle": "Independent Researcher",
+      "description": "專注於總體經濟、半導體產業鏈與認知神經科學的跨領域研究者。",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://masonyang-blog.github.io/logo.png"
+      },
+      "sameAs": [
+        "https://x.com/MasonYang16"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://masonyang-blog.github.io/#website",
+      "url": "https://masonyang-blog.github.io",
+      "name": "Mason Yang Blog"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://masonyang-blog.github.io/knowledge/sharpe-sortino-ratio.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首頁",
+          "item": "https://masonyang-blog.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "知識百科",
+          "item": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "夏普比率與索提諾比率 (Sharpe & Sortino Ratio)",
+          "item": "https://masonyang-blog.github.io/knowledge/sharpe-sortino-ratio.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+
+<body class="theme-bg-body text-slate-800 dark:bg-slate-900 dark:text-slate-200"
+    data-knowledge-id="sharpe-sortino-ratio"
+    data-domain="finance">
+
+    <!-- Scroll Progress Bar -->
+    <div id="scroll-progress-container" class="fixed top-0 left-0 w-full h-0.5 bg-transparent z-[60]">
+        <div id="scroll-progress-bar"
+            class="h-full bg-blue-500 w-full origin-left scale-x-0 transition-transform duration-150 ease-out"></div>
+    </div>
+
+    <!-- Header Host -->
+    <div id="header-host"></div>
+
+    <!-- MAIN -->
+    <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+            <!-- CENTER COLUMN -->
+            <div class="flex-1 min-w-0 lg:order-2">
+
+                <!-- 區塊 1：麵包屑 -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <nav aria-label="Breadcrumb" class="flex text-sm text-slate-500 dark:text-slate-400 mb-6">
+<ol class="flex items-center space-x-1.5 flex-wrap">
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../index.html">首頁</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../apps/topic-knowledge/topic-knowledge.html">知識百科</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li aria-current="page" class="font-medium text-slate-900 dark:text-slate-100 truncate max-w-[180px]">夏普比率與索提諾比率 (Sharpe &amp; Sortino Ratio)</li>
+</ol>
+</nav>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="domain-pill px-2.5 py-1 rounded-full text-xs font-bold tracking-wide">
+                            風險管理 / 績效歸因
+                        </span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">
+                            最後更新：<time datetime="2026-12-22">2026-12-22</time>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Hero + BLUF + YMYL -->
+                <header id="article-hero"
+                    class="theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-10 mb-6">
+                    <h1 class="text-2xl sm:text-3xl xl:text-4xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight leading-tight mb-3 font-noto">
+                        夏普比率與索提諾比率 (Sharpe &amp; Sortino Ratio)
+                    </h1>
+                    <p class="text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                        剝除槓桿幻覺的報酬效率尺規：區分「雙向總波動」與「真實下行虧損」，防範負偏態尾端爆倉與多重回測過擬合。
+                    </p>
+
+                    <section id="key-facts" aria-label="核心定義與量化指標快查卡"
+                        class="bluf-card rounded-2xl border p-5 sm:p-6 mb-4 shadow-sm">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h2 class="domain-accent-label text-xs font-bold uppercase tracking-widest">
+ 核心定義
+ </h2>
+                            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">sharpe-sortino-ratio</span>
+                        </div>
+                        <p class="text-sm sm:text-base text-slate-900 dark:text-slate-100 leading-relaxed font-medium mb-4">
+                            夏普比率（Sharpe Ratio）衡量投資組合每承擔一單位「總波動率」所獲得的超額報酬；索提諾比率（Sortino Ratio）則將分母改為僅計算低於目標報酬率（MAR）的「下行標準差」。機構評估策略時絕不單看絕對年化報酬，而是透過這兩項指標檢驗策略是否僅靠高槓桿放大波動，並搭配通縮夏普比率（DSR）過濾回測假象。
+                        </p>
+
+                        <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">夏普比率分母</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">總標準差 σ (含上行波動)</dd>
+                            </div>
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">索提諾比率分母</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">下行標準差 σ_d (純虧損)</dd>
+                            </div>
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">抗過擬合進階指標</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">通縮夏普比率 (DSR)</dd>
+                            </div>
+                        </dl>
+                    </section>
+
+                    <aside id="ymyl-scope-banner" aria-label="研究範疇與免責提示"
+                        class="ymyl-banner rounded-xl border px-4 py-2.5 text-xs leading-relaxed mt-4 mb-0 flex items-start gap-2">
+                        <span class="font-bold shrink-0">[範疇聲明]</span>
+                        <p class="m-0">本文為量化投資績效歸因與統計風險模型解析，供策略研究參考，不構成任何投資組合或基金配置建議。</p>
+                    </aside>
+                </header>
+
+                <!-- Mobile TOC -->
+                <details class="lg:hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 px-4 py-3 mb-6">
+                    <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center justify-between select-none">
+                        <span>頁面目錄</span>
+                        <span class="text-slate-400 text-[11px] font-normal">展開 / 收合</span>
+                    </summary>
+                    <div id="toc-mobile-target" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 text-sm"></div>
+                </details>
+
+                <!-- Article Body -->
+                <article
+                    class="article-body theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-9 prose prose-slate dark:prose-invert max-w-none prose-base sm:prose-lg leading-relaxed prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-5 prose-h3:text-lg prose-h3:mt-7 prose-h3:mb-3 prose-a:text-blue-600 dark:prose-a:text-blue-400">
+
+                    <!-- 區塊 5：核心機制與量化公式 -->
+                    <section class="mb-10">
+                        <h2 id="mechanism" class="not-prose indicator-h2">
+                            <span class="number-circle">1</span>
+                            <span class="title-main">數學定義拆解與無風險利率環境的影響</span>
+                        </h2>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-6 mb-3">
+                            槓桿不變性：為何兩倍槓桿無法提升夏普比率？
+                        </h3>
+                        <p>
+                            將一個投資組合加上 2× 槓桿（以無風險利率借入資金），其期望超額報酬會變為兩倍，但總標準差同樣擴大為兩倍，因此夏普比率保持不變。這項「槓桿不變性」讓買方機構能將<strong>選股與擇時能力（夏普高低）</strong>與<strong>風險預算（槓桿倍數）</strong>徹底分離。
+                        </p>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-7 mb-3">
+                            核心風險調整公式
+                        </h3>
+                        <p><strong>1. 年化夏普比率 (Annualized Sharpe Ratio)</strong></p>
+                        <div class="overflow-x-auto my-4">
+                            $$\text{Sharpe} = \frac{E[R_p] - R_f}{\sigma_p}, \quad \text{Sharpe}_{\text{ann}} \approx \sqrt{252} \cdot \frac{\bar{r}_{\text{daily}} - r_{f,\text{daily}}}{\sigma_{\text{daily}}}$$
+                        </div>
+
+                        <p><strong>2. 索提諾比率 (Sortino Ratio) 與下行標準差 ($\sigma_d$)</strong></p>
+                        <div class="overflow-x-auto my-4">
+                            $$\text{Sortino} = \frac{E[R_p] - \text{MAR}}{\sigma_d}, \quad \sigma_d = \sqrt{\frac{1}{N} \sum_{t=1}^{N} \min(0, R_t - \text{MAR})^2}$$
+                        </div>
+                        <p>
+                            <strong>實戰試算對比</strong>：假設某趨勢追蹤策略與某賣出價外買權策略的年化超額報酬皆為 15%，總波動率皆為 15%（夏普皆為 1.0）。趨勢策略的大波動來自少數單月 +12% 的暴漲（下行波動 $\sigma_d = 6\%$），其索提諾比率高達 2.50；而賣出選擇權策略平常穩賺、卻偶發單月 -18% 急殺（$\sigma_d = 14\%$），索提諾比率僅 1.07，兩者真實抗風險體質高下立判。
+                        </p>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-8 mb-3">
+                            四大風險調整指標對照矩陣
+                        </h3>
+                        <div class="not-prose overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mt-5">
+                            <table class="w-full min-w-[560px] text-left border-collapse theme-bg-card dark:bg-slate-800 text-sm">
+                                <thead class="bg-slate-50 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-700 text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                                    <tr>
+                                        <th class="py-3.5 px-4 font-bold">評估指標</th>
+                                        <th class="py-3.5 px-4 font-bold">風險度量分母</th>
+                                        <th class="py-3.5 px-4 font-bold">最適用策略類型與盲點</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">Sharpe Ratio</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">雙向總標準差 ($\sigma_p$)</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">適合市場中性與對稱報酬；易低估正偏態策略、高估負偏態套息</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">Sortino Ratio</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">目標門檻下方標準差 ($\sigma_d$)</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">適合 CTA 動能與非對稱多頭；若負報酬樣本數過少則估計不穩</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">Calmar Ratio</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">歷史最大回撤 (Max Drawdown)</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">直觀衡量極端左尾痛感，常用於對沖基金生存底線審查</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-8 mb-3">
+                            報酬分佈偏態對風險指標的扭曲傳導
+                        </h3>
+                        <figure class="not-prose my-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900/60 p-4 overflow-x-auto">
+                            <svg viewBox="0 0 760 200" class="w-full min-w-[600px] h-auto text-slate-800 dark:text-slate-200" role="img" aria-label="夏普比率與索提諾比率決策分流圖">
+                                <defs>
+                                    <marker id="arrow-sharpe" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb" />
+                                    </marker>
+                                </defs>
+                                <rect x="15" y="25" width="185" height="54" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#64748b" stroke-width="1.5" />
+                                <text x="107" y="56" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">超額報酬 E[Rp] - Rf</text>
+
+                                <rect x="15" y="115" width="185" height="54" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#64748b" stroke-width="1.5" />
+                                <text x="107" y="146" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">報酬偏態與肥尾結構</text>
+
+                                <rect x="280" y="65" width="190" height="70" rx="12" fill="#dbeafe" fill-opacity="0.55" stroke="#2563eb" stroke-width="2" />
+                                <text x="375" y="95" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">雙軌風險檢核</text>
+                                <text x="375" y="115" text-anchor="middle" font-size="10" fill="#1d4ed8">Sharpe vs. Sortino &amp; DSR</text>
+
+                                <rect x="550" y="25" width="195" height="54" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#16a34a" stroke-width="1.5" />
+                                <text x="647" y="56" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">正偏態 ➔ Sortino 優化</text>
+
+                                <rect x="550" y="115" width="195" height="54" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#dc2626" stroke-width="1.5" />
+                                <text x="647" y="146" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">負偏態 ➔ 嚴控左尾破產</text>
+
+                                <line x1="200" y1="52" x2="275" y2="88" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-sharpe)" />
+                                <line x1="200" y1="142" x2="275" y2="112" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-sharpe)" />
+                                <line x1="470" y1="88" x2="545" y2="52" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-sharpe)" />
+                                <line x1="470" y1="112" x2="545" y2="142" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-sharpe)" />
+                            </svg>
+                            <figcaption class="text-xs text-slate-500 dark:text-slate-400 mt-2 text-center">
+                                檢視報酬偏態並聯用夏普、索提諾與通縮夏普比率，可避免錯殺高爆發動能策略或誤買負偏態尾端炸彈。
+                            </figcaption>
+                        </figure>
+                    </section>
+
+                    <!-- 區塊 6：實戰追蹤與誤區 -->
+                    <section class="mb-10">
+                        <h2 id="why-it-matters" class="not-prose indicator-h2">
+                            <span class="number-circle">2</span>
+                            <span class="title-main">倉位管理聯動與多重回測防線</span>
+                        </h2>
+                        <div class="not-prose grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    連接凱利公式與風險平價
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    在連續資產配置中，最大化長期幾何複利的 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="kelly-criterion" href="../knowledge/kelly-criterion.html" title="凱利公式">凱利公式</a> 最佳槓桿約等於超額報酬除以變異數（$\text{Sharpe} / \sigma$）；而跨資產組合透過 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="risk-parity-allocation" href="../knowledge/risk-parity-allocation.html" title="風險平價配置">風險平價配置</a> 等權分配波動度，目標正是拉升整體組合的夏普比率。
+                                </p>
+                            </div>
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    高利率環境下的基準重定價
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    當無風險利率（$R_f$）從 0% 升至 5% 時，原本年化 8%、波動 10% 的策略，夏普比率會從 0.8 驟降至 0.3。若策略僅靠零利率環境下的 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="expected-value" href="../knowledge/expected-value.html" title="期望值">期望值</a> 存活，在高息環境便失去配置價值。
+                                </p>
+                            </div>
+                        </div>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-7 mb-3">
+                            實戰盲點與偽訊號辨析
+                        </h3>
+                        <ul>
+                            <li><strong>誤區一：用「日頻乘以 √252」直接年化具高度序列相關的資產</strong>——私募信貸或低流動性資產淨值平滑，日報酬存在高度正自相關，直接乘以 $\sqrt{252}$ 會嚴重低估真實長期波動率並虛增表觀夏普。</li>
+                            <li><strong>誤區二：忽略跨資產相關性在危機時塌縮至 +1</strong>——常態分散配置看似擁有極高夏普，但在 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="cross-asset-contagion" href="../knowledge/cross-asset-contagion.html" title="跨資產連鎖反應">跨資產流動性擠兌</a> 期間所有風險資產同步暴跌，組合實際下行波動將遠超歷史夏普估計。</li>
+                        </ul>
+                    </section>
+
+                    <!-- FAQ -->
+                    <section id="faq-section" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80"
+                        aria-labelledby="faq-section-heading">
+                        <h2 id="faq-section-heading" class="indicator-h2 mb-4">
+                            <span class="number-circle">3</span>
+                            <span class="title-main">常見誤區與紅隊檢核</span>
+                        </h2>
+                        <div class="space-y-3">
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors" open>
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">為什麼賣出深度價外選擇權的策略夏普比率極高，實戰卻可能一夕爆倉？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">夏普比率僅看二階矩（標準差），並假設報酬呈常態分佈。賣出選擇權或套息策略呈現「高勝率小賺、極低機率巨虧」的負偏態（Negative Skewness）與肥尾分佈，平時波動率極低推高夏普值，一旦極端左尾事件發生便直接吞噬數年累積利潤。</div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors">
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">什麼情況下應該優先看索提諾比率 (Sortino Ratio) 而非夏普比率？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">在評估順勢動能追蹤 (CTA)、加密資產或非對稱選擇權買方策略時，獲利往往呈現爆發式上漲（正偏態）。夏普比率會把向上噴發的獲利也當作「風險波動」加以懲罰而低估策略品質；索提諾比率僅將低於目標門檻的負報酬納入分母，更能反映真實下行風險控制能力。</div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors">
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">回測夏普比率超過 2.0 就一定能穩定獲利嗎？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">不一定。當研究人員在歷史數據上進行數百次參數網格搜索時，總會隨機撞出表觀夏普超過 2.0 的過擬合曲線。實戰必須計算通縮夏普比率 (Deflated Sharpe Ratio, DSR)，將測試次數 (N)、樣本數與偏度/峰度納入統計修正，才能確認超額報酬是否具備統計顯著性。</div>
+                            </details>
+                        </div>
+                    </section>
+
+                    <!-- Hub & Spoke -->
+                    <section id="hub-spoke-links" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="hub-spoke-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            站內深度研報與關聯詞條
+                        </h2>
+
+                        <div class="grid grid-cols-1 gap-3 mb-5">
+                            <a href="../post/trading-strategies-technical-analysis-strategies.html"
+                                class="block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+ 深度研報延伸
+ </span>
+                                <span class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 block">
+                                    投資策略｜技術分析與統計套利：量化多因子動能、布林帶體制切換與通縮夏普實戰框架 →
+                                </span>
+                            </a>
+                        </div>
+
+                        <div class="mb-5">
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                                關聯知識詞條（拓撲鄰居）
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <a href="../knowledge/kelly-criterion.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    凱利公式
+                                </a>
+                                <a href="../knowledge/risk-parity-allocation.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    風險平價配置
+                                </a>
+                                <a href="../knowledge/expected-value.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    期望值模型
+                                </a>
+                                <a href="../knowledge/cross-asset-contagion.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    跨資產連鎖反應
+                                </a>
+                                <a href="../apps/topic-knowledge/topic-knowledge.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold domain-accent-label hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    返回知識百科總覽 →
+                                </a>
+                            </div>
+                        </div>
+
+                        <div id="related-articles-container" class="lg:hidden mt-4"></div>
+                    </section>
+
+                    <!-- References & Author -->
+                    <section id="citations-author" class="not-prose pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="citations-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            權威文獻出處與作者資訊
+                        </h2>
+
+                        <div class="mb-6">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+ 參考文獻與一手資料來源
+ </h3>
+                            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                                <li>
+                                    Wikipedia —
+                                    <a href="https://en.wikipedia.org/wiki/Sharpe_ratio" target="_blank" rel="noopener noreferrer"
+                                        class="text-blue-600 dark:text-blue-400 hover:underline">
+                                        Sharpe ratio
+                                    </a>
+                                </li>
+                                <li>
+                                    Wikipedia —
+                                    <a href="https://en.wikipedia.org/wiki/Sortino_ratio" target="_blank" rel="noopener noreferrer"
+                                        class="text-blue-600 dark:text-blue-400 hover:underline">
+                                        Sortino ratio
+                                    </a>
+                                </li>
+                                <li>
+                                    Bailey, D. H. &amp; López de Prado, M. (2014). <em>The Deflated Sharpe Ratio: Correcting for Selection Bias, Backtest Overfitting and Non-Normality</em>, Journal of Portfolio Management.
+                                </li>
+                            </ol>
+                        </div>
+
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <p class="text-sm font-bold text-slate-900 dark:text-slate-100 m-0">
+                                    作者：<a href="../about.html" class="hover:underline">Mason Yang</a>
+                                </p>
+                                <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 mb-0">
+                                    專注於總體經濟、AI 半導體供應鏈與高壓工作者認知科學研究。
+                                </p>
+                            </div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                                <span>修訂紀錄：</span><time datetime="2026-12-22">2026-12-22</time>
+                            </div>
+                        </div>
+                    </section>
+
+                </article>
+            </div>
+
+            <!-- LEFT TOC -->
+            <aside class="hidden lg:block w-56 xl:w-60 shrink-0 lg:order-1">
+                <div class="toc-sidebar sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+                    <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 px-1">
+                        目錄導覽
+                    </p>
+                    <div id="toc-desktop-host" class="text-sm"></div>
+                    <button id="back-to-top-sidebar"
+                        class="mt-8 hidden w-full text-left text-xs text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors px-1 py-1 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+                        回到頂部
+                    </button>
+                </div>
+            </aside>
+
+            <!-- RIGHT SIDEBAR -->
+            <aside class="hidden lg:block w-72 xl:w-80 shrink-0 lg:order-3">
+                <div class="sticky top-24 space-y-5">
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+                            <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                                實體資訊卡
+                            </p>
+                        </div>
+                        <dl class="divide-y divide-slate-100 dark:divide-slate-700 text-xs">
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">領域標籤</dt>
+                                <dd class="font-medium text-slate-800 dark:text-slate-200">風險管理 (Risk)</dd>
+                            </div>
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">核心公式</dt>
+                                <dd class="font-mono font-medium text-slate-800 dark:text-slate-200">(Rp - Rf) / σ</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-4 space-y-3">
+                        <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                            閱讀母文 CTA
+                        </p>
+                        <a href="../post/trading-strategies-technical-analysis-strategies.html"
+                            class="block w-full text-center px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors">
+                            前往量化策略與通縮夏普 →
+                        </a>
+                        <div id="related-knowledge-sidebar-host" class="pt-2 border-t border-slate-100 dark:border-slate-700"></div>
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer Host -->
+    <div id="footer-host"></div>
+
+    <!-- Back to Top Button -->
+    <button id="back-to-top"
+        class="fixed bottom-8 right-8 z-50 bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-full shadow-lg transition-all duration-300 translate-y-20 opacity-0 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+        aria-label="回到頂部">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+    </button>
+
+    <!-- Scripts -->
+    <script src="../assets/js/core/core-header.js"></script>
+    <script src="../assets/js/core/core-footer.js"></script>
+    <script src="../assets/js/core/core-taxonomy.js"></script>
+    <script src="../assets/js/data/core-articles-data.js"></script>
+    <script src="../assets/js/data/core-articles-repository.js"></script>
+    <script src="../assets/js/data/app-knowledge-data.js"></script>
+    <script src="../assets/js/ui/ui-toc-responsive.js"></script>
+    <script src="../assets/js/ui/ui-toc-desktop.js"></script>
+    <script src="../assets/js/widgets/algo-article-recommender.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles-styles.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles.js"></script>
+    <script src="../assets/js/components/smart-math-renderer.js"></script>
+    <script src="../assets/js/widgets/widget-knowledge-tooltip.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            new HeaderComponent().setHomeUrl('../index.html').init();
+            new FooterComponent().init();
+
+            if (typeof ArticleTOC !== 'undefined') { new ArticleTOC().init(); }
+            if (window.ResponsiveTocComponent) { new ResponsiveTocComponent().init(); }
+
+            const progressBar = document.getElementById('scroll-progress-bar');
+            const bttBtn = document.getElementById('back-to-top');
+            const bttSidebarBtn = document.getElementById('back-to-top-sidebar');
+
+            let _scrollRafPending = false;
+            window.addEventListener('scroll', () => {
+                if (_scrollRafPending) return;
+                _scrollRafPending = true;
+                window.requestAnimationFrame(() => {
+                    _scrollRafPending = false;
+                    const winScroll = document.documentElement.scrollTop;
+                    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    if (progressBar) {
+                        progressBar.style.transform = `scaleX(${height > 0 ? Math.min(1, Math.max(0, winScroll / height)) : 0})`;
+                    }
+                    const isScrolled = winScroll > 500;
+                    if (bttBtn) {
+                        bttBtn.classList.toggle('translate-y-20', !isScrolled);
+                        bttBtn.classList.toggle('opacity-0', !isScrolled);
+                        bttBtn.classList.toggle('translate-y-0', isScrolled);
+                        bttBtn.classList.toggle('opacity-100', isScrolled);
+                    }
+                    if (bttSidebarBtn) {
+                        bttSidebarBtn.classList.toggle('hidden', !isScrolled);
+                    }
+                });
+            }, { passive: true });
+
+            [bttBtn, bttSidebarBtn].forEach(btn => {
+                if (btn) btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+            });
+
+            const knowledgeId = document.body.dataset.knowledgeId;
+            if (knowledgeId && window.RelatedArticlesComponent) {
+                const repo = window.CoreKnowledgeRepository;
+                const item = repo ? repo.getById(knowledgeId) : null;
+                const entityName = item ? item.title : '';
+
+                if (entityName) {
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-knowledge-sidebar-host')
+                        .setEntityName(entityName)
+                        .setLayout('list')
+                        .setLimit(5)
+                        .setShowHeader(false)
+                        .init();
+
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-articles-container')
+                        .setEntityName(entityName)
+                        .setLayout('grid')
+                        .setLimit(3)
+                        .setShowHeader(true)
+                        .init();
+                }
+            }
+        });
+    </script>
+
+</body>
+
+</html>
