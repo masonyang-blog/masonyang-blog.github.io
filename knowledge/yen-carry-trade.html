@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script>
+        if (window.location.hostname === "masonyang-blog.github.io") {
+            const gtagScript = document.createElement("script");
+            gtagScript.async = true;
+            gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-4RKTYWVLXN";
+            document.head.appendChild(gtagScript);
+
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            gtag("js", new Date());
+            gtag("config", "G-4RKTYWVLXN");
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/brand/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/brand/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+    <title>什麼是日圓套息交易 (Yen Carry Trade)？低息槓桿與平倉踩踏</title>
+    <meta property="og:title" content="什麼是日圓套息交易 (Yen Carry Trade)？低息槓桿與平倉踩踏" />
+    <meta property="og:description" content="日圓套息交易是指國際對沖基金與機構借入極低利率的日圓，換匯投入高息美債、科技成長股或新興市場資產以賺取利差與資本利得的跨幣別槓桿策略；一旦美日利差收斂、日本銀行轉鷹升息或市場波動率飆升觸發日圓急升，匯損將瞬間反噬槓桿部位並引爆全球跨資產無差別平倉踩踏。" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://masonyang-blog.github.io/knowledge/yen-carry-trade.html" />
+    <meta name="twitter:title" content="什麼是日圓套息交易 (Yen Carry Trade)？低息槓桿與平倉踩踏" />
+    <meta name="description"
+        content="日圓套息交易是指國際對沖基金與機構借入極低利率的日圓，換匯投入高息美債、科技成長股或新興市場資產以賺取利差與資本利得的跨幣別槓桿策略；一旦美日利差收斂、日本銀行轉鷹升息或市場波動率飆升觸發日圓急升，匯損將瞬間反噬槓桿部位並引爆全球跨資產無差別平倉踩踏。">
+    <meta name="keywords" content="日圓套息交易, Yen Carry Trade, 美日利差, 日本銀行 BOJ, 套息平倉, 融資貨幣, 去槓桿踩踏, 跨資產流動性衝擊, 知識百科">
+    <meta name="category" content="knowledge">
+    <meta name="topic" content="topic-macro">
+    <meta name="tags" content="macro, fx, carry-trade, liquidity">
+    <link rel="canonical" href="https://masonyang-blog.github.io/knowledge/yen-carry-trade.html">
+
+    <!-- Theme Core (Must be first to prevent FOUC) -->
+    <script src="../assets/js/core/core-theme.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#15202e' }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+
+    <!-- Custom Styles (Zero-Build Relative Paths) -->
+    <link rel="stylesheet" href="../assets/css/custom-tokens.css">
+    <link rel="stylesheet" href="../assets/css/custom-typography.css">
+    <link rel="stylesheet" href="../assets/css/custom-layout.css">
+    <link rel="stylesheet" href="../assets/css/custom-components.css">
+    <link rel="stylesheet" href="../assets/css/custom-article.css">
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        h2[id],
+        h3[id],
+        section[id] {
+            scroll-margin-top: 6rem;
+        }
+
+        .toc-sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .toc-sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .toc-sidebar::-webkit-scrollbar-thumb {
+            background: #e2e8f0;
+            border-radius: 2px;
+        }
+
+        body[data-domain="finance"] {
+            --domain-badge-bg: #dbeafe;
+            --domain-badge-fg: #1d4ed8;
+            --domain-card-bg: rgba(239, 246, 255, 0.7);
+            --domain-card-border: rgba(147, 197, 253, 0.85);
+            --domain-accent-text: #1d4ed8;
+            --domain-ymyl-bg: #f8fafc;
+            --domain-ymyl-border: #e2e8f0;
+            --domain-ymyl-fg: #475569;
+        }
+
+        html.dark body[data-domain="finance"] {
+            --domain-badge-bg: rgba(30, 58, 138, 0.45);
+            --domain-badge-fg: #93c5fd;
+            --domain-card-bg: rgba(15, 23, 42, 0.7);
+            --domain-card-border: rgba(30, 64, 175, 0.65);
+            --domain-accent-text: #60a5fa;
+            --domain-ymyl-bg: rgba(15, 23, 42, 0.55);
+            --domain-ymyl-border: #334155;
+            --domain-ymyl-fg: #94a3b8;
+        }
+
+        .domain-pill {
+            background-color: var(--domain-badge-bg);
+            color: var(--domain-badge-fg);
+        }
+
+        .bluf-card {
+            background-color: var(--domain-card-bg);
+            border-color: var(--domain-card-border);
+        }
+
+        .domain-accent-label {
+            color: var(--domain-accent-text);
+        }
+
+        .ymyl-banner {
+            background-color: var(--domain-ymyl-bg);
+            border-color: var(--domain-ymyl-border);
+            color: var(--domain-ymyl-fg);
+        }
+    </style>
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "TechArticle",
+        "DefinedTerm"
+      ],
+      "@id": "https://masonyang-blog.github.io/knowledge/yen-carry-trade.html#article",
+      "isPartOf": {
+        "@id": "https://masonyang-blog.github.io/#website"
+      },
+      "author": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "publisher": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "headline": "什麼是日圓套息交易 (Yen Carry Trade)？低息融資槓桿與全球平倉踩踏機制",
+      "name": "日圓套息交易",
+      "alternateName": "Yen Carry Trade",
+      "termCode": "yen-carry-trade",
+      "description": "日圓套息交易是指國際對沖基金與機構借入極低利率的日圓，換匯投入高息美債、科技成長股或新興市場資產以賺取利差與資本利得的跨幣別槓桿策略；一旦美日利差收斂、日本銀行轉鷹升息或市場波動率飆升觸發日圓急升，匯損將瞬間反噬槓桿部位並引爆全球跨資產無差別平倉踩踏。",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html#glossary",
+        "name": "Mason Yang Blog 跨領域知識百科",
+        "url": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+      },
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://masonyang-blog.github.io/knowledge/yen-carry-trade.html"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Carry (investment)",
+          "sameAs": "https://en.wikipedia.org/wiki/Carry_(investment)"
+        },
+        {
+          "@type": "Thing",
+          "name": "Bank of Japan",
+          "sameAs": "https://en.wikipedia.org/wiki/Bank_of_Japan"
+        }
+      ],
+      "mentions": [
+        {
+          "@type": "Thing",
+          "name": "Carry (investment)",
+          "sameAs": "https://en.wikipedia.org/wiki/Carry_(investment)"
+        },
+        {
+          "@type": "Thing",
+          "name": "Bank of Japan",
+          "sameAs": "https://en.wikipedia.org/wiki/Bank_of_Japan"
+        },
+        {
+          "@type": "Thing",
+          "name": "Interest rate parity",
+          "sameAs": "https://en.wikipedia.org/wiki/Interest_rate_parity"
+        }
+      ],
+      "citation": [
+        {
+          "@type": "Article",
+          "name": "[外匯] 外資匯出 1.1 兆 × 台幣 33 元防線與亞幣保衛戰",
+          "url": "https://masonyang-blog.github.io/news/20261206-taiwan-fx-outflow-asian-currencies.html"
+        },
+        {
+          "@type": "WebPage",
+          "name": "Carry (investment) — Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Carry_(investment)"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://masonyang-blog.github.io/knowledge/yen-carry-trade.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "為什麼全球投資人偏愛借日圓而不是其他貨幣進行套息交易？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "日圓同時具備三個罕見條件：日本央行長期維持極低甚至負的政策利率、外匯市場流動性極深足以容納數千億美元機構部位進出，以及日本作為全球最大海外淨債權國所帶來的結構性資金供給。這使日圓長期扮演全球風險資產的邊際低息融資水庫。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "對沖基金套息平倉與日本壽險撤回海外美債有何不同？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "對沖基金套息平倉屬於高槓桿短期資金抽離，只要 USD/JPY 波動率飆升導致 Carry-to-Vol 比率驟降，數日內便會觸發無差別砍倉與全球股匯同步震盪；日本壽險因外匯對沖成本倒掛引發的撤資則屬於長期資產配置再平衡，節奏較緩慢但會持續抬升美債長端殖利率底部。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "美日利差尚未明顯縮小時，套息交易為什麼也會突然崩盤？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "因為機構風控模型看的是波動調整後的利差報酬（Carry-to-Vol Ratio），而非單看絕對利差。即使美日利差仍維持 4%，只要外部風險事件推動 USD/JPY 隱含波動率從 8% 躍升至 16%，CTV 指標便瞬間腰斬，觸發 VaR 與風險平價模型自動降槓桿，反而加速日圓急升與踩踏螺旋。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://masonyang-blog.github.io/#author",
+      "name": "Mason Yang",
+      "url": "https://masonyang-blog.github.io/about.html",
+      "jobTitle": "Independent Researcher",
+      "description": "專注於總體經濟、半導體產業鏈與認知神經科學的跨領域研究者。",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://masonyang-blog.github.io/logo.png"
+      },
+      "sameAs": [
+        "https://x.com/MasonYang16"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://masonyang-blog.github.io/#website",
+      "url": "https://masonyang-blog.github.io",
+      "name": "Mason Yang Blog"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://masonyang-blog.github.io/knowledge/yen-carry-trade.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首頁",
+          "item": "https://masonyang-blog.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "知識百科",
+          "item": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "什麼是日圓套息交易 (Yen Carry Trade)？低息槓桿與平倉踩踏",
+          "item": "https://masonyang-blog.github.io/knowledge/yen-carry-trade.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+
+<body class="theme-bg-body text-slate-800 dark:bg-slate-900 dark:text-slate-200"
+    data-knowledge-id="yen-carry-trade"
+    data-domain="finance">
+
+    <!-- Scroll Progress Bar -->
+    <div id="scroll-progress-container" class="fixed top-0 left-0 w-full h-0.5 bg-transparent z-[60]">
+        <div id="scroll-progress-bar"
+            class="h-full bg-blue-500 w-full origin-left scale-x-0 transition-transform duration-150 ease-out"></div>
+    </div>
+
+    <!-- Header Host (Closed Shadow DOM Single Nav) -->
+    <div id="header-host"></div>
+
+    <!-- MAIN -->
+    <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+            <!-- CENTER COLUMN -->
+            <div class="flex-1 min-w-0 lg:order-2">
+
+                <!-- 區塊 1：麵包屑 -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <nav aria-label="Breadcrumb" class="flex text-sm text-slate-500 dark:text-slate-400 mb-6">
+<ol class="flex items-center space-x-1.5 flex-wrap">
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../index.html">首頁</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../apps/topic-knowledge/topic-knowledge.html">知識百科</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li aria-current="page" class="font-medium text-slate-900 dark:text-slate-100 truncate max-w-[180px]">什麼是日圓套息交易 (Yen Carry Trade)？低息槓桿與平倉踩踏</li>
+</ol>
+</nav>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="domain-pill px-2.5 py-1 rounded-full text-xs font-bold tracking-wide">
+                            宏觀經濟 / 跨幣別槓桿
+                        </span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">
+                            最後更新：<time datetime="2026-12-22">2026-12-22</time>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 區塊 2-4：Hero + BLUF + YMYL -->
+                <header id="article-hero"
+                    class="theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-10 mb-6">
+                    <h1
+                        class="text-2xl sm:text-3xl xl:text-4xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight leading-tight mb-3 font-noto">
+                        什麼是日圓套息交易 (Yen Carry Trade)？低息融資槓桿與全球平倉踩踏機制
+                    </h1>
+                    <p class="text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                        焊接「美日利差 / 日銀政策」、「日本對沖美債倒掛」、「石油美元」與「亞幣股匯雙殺」的跨市場槓桿引擎。
+                    </p>
+
+                    <section id="key-facts" aria-label="核心定義與量化指標快查卡"
+                        class="bluf-card rounded-2xl border p-5 sm:p-6 mb-4 shadow-sm">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h2 class="domain-accent-label text-xs font-bold uppercase tracking-widest">
+ 核心定義
+ </h2>
+                            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">yen-carry-trade</span>
+                        </div>
+                        <p class="text-sm sm:text-base text-slate-900 dark:text-slate-100 leading-relaxed font-medium mb-4">
+                            日圓套息交易是指國際對沖基金與機構借入極低利率的日圓，換匯投入高息美債、科技成長股或新興市場資產以賺取利差與資本利得的跨幣別槓桿策略。追蹤它是因為全球槓桿高度依賴這個隱形資金水庫：一旦日銀轉鷹或波動率飆升引發日圓急升，「走樓梯上漲、搭電梯崩跌」的非對稱匯損會瞬間觸發保證金追繳，連帶引爆跨資產無差別拋售。
+                        </p>
+
+                        <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">損益特徵</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">負偏態・左尾急殺</dd>
+                            </div>
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">核心退場指標</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">Carry-to-Vol (CTV)</dd>
+                            </div>
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">5× 槓桿試算臨界</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">匯率 -5% ➔ 虧損 -25%</dd>
+                            </div>
+                        </dl>
+                    </section>
+
+                    <aside id="ymyl-scope-banner" aria-label="研究範疇與免責提示"
+                        class="ymyl-banner rounded-xl border px-4 py-2.5 text-xs leading-relaxed mt-4 mb-0 flex items-start gap-2">
+                        <span class="font-bold shrink-0">[範疇聲明]</span>
+                        <p class="m-0">本文為外匯宏觀機制與跨資產槓桿研究筆記，供研究與教學參考，非外匯或個別標的交易建議。</p>
+                    </aside>
+                </header>
+
+                <!-- Mobile TOC -->
+                <details class="lg:hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 px-4 py-3 mb-6">
+                    <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center justify-between select-none">
+                        <span>頁面目錄</span>
+                        <span class="text-slate-400 text-[11px] font-normal">展開 / 收合</span>
+                    </summary>
+                    <div id="toc-mobile-target" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 text-sm"></div>
+                </details>
+
+                <!-- Article Body -->
+                <article
+                    class="article-body theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-9 prose prose-slate dark:prose-invert max-w-none prose-base sm:prose-lg leading-relaxed prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-5 prose-h3:text-lg prose-h3:mt-7 prose-h3:mb-3 prose-a:text-blue-600 dark:prose-a:text-blue-400">
+
+                    <!-- 區塊 5：核心機制與量化公式 -->
+                    <section class="mb-10">
+                        <h2 id="mechanism" class="not-prose indicator-h2">
+                            <span class="number-circle">1</span>
+                            <span class="title-main">融資貨幣與量化損益公式：為何單週升值就能抹去全年利差</span>
+                        </h2>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-6 mb-3">
+                            日圓長期充當全球融資貨幣的三大條件
+                        </h3>
+                        <p>
+                            套息交易能否規模化取決於融資貨幣是否同時滿足「超低政策利率」、「極深的外匯與拆借市場流動性」及「龐大海外淨債權」。過去數十年日本維持超寬鬆政策，促使對沖基金、CTA 策略與企業財務部門將日圓視為無盡的低成本融資水庫，透過賣出日圓買入美元高息資產或成長股，放大了全球風險偏好的順週期循環。
+                        </p>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-7 mb-3">
+                            核心量化公式與極端情境代入試算
+                        </h3>
+                        <p><strong>1. 槓桿日圓套息交易總報酬公式</strong>（定義即期匯率 $X = \text{USD/JPY}$，日圓升值時 $X$ 下降且 $\Delta X &lt; 0$）：</p>
+                        <div class="overflow-x-auto my-4">
+                            $$R_{\text{carry}} \approx L \cdot \left[ (r_{\text{target}} - r_{\text{JPY}}) + R_{\text{asset}} + \frac{\Delta X}{X_0} \right]$$
+                        </div>
+                        <p>
+                            其中 $L$ 為槓桿倍數，$r_{\text{target}}$ 為目標資產基礎收益率或美元無風險利率，$r_{\text{JPY}}$ 為日圓拆借融資成本，$R_{\text{asset}}$ 為所投資風險資產之資本利得，而 $\frac{\Delta X}{X_0}$ 為匯率變動率。
+                        </p>
+
+                        <p><strong>2. 利差吞噬臨界條件（Break-Even FX Shock）</strong></p>
+                        <div class="overflow-x-auto my-4">
+                            $$\left|\frac{\Delta X}{X_0}\right| \ge \left(r_{\text{USD}} - r_{\text{JPY}}\right) \cdot \Delta t$$
+                        </div>
+                        <p>
+                            <strong>極端代入試算</strong>：假設美日年化利差為 4.0%，對沖基金以 5× 槓桿做多純美元短債套息（$R_{\text{asset}} = 0$）。一旦 USD/JPY 在 5 個交易日內由 155 急挫至 147.25（$\frac{\Delta X}{X_0} = -5\%$），單週槓桿匯損即高達 5 × (-5%) = -25%，不僅瞬間摧毀全年正利差，更直接觸發 Prime Broker 強制追繳保證金。
+                        </p>
+
+                        <p><strong>3. 套息波動調整比（Carry-to-Vol Ratio, CTV）</strong></p>
+                        <div class="overflow-x-auto my-4">
+                            $$\text{CTV} = \frac{r_{\text{USD}} - r_{\text{JPY}}}{\sigma_{\text{USD/JPY}}}$$
+                        </div>
+                        <p>
+                            機構資金決定進退的核心指標是經隱含波動率 $\sigma_{\text{USD/JPY}}$ 調整後的 $\text{CTV}$。當外部衝擊令年化隱含波動率從 8% 驟升至 16% 時，即使利差不變，$\text{CTV}$ 也立即腰斬，觸發風險平價（Risk Parity）與 VaR 風控模型自動砍倉。
+                        </p>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-8 mb-3">
+                            套息平倉的五幕連鎖踩踏體制矩陣
+                        </h3>
+                        <div class="not-prose overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mt-5">
+                            <table class="w-full min-w-[560px] text-left border-collapse theme-bg-card dark:bg-slate-800 text-sm">
+                                <thead class="bg-slate-50 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-700 text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                                    <tr>
+                                        <th class="py-3.5 px-4 font-bold">體制階段</th>
+                                        <th class="py-3.5 px-4 font-bold">核心訊號</th>
+                                        <th class="py-3.5 px-4 font-bold">跨資產反應</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">常態積累區</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">美日 2Y 利差高檔、USD/JPY 波動率 &lt; 9%、空單擁擠</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">高 Beta 科技股、新興市場與高息債持續吸納槓桿買盤</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-amber-700 dark:text-amber-400">警戒轉折區</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">日銀釋出轉鷹訊號、1M Risk Reversal 迅速轉負</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">CTV 驟降促使模型減倉，亞幣波動加劇並開始測試防線</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-rose-700 dark:text-rose-400">踩踏平倉區</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">USD/JPY 單週急挫 &gt; 3–5%、保證金追繳擴散</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">無差別拋售高流動性資產（美股權值、台股 ATM、黃金錯殺）</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-8 mb-3">
+                            跨市場因果傳導鏈（Causal Diagram）
+                        </h3>
+                        <figure class="not-prose my-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900/60 p-4 overflow-x-auto">
+                            <svg viewBox="0 0 760 215" class="w-full min-w-[600px] h-auto text-slate-800 dark:text-slate-200" role="img" aria-label="日圓套息交易平倉跨市場傳導圖">
+                                <defs>
+                                    <marker id="arrow-yen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb" />
+                                    </marker>
+                                </defs>
+                                <rect x="10" y="16" width="175" height="46" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#64748b" stroke-width="1.5" />
+                                <text x="97" y="43" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">聯準會利率 (美日利差)</text>
+
+                                <rect x="10" y="83" width="175" height="46" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#64748b" stroke-width="1.5" />
+                                <text x="97" y="110" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">日本對沖美債倒掛</text>
+
+                                <rect x="10" y="150" width="175" height="46" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#64748b" stroke-width="1.5" />
+                                <text x="97" y="177" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">石油美元與輸入通膨</text>
+
+                                <rect x="275" y="70" width="185" height="72" rx="12" fill="#dbeafe" fill-opacity="0.55" stroke="#2563eb" stroke-width="2" />
+                                <text x="367" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">日圓套息交易</text>
+                                <text x="367" y="120" text-anchor="middle" font-size="10" fill="#1d4ed8">CTV 驟降 ➔ 槓桿逆轉</text>
+
+                                <rect x="545" y="16" width="200" height="46" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#dc2626" stroke-width="1.5" />
+                                <text x="645" y="43" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">亞幣股匯雙殺螺旋</text>
+
+                                <rect x="545" y="83" width="200" height="46" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#d97706" stroke-width="1.5" />
+                                <text x="645" y="110" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">跨資產共振與強制清算</text>
+
+                                <rect x="545" y="150" width="200" height="46" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#ca8a04" stroke-width="1.5" />
+                                <text x="645" y="177" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">黃金流動性錯殺</text>
+
+                                <line x1="185" y1="39" x2="270" y2="92" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-yen)" />
+                                <line x1="185" y1="106" x2="270" y2="106" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-yen)" />
+                                <line x1="185" y1="173" x2="270" y2="120" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-yen)" />
+                                <line x1="460" y1="92" x2="540" y2="39" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-yen)" />
+                                <line x1="460" y1="106" x2="540" y2="106" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-yen)" />
+                                <line x1="460" y1="120" x2="540" y2="173" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-yen)" />
+                            </svg>
+                            <figcaption class="text-xs text-slate-500 dark:text-slate-400 mt-2 text-center">
+                                美日短端利差、對沖倒掛與輸入性通膨共同決定日圓套息槓桿的穩定性，逆轉時同步引爆亞幣、風險資產與黃金現金追繳錯殺。
+                            </figcaption>
+                        </figure>
+                    </section>
+
+                    <!-- 區塊 6：雙重抽水結構與追蹤指標 -->
+                    <section class="mb-10">
+                        <h2 id="why-it-matters" class="not-prose indicator-h2">
+                            <span class="number-circle">2</span>
+                            <span class="title-main">雙重抽水結構辨析、四大領先指標與實戰誤區</span>
+                        </h2>
+                        <div class="not-prose grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    四項領先追蹤指標
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    實戰監測不可只盯 USD/JPY 即期價格，須同步追蹤：① 美日 2 年期公債利差、② CFTC 日圓非商業淨空單水位（衡量擁擠度）、③ USD/JPY 1 個月隱含波動率與 Risk Reversal（衡量避險急迫度）、④ 交叉貨幣基差（Cross-Currency Basis，捕捉離岸美元拆借緊縮）。
+                                </p>
+                            </div>
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    短期平倉 vs. 結構性壽險撤資
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    對沖基金槓桿套息平倉來得猛烈但去化較快，常在數週內透過強制平倉清空擁擠部位；日本壽險與退休金因 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="japan-hedged-ust-inversion" href="../knowledge/japan-hedged-ust-inversion.html" title="日本對沖美債倒掛">日本對沖美債倒掛</a> 轉向回補日債則屬長期結構性撤資，會持續重塑全球長債買盤結構。
+                                </p>
+                            </div>
+                        </div>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-7 mb-3">
+                            實戰盲點與偽訊號辨析
+                        </h3>
+                        <ul>
+                            <li><strong>誤判一：把黃金同步下跌誤解為「避險失效」</strong>——在套息平倉第 3–4 幕的強制去槓桿階段，機構必須賣出帳上流動性最佳且仍具獲利的資產（如黃金與大型權值股）以補繳美元保證金，這是典型的 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="gold-liquidity-selloff" href="../knowledge/gold-liquidity-selloff.html" title="黃金流動性錯殺">黃金流動性錯殺</a>，待保證金追繳結束後避險邏輯才會重新回歸。</li>
+                            <li><strong>誤判二：只看 CFTC 淨空單忽略場外選擇權與交叉貨幣交換</strong>——CFTC 數據僅反映期貨端部位且存在發布時滯，無法涵蓋銀行 OTC 市場與企業財資套利；應搭配隱含波動率異動共同判讀。</li>
+                        </ul>
+                    </section>
+
+                    <!-- FAQ -->
+                    <section id="faq-section" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80"
+                        aria-labelledby="faq-section-heading">
+                        <h2 id="faq-section-heading" class="indicator-h2 mb-4">
+                            <span class="number-circle">3</span>
+                            <span class="title-main">常見誤區與紅隊檢核</span>
+                        </h2>
+                        <div class="space-y-3">
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors" open>
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">為什麼全球投資人偏愛借日圓而不是其他貨幣進行套息交易？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">日圓同時具備三個罕見條件：日本央行長期維持極低甚至負的政策利率、外匯市場流動性極深足以容納數千億美元機構部位進出，以及日本作為全球最大海外淨債權國所帶來的結構性資金供給。這使日圓長期扮演全球風險資產的邊際低息融資水庫。</div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors">
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">對沖基金套息平倉與日本壽險撤回海外美債有何不同？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">對沖基金套息平倉屬於高槓桿短期資金抽離，只要 USD/JPY 波動率飆升導致 Carry-to-Vol 比率驟降，數日內便會觸發無差別砍倉與全球股匯同步震盪；日本壽險因外匯對沖成本倒掛引發的撤資則屬於長期資產配置再平衡，節奏較緩慢但會持續抬升美債長端殖利率底部。</div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors">
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">美日利差尚未明顯縮小時，套息交易為什麼也會突然崩盤？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">因為機構風控模型看的是波動調整後的利差報酬（Carry-to-Vol Ratio），而非單看絕對利差。即使美日利差仍維持 4%，只要外部風險事件推動 USD/JPY 隱含波動率從 8% 躍升至 16%，CTV 指標便瞬間腰斬，觸發 VaR 與風險平價模型自動降槓桿，反而加速日圓急升與踩踏螺旋。</div>
+                            </details>
+                        </div>
+                    </section>
+
+                    <!-- Hub & Spoke -->
+                    <section id="hub-spoke-links" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="hub-spoke-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            站內深度研報與關聯詞條
+                        </h2>
+
+                        <div class="grid grid-cols-1 gap-3 mb-5">
+                            <a href="../news/20261206-taiwan-fx-outflow-asian-currencies.html"
+                                class="block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+ 深度研報延伸
+ </span>
+                                <span class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 block">
+                                    [外匯] 外資匯出 1.1 兆 × 台幣 33 元防線與亞幣保衛戰 →
+                                </span>
+                            </a>
+                        </div>
+
+                        <div class="mb-5">
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                                關聯知識詞條（拓撲鄰居）
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <a href="../knowledge/federal-funds-rate.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    聯準會利率
+                                </a>
+                                <a href="../knowledge/japan-hedged-ust-inversion.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    日本對沖美債倒掛
+                                </a>
+                                <a href="../knowledge/petrodollar-liquidity-cycle.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    石油美元循環
+                                </a>
+                                <a href="../knowledge/equity-fx-spiral.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    股匯雙殺傳導鏈
+                                </a>
+                                <a href="../knowledge/cross-asset-contagion.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    跨資產連鎖反應
+                                </a>
+                                <a href="../knowledge/gold-liquidity-selloff.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    黃金流動性錯殺
+                                </a>
+                                <a href="../apps/topic-knowledge/topic-knowledge.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold domain-accent-label hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    返回知識百科總覽 →
+                                </a>
+                            </div>
+                        </div>
+
+                        <div id="related-articles-container" class="lg:hidden mt-4"></div>
+                    </section>
+
+                    <!-- References & Author -->
+                    <section id="citations-author" class="not-prose pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="citations-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            權威文獻出處與作者資訊
+                        </h2>
+
+                        <div class="mb-6">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+ 參考文獻與一手資料來源
+ </h3>
+                            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                                <li>
+                                    Wikipedia —
+                                    <a href="https://en.wikipedia.org/wiki/Carry_(investment)" target="_blank" rel="noopener noreferrer"
+                                        class="text-blue-600 dark:text-blue-400 hover:underline">
+                                        Carry (investment) &amp; Interest Rate Parity
+                                    </a>
+                                </li>
+                                <li>
+                                    Wikipedia —
+                                    <a href="https://en.wikipedia.org/wiki/Bank_of_Japan" target="_blank" rel="noopener noreferrer"
+                                        class="text-blue-600 dark:text-blue-400 hover:underline">
+                                        Bank of Japan (Monetary Policy Framework)
+                                    </a>
+                                </li>
+                                <li>
+                                    Bank for International Settlements (BIS), Quarterly Review: Carry Trade Activity and Cross-Border Margin Deleveraging Analysis.
+                                </li>
+                            </ol>
+                        </div>
+
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <p class="text-sm font-bold text-slate-900 dark:text-slate-100 m-0">
+                                    作者：<a href="../about.html" class="hover:underline">Mason Yang</a>
+                                </p>
+                                <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 mb-0">
+                                    專注於總體經濟、AI 半導體供應鏈與高壓工作者認知科學研究。
+                                </p>
+                            </div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                                <span>修訂紀錄：</span><time datetime="2026-12-22">2026-12-22</time>
+                            </div>
+                        </div>
+                    </section>
+
+                </article>
+            </div>
+
+            <!-- LEFT TOC -->
+            <aside class="hidden lg:block w-56 xl:w-60 shrink-0 lg:order-1">
+                <div class="toc-sidebar sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+                    <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 px-1">
+                        目錄導覽
+                    </p>
+                    <div id="toc-desktop-host" class="text-sm"></div>
+                    <button id="back-to-top-sidebar"
+                        class="mt-8 hidden w-full text-left text-xs text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors px-1 py-1 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+                        </svg>
+                        回到頂部
+                    </button>
+                </div>
+            </aside>
+
+            <!-- RIGHT SIDEBAR -->
+            <aside class="hidden lg:block w-72 xl:w-80 shrink-0 lg:order-3">
+                <div class="sticky top-24 space-y-5">
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+                            <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                                實體資訊卡
+                            </p>
+                        </div>
+                        <dl class="divide-y divide-slate-100 dark:divide-slate-700 text-xs">
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">領域標籤</dt>
+                                <dd class="font-medium text-slate-800 dark:text-slate-200">宏觀經濟 (Macro)</dd>
+                            </div>
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">關鍵比率</dt>
+                                <dd class="font-mono font-medium text-slate-800 dark:text-slate-200">Carry-to-Vol</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-4 space-y-3">
+                        <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                            閱讀母文 CTA
+                        </p>
+                        <a href="../news/20261206-taiwan-fx-outflow-asian-currencies.html"
+                            class="block w-full text-center px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors">
+                            前往深度研報母文 →
+                        </a>
+                        <div id="related-knowledge-sidebar-host" class="pt-2 border-t border-slate-100 dark:border-slate-700"></div>
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer Host -->
+    <div id="footer-host"></div>
+
+    <!-- Back to Top Button -->
+    <button id="back-to-top"
+        class="fixed bottom-8 right-8 z-50 bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-full shadow-lg transition-all duration-300 translate-y-20 opacity-0 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+        aria-label="回到頂部">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+        </svg>
+    </button>
+
+    <!-- Scripts -->
+    <script src="../assets/js/core/core-header.js"></script>
+    <script src="../assets/js/core/core-footer.js"></script>
+    <script src="../assets/js/core/core-taxonomy.js"></script>
+    <script src="../assets/js/data/core-articles-data.js"></script>
+    <script src="../assets/js/data/core-articles-repository.js"></script>
+    <script src="../assets/js/data/app-knowledge-data.js"></script>
+    <script src="../assets/js/ui/ui-toc-responsive.js"></script>
+    <script src="../assets/js/ui/ui-toc-desktop.js"></script>
+    <script src="../assets/js/widgets/algo-article-recommender.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles-styles.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles.js"></script>
+    <script src="../assets/js/components/smart-math-renderer.js"></script>
+    <script src="../assets/js/widgets/widget-knowledge-tooltip.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            new HeaderComponent().setHomeUrl('../index.html').init();
+            new FooterComponent().init();
+
+            if (typeof ArticleTOC !== 'undefined') { new ArticleTOC().init(); }
+            if (window.ResponsiveTocComponent) { new ResponsiveTocComponent().init(); }
+
+            const progressBar = document.getElementById('scroll-progress-bar');
+            const bttBtn = document.getElementById('back-to-top');
+            const bttSidebarBtn = document.getElementById('back-to-top-sidebar');
+
+            let _scrollRafPending = false;
+            window.addEventListener('scroll', () => {
+                if (_scrollRafPending) return;
+                _scrollRafPending = true;
+                window.requestAnimationFrame(() => {
+                    _scrollRafPending = false;
+                    const winScroll = document.documentElement.scrollTop;
+                    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    if (progressBar) {
+                        progressBar.style.transform = `scaleX(${height > 0 ? Math.min(1, Math.max(0, winScroll / height)) : 0})`;
+                    }
+                    const isScrolled = winScroll > 500;
+                    if (bttBtn) {
+                        bttBtn.classList.toggle('translate-y-20', !isScrolled);
+                        bttBtn.classList.toggle('opacity-0', !isScrolled);
+                        bttBtn.classList.toggle('translate-y-0', isScrolled);
+                        bttBtn.classList.toggle('opacity-100', isScrolled);
+                    }
+                    if (bttSidebarBtn) {
+                        bttSidebarBtn.classList.toggle('hidden', !isScrolled);
+                    }
+                });
+            }, { passive: true });
+
+            [bttBtn, bttSidebarBtn].forEach(btn => {
+                if (btn) btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+            });
+
+            const knowledgeId = document.body.dataset.knowledgeId;
+            if (knowledgeId && window.RelatedArticlesComponent) {
+                const repo = window.CoreKnowledgeRepository;
+                const item = repo ? repo.getById(knowledgeId) : null;
+                const entityName = item ? item.title : '';
+
+                if (entityName) {
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-knowledge-sidebar-host')
+                        .setEntityName(entityName)
+                        .setLayout('list')
+                        .setLimit(5)
+                        .setShowHeader(false)
+                        .init();
+
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-articles-container')
+                        .setEntityName(entityName)
+                        .setLayout('grid')
+                        .setLimit(3)
+                        .setShowHeader(true)
+                        .init();
+                }
+            }
+        });
+    </script>
+
+</body>
+
+</html>

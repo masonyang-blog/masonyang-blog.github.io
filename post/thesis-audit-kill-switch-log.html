@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hant">
+<head>
+<!-- Google tag (gtag.js) -->
+<script>
+        if (window.location.hostname === "masonyang-blog.github.io") {
+            const gtagScript = document.createElement("script");
+            gtagScript.async = true;
+            gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-4RKTYWVLXN";
+            document.head.appendChild(gtagScript);
+
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            gtag("js", new Date());
+            gtag("config", "G-4RKTYWVLXN");
+        }
+    </script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="max-image-preview:large" name="robots"/>
+<link href="../favicon.ico" rel="icon" sizes="any"/>
+<link href="../assets/images/brand/favicon-32x32.webp" rel="icon" sizes="32x32" type="image/png"/>
+<link href="../assets/images/brand/favicon-16x16.webp" rel="icon" sizes="16x16" type="image/png"/>
+<link href="../apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+
+<title>紅隊證偽與假設審計日誌 × 凜冬劇本與五大標的門檻對帳</title>
+<meta content="紅隊證偽與假設審計日誌 × 凜冬劇本與五大標的門檻對帳" property="og:title"/>
+<meta content="紅隊證偽與假設審計日誌 × 凜冬劇本與五大標的門檻對帳" name="twitter:title"/>
+<meta content="盤點 Mason Yang Blog 凜冬總控台、私募信貸 BDC 及 ORCL、CRWV、ANT、MSTR、BTC 之 Kill-Switch 門檻，公開對帳 8 項已證偽假設、已觸發警報（384.87 bps CDS、4.1 萬 BTC）與 2027 驗收日曆。" name="description"/>
+<meta content="紅隊證偽, 假設審計日誌, Kill-Switch 門檻, 凜冬將至, 甲骨文 ORCL CDS, CoreWeave CRWV, Anthropic ANT 解禁, 微策略 MSTR mNAV, 比特幣 BTC 底部共振, 非上市 BDC 私募信貸, 可證偽復盤帳本" name="keywords"/>
+<meta content="red-team-risk" name="category"/>
+<meta content="topic-strategies-tools" name="topic"/>
+<meta content="orcl, mstr, btc" name="tags"/>
+<link href="https://masonyang-blog.github.io/post/thesis-audit-kill-switch-log.html" rel="canonical"/>
+<!-- Theme Core (Must be first to prevent FOUC) -->
+<script src="../assets/js/core/core-theme.js"></script>
+<!-- Tailwind CSS -->
+<script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#15202e' }
+                    }
+                }
+            }
+        }
+    </script>
+<script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+<!-- Custom Styles -->
+<link href="../assets/css/custom-tokens.css" rel="stylesheet"/>
+<link href="../assets/css/custom-typography.css" rel="stylesheet"/>
+<link href="../assets/css/custom-layout.css" rel="stylesheet"/>
+<link href="../assets/css/custom-components.css" rel="stylesheet"/>
+<link href="../assets/css/custom-article.css" rel="stylesheet"/>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+TC:wght@400;500;700&amp;family=Roboto+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        h2[id],
+        h3[id],
+        section[id] {
+            scroll-margin-top: 6rem;
+        }
+    </style>
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "AnalysisNewsArticle",
+        "@id": "https://masonyang-blog.github.io/post/thesis-audit-kill-switch-log.html#article",
+        "isPartOf": {
+          "@id": "https://masonyang-blog.github.io/#website"
+        },
+        "author": {
+          "@id": "https://masonyang-blog.github.io/#author"
+        },
+        "publisher": {
+          "@id": "https://masonyang-blog.github.io/#author"
+        },
+        "headline": "紅隊證偽與假設審計日誌｜凜冬劇本與甲骨文、CRWV、ANT、微策略及比特幣門檻對帳",
+        "description": "盤點 Mason Yang Blog 凜冬總控台、私募信貸 BDC 及 ORCL、CRWV、ANT、MSTR、BTC 之 Kill-Switch 門檻，公開對帳 8 項已證偽假設、已觸發警報（384.87 bps CDS、4.1 萬 BTC）與 2027 驗收日曆。",
+        "datePublished": "2026-12-24",
+        "dateModified": "2026-12-24",
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://masonyang-blog.github.io/post/thesis-audit-kill-switch-log.html"
+        },
+        "articleSection": "red-team-risk",
+        "keywords": "紅隊證偽, 假設審計日誌, Kill-Switch 門檻, 凜冬將至, 甲骨文 ORCL CDS, CoreWeave CRWV, Anthropic ANT 解禁, 微策略 MSTR mNAV, 比特幣 BTC 底部共振, 非上市 BDC 私募信貸, 可證偽復盤帳本",
+        "image": {
+          "@type": "ImageObject",
+          "url": "https://masonyang-blog.github.io/assets/images/og/post-thesis-audit-kill-switch-log.jpg",
+          "contentUrl": "https://masonyang-blog.github.io/assets/images/og/post-thesis-audit-kill-switch-log.jpg",
+          "width": 1200,
+          "height": 630,
+          "caption": "紅隊證偽與假設審計日誌三階段模型藍圖卡：呈現八項證偽修正、384.87 bps CDS 警報與 L4 拐點 1/4 狀態。"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://masonyang-blog.github.io/post/thesis-audit-kill-switch-log.html#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "首頁",
+            "item": "https://masonyang-blog.github.io/index.html"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "red-team-risk",
+            "item": "https://masonyang-blog.github.io/apps/archive/index.html"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "紅隊證偽與假設審計日誌 × 凜冬劇本與五大標的門檻對帳",
+            "item": "https://masonyang-blog.github.io/post/thesis-audit-kill-switch-log.html"
+          }
+        ]
+      },
+      {
+        "@type": "Person",
+        "@id": "https://masonyang-blog.github.io/#author",
+        "name": "Mason Yang",
+        "url": "https://masonyang-blog.github.io",
+        "jobTitle": "Investment Researcher",
+        "description": "專注於總體經濟、股市分析與 Web3 領域的研究者。",
+        "image": {
+          "@type": "ImageObject",
+          "url": "https://masonyang-blog.github.io/logo.png"
+        },
+        "sameAs": [
+          "https://x.com/MasonYang16"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://masonyang-blog.github.io/#website",
+        "url": "https://masonyang-blog.github.io",
+        "name": "Mason Yang Blog",
+        "publisher": {
+          "@id": "https://masonyang-blog.github.io/#author"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://masonyang-blog.github.io/post/thesis-audit-kill-switch-log.html#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "這份假設審計日誌與一般年終市場回顧有何不同？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "一般回顧僅挑選命中的宏觀敘事自我背書；本審計日誌鎖定原始發布日期與數值門檻，強制公開八項已遭市場推翻或修正的舊假設（如 BTC 數位黃金避險與單憑 OCI 過關即修復），並對尚未收錄的 12 月中下旬結果誠實標註未收錄待補，禁止回溯竄改基準值。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "目前凜冬劇本與比特幣的底部反轉條件達標了嗎？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "尚未達標。凜冬總控台 L4 至 L5 的四選三拐點閘門僅滿足 1/4（實體黃金溢價修復），其餘央行緊急流動性、10Y TIPS 見頂回落與期權右側反轉仍未啟動；比特幣底部三重共振亦遭暴跌後仍高掛 +0.0075%（年化 +8.21%）的永續正費率與 5% 美債重力壓制。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "為何甲骨文 Q2 FY27 OCI 暴衝 146% 仍被列為部分證偽？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "2026 年 12 月 12 日前瞻曾設想 OCI 跨過 92 億美元並承諾無二次增發可釋放暴力修復；然 12 月 14 日盤後實績雖達 100.4 億美元 OCI 與 220.9 億營收，卻因客戶預付款斷層使單季 OCF 驟降至 64 億美元、FCF 惡化至 -244.2 億美元，證明單一營收指標無法覆蓋信用與現金流定價壓力。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "為何 12 月 18 日日本央行議息與 BDC 月底結算並未填入收盤結果？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "本誌嚴守零虛構與一手溯源鐵律，所有數據均須對應站內已核驗之發布研報與申報文件。截至 2026 年 12 月 24 日截帳時，站內尚未歸檔 12 月 18 日 BOJ 議息實績、ANT 選擇權月選結算後行情及 BDC 期末 8-K，因此統一維持未收錄待補狀態。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- HERO_FORGE_HEAD:START -->
+  <link rel="preload" as="image" href="../assets/images/hero/post-thesis-audit-kill-switch-log.webp" type="image/webp" fetchpriority="high">
+  <meta property="og:image" content="https://masonyang-blog.github.io/assets/images/og/post-thesis-audit-kill-switch-log.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="紅隊證偽與假設審計日誌三階段模型藍圖卡：呈現八項證偽修正、384.87 bps CDS 警報與 L4 拐點 1/4 狀態。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://masonyang-blog.github.io/assets/images/og/post-thesis-audit-kill-switch-log.jpg">
+  <meta name="twitter:image:alt" content="紅隊證偽與假設審計日誌三階段模型藍圖卡：呈現八項證偽修正、384.87 bps CDS 警報與 L4 拐點 1/4 狀態。">
+  <!-- HERO_FORGE_HEAD:END -->
+</head>
+<body class="theme-bg-body text-slate-800 dark:bg-slate-900 dark:text-slate-200" data-article-id="thesis-audit-kill-switch-log">
+<!-- Scroll Progress Bar & Back to Top 由 core-footer.js ensureArticleShell() 漸進掛載 -->
+<!-- Header Host -->
+<div id="header-host"></div>
+<main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+<div class="flex flex-col lg:flex-row gap-8">
+<!-- ── LEFT SIDEBAR: Desktop TOC ── -->
+<aside class="hidden lg:block w-56 xl:w-60 shrink-0">
+<div class="toc-sidebar sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+<p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 px-1">
+                        目錄導覽
+                    </p>
+<!-- ArticleTOC renders here -->
+<div data-managed="auto" id="toc-desktop-host">
+    <!-- static_toc_start -->
+    <nav class="static-toc-container" aria-label="Table of Contents">
+      <ul class="static-toc">
+        <li class="static-toc-item static-toc-h2"><a href="#chapter-0-summary" class="static-toc-link">0 執行摘要 核心事件的 5W1H 認知架構</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#一-為何公開認錯-事後諸葛防火牆與可證偽稅" class="static-toc-link">1一、為何公開認錯事後諸葛防火牆與可證偽稅</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#二-總覽計分板-跨系列假設狀態分布與修正摘要" class="static-toc-link">2二、總覽計分板跨系列假設狀態分布與修正摘要</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#三-公開證偽與參數修正清單-推翻舊模型才能守住定價權" class="static-toc-link">3三、公開證偽與參數修正清單推翻舊模型才能守住定價權</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#四-凜冬總控台與私募信貸-已觸發警報與拐點閘門對帳" class="static-toc-link">4四、凜冬總控台與私募信貸已觸發警報與拐點閘門對帳</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#五-ai-算力與信用鏈審計-orcl-crwv-與-ant-逐項對帳" class="static-toc-link">5五、AI 算力與信用鏈審計ORCL、CRWV 與 ANT 逐項對帳</a></li>
+        <li class="static-toc-item static-toc-h3"><a href="#5-1-甲骨文-orcl-c1-至-c5-預測帳本與紅隊盲點" class="static-toc-link">5.1 甲骨文（ORCL）：C1 至 C5 預測帳本與紅隊盲點</a></li>
+        <li class="static-toc-item static-toc-h3"><a href="#5-2-coreweave-crwv-追索權穿透與-ddtl-紅線" class="static-toc-link">5.2 CoreWeave（CRWV）：追索權穿透與 DDTL 紅線</a></li>
+        <li class="static-toc-item static-toc-h3"><a href="#5-3-anthropic-ant-ipo-實績校正與-collar-選擇權鎖利牆" class="static-toc-link">5.3 Anthropic（ANT）：IPO 實績校正與 Collar 選擇權鎖利牆</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#六-加密與財庫股審計-mstr-與-btc-的負凸性與底部三重共振" class="static-toc-link">6六、加密與財庫股審計MSTR 與 BTC 的負凸性與底部三重共振</a></li>
+        <li class="static-toc-item static-toc-h3"><a href="#6-1-strategy-mstr-負凸性公式與-59-14-億賣回牆" class="static-toc-link">6.1 Strategy（MSTR）：負凸性公式與 59.14 億賣回牆</a></li>
+        <li class="static-toc-item static-toc-h3"><a href="#6-2-比特幣-btc-底部三重共振儀表板對帳" class="static-toc-link">6.2 比特幣（BTC）：底部三重共振儀表板對帳</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#七-下季驗收日曆-紅隊自審與修訂紀錄標準" class="static-toc-link">7七、下季驗收日曆、紅隊自審與修訂紀錄標準</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#article-analysis-header" class="static-toc-link">文章分析</a></li>
+        <li class="static-toc-item static-toc-h3"><a href="#article-inference-logic" class="static-toc-link">01 文章推論邏輯分析</a></li>
+        <li class="static-toc-item static-toc-h4"><a href="#從可證偽稅到債權人定價壓縮的三層審計傳導鏈" class="static-toc-link">從可證偽稅到債權人定價壓縮的三層審計傳導鏈</a></li>
+        <li class="static-toc-item static-toc-h3"><a href="#logic-blindspots" class="static-toc-link">02 敘事邊界與關鍵變數補充</a></li>
+        <li class="static-toc-item static-toc-h3"><a href="#mason-yang-observation" class="static-toc-link">03 Mason Yang 的觀察</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#faq-section-heading" class="static-toc-link">常見問題解答</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#參考資料" class="static-toc-link">參考資料</a></li>
+      </ul>
+    </nav>
+    <!-- static_toc_end -->
+</div>
+<!-- Back to top (sidebar) -->
+<button class="mt-8 hidden w-full text-left text-xs text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors px-1 py-1 flex items-center gap-1.5" id="back-to-top-sidebar">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M5 10l7-7m0 0l7 7m-7-7v18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+                        回到頂部
+                    </button>
+</div>
+</aside>
+<!-- ── CENTER: Article Content ── -->
+<div class="flex-1 min-w-0">
+<!-- Breadcrumb -->
+<nav aria-label="Breadcrumb" class="flex text-sm text-slate-500 dark:text-slate-400 mb-6">
+<ol class="flex items-center space-x-1.5 flex-wrap">
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../index.html">首頁</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewbox="0 0 20 20">
+<path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path>
+</svg></li>
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../apps/archive/index.html">red-team-risk</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewbox="0 0 20 20">
+<path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path>
+</svg></li>
+<li aria-current="page" class="font-medium text-slate-900 dark:text-slate-100 truncate max-w-[180px]">紅隊證偽與假設審計日誌 × 凜冬劇本與五大標的門檻對帳</li>
+</ol>
+</nav>
+<!-- ── Hero Header ── -->
+<header class="theme-bg-card dark:bg-slate-900/40 backdrop-blur-sm rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-10 mb-6 font-sans relative">
+<!-- Category + Date + Reading Time -->
+<div class="flex flex-wrap items-center gap-3 mb-5">
+<span class="px-2.5 py-1 bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 rounded-full text-xs font-bold uppercase tracking-wide">
+                            red-team-risk
+                        </span>
+<span class="text-sm text-slate-500 dark:text-slate-400">
+<time datetime="2026-12-24">2026-12-24</time>
+</span>
+<span class="text-xs text-slate-400 dark:text-slate-500 ml-auto">約 15 分鐘閱讀</span>
+</div>
+<!-- H1 -->
+<h1 class="text-2xl md:text-3xl xl:text-4xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight leading-tight mb-5 font-noto">紅隊證偽與假設審計日誌｜凜冬劇本與甲骨文、CRWV、ANT、微策略及比特幣門檻對帳</h1>
+
+<!-- HERO_FORGE_BODY:START -->
+<figure class="hero-forge-figure" data-hero-forge="true">
+  <picture>
+    <source srcset="../assets/images/hero/post-thesis-audit-kill-switch-log.webp" type="image/webp">
+    <img
+      src="../assets/images/og/post-thesis-audit-kill-switch-log.jpg"
+      alt="紅隊證偽與假設審計日誌三階段模型藍圖卡：呈現八項證偽修正、384.87 bps CDS 警報與 L4 拐點 1/4 狀態。"
+      width="1200"
+      height="630"
+      fetchpriority="high"
+      decoding="async"
+    >
+  </picture>
+  <figcaption>圖：紅隊證偽與假設審計：五大標的門檻對帳 — 核心數據摘要。</figcaption>
+</figure>
+<!-- HERO_FORGE_BODY:END -->
+<!-- Subtitle / Hook (Lead Paragraph) -->
+<p class="text-base md:text-lg text-slate-700 dark:text-slate-300 leading-relaxed mb-6">
+                        公開對帳已證偽假設、已觸發警報與待驗收門檻，建立零事後諸葛的機構級研究問責基準
+                    </p>
+<!-- Bulleted Paragraph Executive Summary Block (Core UI 語意類 .above-fold-summary) -->
+<div class="above-fold-summary">
+<p class="text-sm font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-3.5 flex items-center gap-2 m-0 border-0 p-0">
+<span class="inline-block w-2 h-2 rounded-full bg-blue-500"></span>
+                            報告核心摘要 (Executive Summary)
+                        </p>
+<p class="text-sm md:text-base text-slate-700 dark:text-slate-200 leading-relaxed m-0">盤點 Mason Yang Blog 凜冬總控台、私募信貸 BDC 及 ORCL、CRWV、ANT、MSTR、BTC 之 Kill-Switch 門檻，公開對帳 8 項已證偽假設、已觸發警報（384.87 bps CDS、4.1 萬 BTC）與 2027 驗收日曆。</p>
+</div>
+</header>
+<!-- ── Mobile TOC Target (行動版) ── -->
+<div class="lg:hidden mb-6" data-managed="auto" id="toc-mobile-target">
+    <!-- static_toc_start -->
+    <nav class="static-toc-container" aria-label="Table of Contents">
+      <ul class="static-toc">
+        <li class="static-toc-item static-toc-h2"><a href="#chapter-0-summary" class="static-toc-link">0 執行摘要 核心事件的 5W1H 認知架構</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#一-為何公開認錯-事後諸葛防火牆與可證偽稅" class="static-toc-link">1一、為何公開認錯事後諸葛防火牆與可證偽稅</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#二-總覽計分板-跨系列假設狀態分布與修正摘要" class="static-toc-link">2二、總覽計分板跨系列假設狀態分布與修正摘要</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#三-公開證偽與參數修正清單-推翻舊模型才能守住定價權" class="static-toc-link">3三、公開證偽與參數修正清單推翻舊模型才能守住定價權</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#四-凜冬總控台與私募信貸-已觸發警報與拐點閘門對帳" class="static-toc-link">4四、凜冬總控台與私募信貸已觸發警報與拐點閘門對帳</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#五-ai-算力與信用鏈審計-orcl-crwv-與-ant-逐項對帳" class="static-toc-link">5五、AI 算力與信用鏈審計ORCL、CRWV 與 ANT 逐項對帳</a></li>
+        <li class="static-toc-item static-toc-h3"><a href="#5-1-甲骨文-orcl-c1-至-c5-預測帳本與紅隊盲點" class="static-toc-link">5.1 甲骨文（ORCL）：C1 至 C5 預測帳本與紅隊盲點</a></li>
+        <li class="static-toc-item static-toc-h3"><a href="#5-2-coreweave-crwv-追索權穿透與-ddtl-紅線" class="static-toc-link">5.2 CoreWeave（CRWV）：追索權穿透與 DDTL 紅線</a></li>
+        <li class="static-toc-item static-toc-h3"><a href="#5-3-anthropic-ant-ipo-實績校正與-collar-選擇權鎖利牆" class="static-toc-link">5.3 Anthropic（ANT）：IPO 實績校正與 Collar 選擇權鎖利牆</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#六-加密與財庫股審計-mstr-與-btc-的負凸性與底部三重共振" class="static-toc-link">6六、加密與財庫股審計MSTR 與 BTC 的負凸性與底部三重共振</a></li>
+        <li class="static-toc-item static-toc-h3"><a href="#6-1-strategy-mstr-負凸性公式與-59-14-億賣回牆" class="static-toc-link">6.1 Strategy（MSTR）：負凸性公式與 59.14 億賣回牆</a></li>
+        <li class="static-toc-item static-toc-h3"><a href="#6-2-比特幣-btc-底部三重共振儀表板對帳" class="static-toc-link">6.2 比特幣（BTC）：底部三重共振儀表板對帳</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#七-下季驗收日曆-紅隊自審與修訂紀錄標準" class="static-toc-link">7七、下季驗收日曆、紅隊自審與修訂紀錄標準</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#article-analysis-header" class="static-toc-link">文章分析</a></li>
+        <li class="static-toc-item static-toc-h3"><a href="#article-inference-logic" class="static-toc-link">01 文章推論邏輯分析</a></li>
+        <li class="static-toc-item static-toc-h4"><a href="#從可證偽稅到債權人定價壓縮的三層審計傳導鏈" class="static-toc-link">從可證偽稅到債權人定價壓縮的三層審計傳導鏈</a></li>
+        <li class="static-toc-item static-toc-h3"><a href="#logic-blindspots" class="static-toc-link">02 敘事邊界與關鍵變數補充</a></li>
+        <li class="static-toc-item static-toc-h3"><a href="#mason-yang-observation" class="static-toc-link">03 Mason Yang 的觀察</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#faq-section-heading" class="static-toc-link">常見問題解答</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#參考資料" class="static-toc-link">參考資料</a></li>
+      </ul>
+    </nav>
+    <!-- static_toc_end -->
+</div>
+<!-- ── Article Body ── -->
+<article class="article-body article-body-content bg-transparent border-0 p-0 shadow-none prose prose-slate dark:prose-invert max-w-none prose-lg leading-relaxed prose-headings:font-bold prose-h2:text-3xl prose-h3:text-xl prose-h3:mt-12 prose-h3:mb-6 prose-a:text-blue-600 dark:prose-a:text-blue-400 prose-blockquote:border-blue-500 prose-blockquote:bg-blue-50 dark:prose-blockquote:bg-blue-900/20 prose-blockquote:rounded-r-lg prose-blockquote:not-italic">
+<div data-managed="auto" id="main-content-area">
+<!-- CHAPTER 0 (5W1H Dashboard) -->
+<h2 class="not-prose indicator-h2 my-12" id="chapter-0-summary">
+<span class="number-circle">0</span>
+<span class="title-main">執行摘要</span>
+<span class="title-sub">核心事件的 5W1H 認知架構</span>
+</h2>
+<div class="not-prose my-12" id="content-chapter-0">
+<div class="relative p-1 bg-gradient-to-br from-amber-500/20 via-slate-200/50 to-orange-500/20 dark:from-amber-500/30 dark:via-slate-800 dark:to-orange-500/30 rounded-3xl overflow-hidden shadow-2xl border border-white/20 dark:border-slate-700/50 backdrop-blur-xl">
+<div class="relative bg-white/80 dark:bg-slate-900/90 rounded-[1.4rem] p-6 md:p-10">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-6 border-b border-slate-100 dark:border-slate-800 pb-5">
+<div>
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 text-xs font-bold tracking-widest uppercase mb-4">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+</span>
+                                                Market Analysis Framework
+                                            </div>
+<h3 class="text-2xl md:text-3xl font-black text-slate-900 dark:text-white leading-tight font-noto" id="section-5w1h-core">
+                                                5W1H 深度邏輯總結
+                                            </h3>
+</div>
+<p class="text-slate-400 dark:text-slate-500 font-mono text-sm">Strategy Analysis Framework</p>
+</div>
+<div class="w5h1-list grid grid-cols-1 gap-3">
+<!-- WHO -->
+<div class="w5h1-row group p-6 rounded-2xl theme-bg-body dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 hover:border-amber-500/50 transition-all duration-300">
+<div class="flex items-center gap-3 mb-4">
+<div class="w-10 h-10 flex items-center justify-center rounded-xl bg-amber-500 text-white shadow-lg shadow-amber-500/20 transition-transform group-hover:scale-110">
+<span class="font-bold text-lg">W</span>
+</div>
+<span class="text-xs font-bold text-slate-400 uppercase tracking-tighter">Who / 參與主體</span>
+</div>
+<p class="text-slate-700 dark:text-slate-200 leading-relaxed text-sm">Mason Yang Blog 投研架構對標全球流動性總控台、五大非上市 BDC（NHPIF、ASIF、OCIC、ADS、BCRED）及 ORCL、CRWV、ANT、MSTR、BTC 機構與個人研究讀者。</p>
+</div>
+<!-- WHAT -->
+<div class="w5h1-row group p-6 rounded-2xl theme-bg-body dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 hover:border-amber-500/50 transition-all duration-300">
+<div class="flex items-center gap-3 mb-4">
+<div class="w-10 h-10 flex items-center justify-center rounded-xl bg-orange-500 text-white shadow-lg shadow-orange-500/20 transition-transform group-hover:scale-110">
+<span class="font-bold text-lg">W</span>
+</div>
+<span class="text-xs font-bold text-slate-400 uppercase tracking-tighter">What / 核心事件</span>
+</div>
+<p class="text-slate-700 dark:text-slate-200 leading-relaxed text-sm">建立公開且不可竄改的常青型假設審計與 Kill-Switch 門檻對帳日誌，完整收錄已證偽修正、已觸發警報、未觸發監控與 2027 年待驗收清單。</p>
+</div>
+<!-- WHEN -->
+<div class="w5h1-row group p-6 rounded-2xl theme-bg-body dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 hover:border-amber-500/50 transition-all duration-300">
+<div class="flex items-center gap-3 mb-4">
+<div class="w-10 h-10 flex items-center justify-center rounded-xl bg-yellow-500 text-white shadow-lg shadow-yellow-500/20 transition-transform group-hover:scale-110">
+<span class="font-bold text-lg">W</span>
+</div>
+<span class="text-xs font-bold text-slate-400 uppercase tracking-tighter">When / 關鍵時點</span>
+</div>
+<p class="text-slate-700 dark:text-slate-200 leading-relaxed text-sm">基準截帳日為 2026 年 12 月 24 日，回溯覆蓋 2026 年 3 月至 12 月中旬已發布研報，並向後鎖定 2026 年 12 月 31 日至 2027 年底之驗收節點。</p>
+</div>
+<!-- WHERE -->
+<div class="w5h1-row group p-6 rounded-2xl theme-bg-body dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 hover:border-amber-500/50 transition-all duration-300">
+<div class="flex items-center gap-3 mb-4">
+<div class="w-10 h-10 flex items-center justify-center rounded-xl bg-red-500 text-white shadow-lg shadow-red-500/20 transition-transform group-hover:scale-110">
+<span class="font-bold text-lg">W</span>
+</div>
+<span class="text-xs font-bold text-slate-400 uppercase tracking-tighter">Where / 影響範圍</span>
+</div>
+<p class="text-slate-700 dark:text-slate-200 leading-relaxed text-sm">橫跨美債利率曲線、非上市私募信貸 Form 10-Q/8-K 申報、美股 AI 算力與 IPO 選擇權鏈，以及加密永續合約與指數編製機構規則。</p>
+</div>
+<!-- WHY -->
+<div class="w5h1-row group p-6 rounded-2xl theme-bg-body dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 hover:border-amber-500/50 transition-all duration-300">
+<div class="flex items-center gap-3 mb-4">
+<div class="w-10 h-10 flex items-center justify-center rounded-xl bg-zinc-500 text-white shadow-lg shadow-zinc-500/20 transition-transform group-hover:scale-110">
+<span class="font-bold text-lg">W</span>
+</div>
+<span class="text-xs font-bold text-slate-400 uppercase tracking-tighter">Why / 驅動動機</span>
+</div>
+<p class="text-slate-700 dark:text-slate-200 leading-relaxed text-sm">AI 搜尋與賣方研究充斥刪文式預測與事後諸葛；唯有主動承擔可證偽稅、公開錯判與修正軌跡，才能構築無法低成本偽造的長期研究信任。</p>
+</div>
+<!-- HOW -->
+<div class="w5h1-row group p-6 rounded-2xl theme-bg-body dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 hover:border-amber-500/50 transition-all duration-300">
+<div class="flex items-center gap-3 mb-4">
+<div class="w-10 h-10 flex items-center justify-center rounded-xl bg-emerald-500 text-white shadow-lg shadow-emerald-500/20 transition-transform group-hover:scale-110">
+<span class="font-bold text-lg">H</span>
+</div>
+<span class="text-xs font-bold text-slate-400 uppercase tracking-tighter">How / 策略應對</span>
+</div>
+<p class="text-slate-700 dark:text-slate-200 leading-relaxed text-sm">以五態分類法、Brier 分數校準紀律與原始發布時間戳為鎖定基準，對每項指標綁定量化觸發門檻、證偽條件與一手站內溯源報告。</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<blockquote><p><strong>方法論、利益與審計邊界聲明</strong>：本頁為 Mason Yang Blog 的常青型公開問責日誌，基準截帳日為 2026 年 12 月 24 日。筆者與所審計之五大重點標的（ORCL、CRWV、ANT、MSTR、BTC）及五檔非上市 BDC 均無任何贊助、承銷或顧問利益關係。本文所有基準數值與觸發條件 100% 溯源自本站已發布之公開研報與脈動紀錄，不回溯刪除舊觀點、不憑記憶補填外部未歸檔報價；凡超過本庫最新已驗證時間戳（如 12 月 18 日 BOJ 議息實績、12 月 18 日後 ANT 收盤及 12 月下旬 BDC 結算 8-K）之結果，一律誠實標記為「未收錄待補」。</p></blockquote>
+<h2 class="not-prose indicator-h2 my-12" id="一-為何公開認錯-事後諸葛防火牆與可證偽稅"><span class="number-circle">1</span><span class="title-main">一、為何公開認錯</span><span class="title-sub">事後諸葛防火牆與可證偽稅</span></h2>
+<p class="dsr-direct-answer dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">2026 年 12 月，甲骨文（ORCL）股價自高點回撤逾 60% 跌至 97.18 美元時，FactSet 華爾街賣方共識仍高掛 37 Buy、均價 244.11 美元；同期 Anthropic（ANT）首波 3.03 億股解禁前夕，22 家承銷投行齊聲喊出 148 至 185 美元目標價，卻對還原毛利率後高達 25.0 倍的估值張力與機構 125 美元領口封頂牆隻字未提。傳統研究與 AI 內容農場最廉價的生存策略，就是維持模糊形容詞並悄悄刪改失準預測。為了切斷這種低成本雜訊，獨立研究必須主動支付<strong>可證偽稅（Falsifiability Tax）</strong>——在事件落地前寫死量化門檻與失效邊界，並在錯誤發生時保留完整屍檢紀錄，構築一道無法憑空偽造的<strong>事後諸葛防火牆（Hindsight Firewall）</strong>。</p>
+<p class="dsr-support-details dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">從機率校準的第一性原理來看，任何單邊看空或看多的敘事若無法被反證，本質上僅是包裝精良的<a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="bayes-theorem" href="../knowledge/bayes-theorem.html" title="什麼是貝氏定理 (Bayes' Theorem)？機率更新與認知偏誤校準">確認偏誤</a>。機構投資委員會真正衡量的並無關單次押注是否驚險猜中，而在長期累積的 Brier 校準誤差能否持續壓低：</p>
+<div class="my-6 overflow-x-auto text-center font-mono text-base dark:text-slate-200">$$\text{BS} = \frac{1}{N} \sum_{i=1}^{N} (p_i - o_i)^2$$</div>
+<p class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">上式中，<em>p</em><sub>i</sub> 代表發布當下對某項可驗證命題（如 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="credit-spreads-cds" href="../knowledge/credit-spreads-cds.html" title="什麼是信用利差與 CDS 定價 (Credit Spreads &amp; CDS)？違約機率與墮落天使預警">CDS</a> 維持高檔、指數剔除或配息覆蓋跌破門檻）所賦予的先驗機率，<em>o</em><sub>i</sub> ∈ {0, 1} 為窗口到期後的客觀實現結果；只有透過公開帳本累積足夠樣本量 N，研究框架才能區分「結構洞察帶來的正期望值」與「純粹倖存者偏差」。為杜絕灰色模糊地帶，本審計日誌嚴格採用五態狀態標籤對每一條 Kill-Switch 與歷史假設進行歸檔。</p>
+<div class="responsive-table-wrapper my-8 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm"><table class="not-prose w-full text-sm text-left text-slate-700 dark:text-slate-200">
+<thead><tr>
+<th>審計狀態標籤</th>
+<th>嚴格認定標準</th>
+<th>後續系統動作</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>已證偽修正</strong></td>
+<td>原始研報之量化前提或傳導推論遭後續一手財報或市場實證直接推翻，或經 10-Q 逐筆查核確認錯誤</td>
+<td>保留原推論紀錄，立即修正底層模型參數與權重</td>
+</tr>
+<tr>
+<td><strong>已觸發警報</strong></td>
+<td>預設之 Kill-Switch 風險門檻或壓力事件已在真實市場或監管文件中落地成立</td>
+<td>維持對應防禦部位，啟動二階外溢與下一層門檻監控</td>
+</tr>
+<tr>
+<td><strong>未觸發監控</strong></td>
+<td>截至截帳日仍處觀測窗口內，指標尚未觸及預警紅線或反轉共振門檻</td>
+<td>維持原紀律不動，禁憑情緒提前左側反手操作</td>
+</tr>
+<tr>
+<td><strong>待跨期驗收</strong></td>
+<td>驗證事件落於 2026 年 12 月 31 日至 2027 年底之間，尚待財報、議息或契約測試揭曉</td>
+<td>排入驗收時鐘表，屆期強制逐條核銷</td>
+</tr>
+<tr>
+<td><strong>未收錄待補</strong></td>
+<td>日期雖已屆臨但本站檔案庫尚未歸檔最終收盤價或正式申報文件（嚴守零虛構原則）</td>
+<td>待下一輪數據核對與 SSOT 更新後補齊客觀實績</td>
+</tr>
+</tbody></table></div>
+<h2 class="not-prose indicator-h2 my-12" id="二-總覽計分板-跨系列假設狀態分布與修正摘要"><span class="number-circle">2</span><span class="title-main">二、總覽計分板</span><span class="title-sub">跨系列假設狀態分布與修正摘要</span></h2>
+<p class="dsr-direct-answer dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">截至 2026 年 12 月 24 日的完整盤點顯示，本站框架在「高利率重力、信用利差破裂與制度斷裂」等宏觀結構維度上呈現高命中率，但在早期多頭週期延續假設與部分單指標簡化捷徑上同樣付出實質修正成本。以下總表彙整六大審計板塊的基準日期、關鍵狀態與站內一手溯源入口。</p>
+<div class="responsive-table-wrapper my-8 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm"><table class="not-prose w-full text-sm text-left text-slate-700 dark:text-slate-200">
+<thead><tr>
+<th>審計板塊</th>
+<th>核心基準日與最新校準</th>
+<th>已證偽或修正項</th>
+<th>已觸發警報項</th>
+<th>未觸發／待驗收重點</th>
+<th>一手溯源報告</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>凜冬總控台與<a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="spv-off-balance-sheet-financing" href="../knowledge/spv-off-balance-sheet-financing.html" title="什麼是 SPV 表外融資 (SPV Financing)？資產隔離與隱藏槓桿拆解">私募信貸</a></strong></td>
+<td>2026-05-17 初版／2026-12-13 校準</td>
+<td>1 項（BDC 普遍高 PIK 論）</td>
+<td>3 項（L2 鎖死、5% 贖回閘門、二級折價）</td>
+<td>L4 轉 L5 閘門 1/4；12/18 BOJ 與 12 月 BDC 結算待補</td>
+<td><a href="topic-winter-is-coming.html">凜冬總控台</a>、<a href="../news/20261213-private-credit-401k-valuation-trap.html">401(k) 估值陷阱</a></td>
+</tr>
+<tr>
+<td><strong>甲骨文（ORCL）</strong></td>
+<td>2026-12-13 初版／2026-12-15 實戰更新</td>
+<td>1 項（OCI 過關即修復論）</td>
+<td>2 項（384.87 bps CDS、Jupiter 拍賣與氣管卡關）</td>
+<td>C1 12/31 結算；C2–C5 覆蓋 2027 Q1–FY27 結束</td>
+<td><a href="../project/orcl.html">ORCL 深度研報</a></td>
+</tr>
+<tr>
+<td><strong>CoreWeave（CRWV）</strong></td>
+<td>2026-12-03 初版／2026-12-22 校準</td>
+<td>1 項（SPV 破產隔離童話）</td>
+<td>2 項（債價 77–78 美分、12/10–11 信用三連擊）</td>
+<td>2027/04 DDTL 3.0 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="cre-cmbs-maturity-wall" href="../knowledge/cre-cmbs-maturity-wall.html" title="什麼是商業地產 CMBS 債務牆 (CMBS Maturity Wall)？再融資風險">DSCR</a> 1.40x；109.7 億到期牆</td>
+<td><a href="../project/crwv.html">CRWV 深度研報</a>、<a href="../news/20261213-private-credit-ai-loan-to-own.html">私募信貸暗門</a></td>
+</tr>
+<tr>
+<td><strong>Anthropic（ANT）</strong></td>
+<td>2026-11-18 初版／2026-12-15 實戰更新</td>
+<td>1 項（$70–$78 與一次解禁模型）</td>
+<td>1 項（首波破發低見 $73.85、25x 還原毛利警訊）</td>
+<td>12/18 後收盤未收錄待補；2027/01–02 三波解禁</td>
+<td><a href="../project/anthropic.html">ANT 破兆 IPO</a>、<a href="../news/20261215-anthropic-ant-lockup-valuation.html">ANT 解禁籌碼戰</a></td>
+</tr>
+<tr>
+<td><strong>微策略（MSTR）</strong></td>
+<td>2026-04-18 初版／2026-12-06 破防更新</td>
+<td>1 項（正向溢價飛輪常態論）</td>
+<td>2 項（MSCI 剔除、CEBE 跌破 50% 負凸性）</td>
+<td>12.5 億賣幣紅線；2027/09/15 首波 10.10 億賣回</td>
+<td><a href="../project/mstr.html">MSTR 早期研報</a>、<a href="../news/20261201-mstr-msci-exclusion-mnav.html">MSCI 剔除報告</a></td>
+</tr>
+<tr>
+<td><strong>比特幣（BTC）</strong></td>
+<td>2026-03-09 初版／2026-12-07 年終校準</td>
+<td>3 項（<a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="btc-gold-ratio" href="../knowledge/btc-gold-ratio.html" title="比特幣黃金比率 (BTC/Gold Ratio)？跨資產估值錨點與避險切換解析">數位黃金</a>、黃金正相關、10% 市值比）</td>
+<td>2 項（88.2% 期貨砸盤、$40,782 與 70 億爆倉）</td>
+<td>底部三重共振因正費率 +0.0075% 尚未達標</td>
+<td><a href="../project/btc.html">BTC 深度研報</a>、<a href="../news/20261128-btc-value-capture-ic-memo.html">價值捕獲評估</a></td>
+</tr>
+</tbody></table></div>
+<p class="dsr-support-details dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">這組計分板揭示了一個極具反直覺價值的規律：造成研究誤判的元兇往往源自<strong>把階段性順風錯當成永久物理定律</strong>（如 Q1–Q2 的 MSTR 正向飛輪與 BTC 數位黃金敘事），或者<strong>在極端財報前夕過度依賴單一指標捷徑</strong>（如單盯 OCI 92 億美元營收門檻卻未同時鎖死 OCF 預付款斷層）。反之，一旦切換至現金流與契約層級的冷酷審計——例如拆穿 314 億美元母公司追索權與 25.0 倍還原毛利倍數——結構方向便呈現高度一致性。</p>
+<h2 class="not-prose indicator-h2 my-12" id="三-公開證偽與參數修正清單-推翻舊模型才能守住定價權"><span class="number-circle">3</span><span class="title-main">三、公開證偽與參數修正清單</span><span class="title-sub">推翻舊模型才能守住定價權</span></h2>
+<p class="dsr-direct-answer dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">真正能讓讀者建立信任的，從來是這張絕不美化的錯判修正清單。過去三季以來，本站共有八項核心假設或參數遭到後續實證數據直接證偽或強制精準化，每一筆修正均留有原始出處與替代模型。</p>
+<div class="responsive-table-wrapper my-8 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm"><table class="not-prose w-full text-sm text-left text-slate-700 dark:text-slate-200">
+<thead><tr>
+<th>編號與標的</th>
+<th>原始假設（基準來源與時間）</th>
+<th>推翻證據與一手實證數據</th>
+<th>狀態與參數修正結果</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>F1 · BTC</strong></td>
+<td>數位<a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="gold-hedge" href="../knowledge/gold-hedge.html" title="Gold Hedge (黃金避險)：對抗信用崩塌的終極保險、實物資產溢價解析">黃金避險</a>屬性，目標區間 15 萬至 25 萬美元（2026-03 project/btc.html）</td>
+<td>10Y 美債升至 5.026%–5.08%、TIPS 達 2.95% 下，12/05 BTC 插針 $40,782、IBIT YTD -31.38% / MaxDD -53.68%、與 S&amp;P 500 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="asset-correlation" href="../knowledge/asset-correlation.html" title="資產相關性與避險屬性 (Asset Correlation) 完整指南">相關係數</a> +0.80；同期黃金穩守 $3,643</td>
+<td><strong>已證偽修正</strong>：重新定性為高 Beta 美元流動性敏感資產，暫緩單邊增配，改採市場中立對沖框架</td>
+</tr>
+<tr>
+<td><strong>F2 · BTC</strong></td>
+<td>比特幣總市值已突破黃金市值十分之一（2026-11 前外部基準）</td>
+<td>黃金上漲至 26.5 兆美元、BTC 回落至 1.23 兆美元，實測市值比萎縮至 4.6%（news/20261128-btc-value-capture-ic-memo.html）</td>
+<td><strong>已證偽修正</strong>：剔除 10% 舊敘事，改以相對黃金萎縮佐證體量瓶頸與替代敘事失靈</td>
+</tr>
+<tr>
+<td><strong>F3 · BTC</strong></td>
+<td>與黃金 180 天維持高正相關，且 ETF 鎖倉帶來 24/7 穩定定價權（2026 Q1–Q2）</td>
+<td>2026 年 4 月 1 年期相關係數跌至 -0.17（僅 8–9 月 30 天短觸 +0.81）；ETF 僅持 6.16% 總供給，期貨主導 88.2% 邊際定價，手續費僅佔礦工收入 0.67%；12/06–07 Nasdaq 啟動 23/5 分流 17 兆外資</td>
+<td><strong>已證偽修正</strong>：廢除穩定高正相關假設，將定價結構精準重寫為衍生品主導的脆弱微結構</td>
+</tr>
+<tr>
+<td><strong>F4 · MSTR</strong></td>
+<td>飛輪具備自我修復能力，MSCI 僅維持權屬罰站（2026-04 project/mstr.html）</td>
+<td>11/30 MSCI 正式執行非營運規則剔除 MSTR、Metaplanet 與 Upexi；BTC 破 4.1 萬後 MSTR 帳面浮虧飆破 282.8 億美元、CEBE 跌破 50%、單週 ATM 融資驟降至 2,280 萬美元</td>
+<td><strong>已證偽修正</strong>：撤銷單向自我修復模型，改寫為扣除 144.39 億淨優先請求權後的 2.11x 負凸性雙曲線放大器</td>
+</tr>
+<tr>
+<td><strong>F5 · 私募信貸</strong></td>
+<td>市場籠統認定非上市 BDC 普遍依靠高 PIK 灌水虛增帳面收益（早期共識）</td>
+<td>逐家核對 2026 Q3 10-Q：NHPIF PIK 僅 3.0%、Apollo ADS 3.1%、Blue Owl OCIC 4.4%，皆顯著低於 36 家普查中位數 6.5% 與上市同業（ARCC 15.8%、FS KKR 14.2%）</td>
+<td><strong>已證偽修正</strong>：推翻籠統高 PIK 指控，將破防主因改錨定為 ex-DRIP 新募斷流（&lt;0.5x）與扣除 PIK 後之現金 NII 覆蓋滑落</td>
+</tr>
+<tr>
+<td><strong>F6 · CRWV</strong></td>
+<td>市場敘事將 SPV 專案貸款視為母公司破產隔離安全盾（2026 Q3 外部論述）</td>
+<td>逐條穿透融資契約發現，帳上 475 億美元廣義債務口徑中高達 <strong>314 億美元</strong>附帶母公司追索權或無條件擔保（含 DDTL 3.0 / 5.0 / 5.5）</td>
+<td><strong>已證偽修正</strong>：剝除破產隔離童話，重估母公司無擔保債（2031/2032 跌至 77–78 美分）與普通股歸零順位</td>
+</tr>
+<tr>
+<td><strong>F7 · ORCL</strong></td>
+<td>12/14 Q2 FY27 若 OCI 營收達 92 億美元 以上且無二次增發，即可釋放算力板塊暴力修復（2026-12-12 脈動前瞻）</td>
+<td>12/14 盤後實績：OCI 暴衝 146% 至 100.4 億美元、總營收 220.9 億、Non-GAAP EPS $2.04 全面超標，但因預付款斷層使單季 OCF 季減 167 億至 64 億、<a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="dcf-valuation-model" href="../knowledge/dcf-valuation-model.html" title="什麼是貼現現金流模型 (DCF)？自由現金流折現與內在價值估值法">FCF</a> 惡化至 -244.2 億、帳面總借款升至 1,348.5 億</td>
+<td><strong>部分證偽修正</strong>：廢除單憑營收門檻判斷股權反轉的捷徑，強制綁定「OCF 預付款覆蓋率＋5Y CDS 低於 320 bps」雙重開關</td>
+</tr>
+<tr>
+<td><strong>F8 · ANT</strong></td>
+<td>IPO 定價區間 $70–$78、初始 NDX 權重 0.816%（被動買盤 53–65.3 億）、2027 Q1–Q2 一次解禁 37 億股（2026-11-18 project/anthropic.html）</td>
+<td>實際於 11/19 以 $83 掛牌募資 1,195 億美元，第 4 日破發 $73.85 後借 MSCI/富時納入彈至 $121–$130；NDX 被動買盤修至 60–127 億美元，解禁改為 12/15 首波 3.03 億股＋2027/01/05–02/02 三波共 10.09 億股滾動無緩衝供給</td>
+<td><strong>已校正更新</strong>：以實際發行結構、四波滾動解禁與 48% 算力還原毛利率（中性合理價 $87）覆蓋靜態 S-1 舊參數</td>
+</tr>
+</tbody></table></div>
+<p class="dsr-support-details dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">其中最具方法論價值的自我糾錯是 <strong>F5（BDC PIK 迷思）</strong> 與 <strong>F7（ORCL OCI 過關幻覺）</strong>。前者證實二手宏觀評論經常把上市 BDC 的財務痛點直接套用到非上市同業身上，唯有回到 SEC Form 10-Q 逐家拆解現金 NII 配息覆蓋公式，才能避免打歪箭靶：</p>
+<div class="my-6 overflow-x-auto text-center font-mono text-base dark:text-slate-200">$$\text{Cash NII Coverage} = \frac{\text{NII} - \text{PIK Income}}{\text{Total Distributions}}$$</div>
+<p class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">後者則是一堂殘酷的二階定價課：在信用週期轉折點上，損益表上的營收暴衝（OCI 100.4 億美元）並未改變現金流量表的失血斜率（單季推算 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="ai-capex-cycle" href="../knowledge/ai-capex-cycle.html" title="什麼是 AI 算力資本週期 (AI CapEx Cycle)？巨頭資本支出、表外融資與營收缺口風險">CapEx</a> 308 億美元對撞 64 億 OCF）；只要邊際資本回報率（10.1%）持續貼近邊際舉債成本（8.0%–8.65%），債權人主導的折現率上調就會直接吞噬股權多頭敘事。</p>
+<h2 class="not-prose indicator-h2 my-12" id="四-凜冬總控台與私募信貸-已觸發警報與拐點閘門對帳"><span class="number-circle">4</span><span class="title-main">四、凜冬總控台與私募信貸</span><span class="title-sub">已觸發警報與拐點閘門對帳</span></h2>
+<p class="dsr-direct-answer dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">從 <a href="topic-winter-is-coming.html">凜冬將至總控台</a> 的六層因果管線切入，目前 L1 能源供給處於警示區、L2 宏觀定價錨鎖死與 L3 系統性槓桿斷層均已實質觸發，L4 微觀錯殺尚未解除，而決定能否轉向右側配置的 <strong>L4 至 L5 四選三拐點閘門仍維持 1/4 閉鎖狀態</strong>。</p>
+<div class="responsive-table-wrapper my-8 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm"><table class="not-prose w-full text-sm text-left text-slate-700 dark:text-slate-200">
+<thead><tr>
+<th>監控層級與核心指標</th>
+<th>預設觸發基準／警戒線</th>
+<th>最新已驗證讀數（來源日期）</th>
+<th>審計狀態與邏輯判讀</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>L1 · 布蘭特原油 / WTI</strong></td>
+<td>站穩 $95 上方加劇滯脹；紅隊證偽線：Brent 連兩週 &lt; $75.00</td>
+<td>12/03 Brent $94.6 / WTI $86.31；12/22 煤炭專題引用原油 $90.93</td>
+<td><strong>WARNING（監測中）</strong>：供給剛性維持，尚未觸發需求破壞證偽線</td>
+</tr>
+<tr>
+<td><strong>L2 · 美債長端殖利率與 PCE</strong></td>
+<td>10Y ~5.0% 重力場；Core PCE &gt;3.0% 且實質薪資轉負</td>
+<td>30Y 5.31%–5.32%（10 月峰值 5.63%–5.66%）；10Y 名目 12/03 5.026%–5.08%、12/12 回落 4.88%；Core PCE 3.3%、實質薪資 -0.3%</td>
+<td><strong>已觸發警報</strong>：1 月升息機率飆至 80% 下 10Y 反跌至 4.88%，確認信用緊縮型背離</td>
+</tr>
+<tr>
+<td><strong>L2 · 美國國債與年化利息</strong></td>
+<td>FY26 總利息 $1.36 兆 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="tips-real-yield" href="../knowledge/tips-real-yield.html" title="TIPS 實質殖利率 (10Y TIPS Real Yield)？黃金與比特幣雙重引力定價錨">財政主導</a>紅線</td>
+<td>總債務 $40.71 兆（前值 $40.25 兆），年化淨利息跳升 +$0.31 兆</td>
+<td><strong>已觸發警報</strong>：財政供給剛性封死寬鬆想像</td>
+</tr>
+<tr>
+<td><strong>L3 · 非上市 BDC 5% 贖回閘門</strong></td>
+<td>連兩季觸發 5.0% Gate；PIK 警示攀升</td>
+<td>五大非上市巨頭全數觸發並按比例配售（Q3 配售率 29.8%–49.9%），Q2 單季 $156 億 卡關；S&amp;P 11/23 整體指標 PIK 8.1%+</td>
+<td><strong>已觸發警報</strong>：常青基金已實質退化為慢速清算通道</td>
+</tr>
+<tr>
+<td><strong>L3 · 日圓套息與 BOJ 12/18</strong></td>
+<td>USD/JPY 逼近 162 干預線；10Y JGB 破 2.90%–3.00%</td>
+<td>12/12 讀數 USD/JPY 161.50–162.00、10Y JGB 2.74%–2.81%、BOJ 升息至 1.50% 定價 93%；台股前低 36,811 點</td>
+<td><strong>未收錄待補</strong>：本庫尚未歸檔 12/18 BOJ 議息結果與四巫日最終收盤</td>
+</tr>
+<tr>
+<td><strong>L4 → L5 四選三拐點閘門</strong></td>
+<td>滿足 4 項中 3 項方開啟硬資產右側重估</td>
+<td>僅 <strong>1/4</strong> 滿足（實體黃金溢價與掉期利差修復）；SRF 緊急流動性、10Y TIPS 跌破趨勢線、Put Wall 右側 Vanna/Charm 皆未滿足</td>
+<td><strong>未觸發監控（閉鎖）</strong>：嚴格禁止提前宣告流動性錯殺見底</td>
+</tr>
+<tr>
+<td><strong>L6 · TDA β<sub>0</sub> 與黃金壓測</strong></td>
+<td>β<sub>0</sub> ≥ 2 相變預警；TIPS &gt;3.0% 且 EFP 轉負</td>
+<td>10Y TIPS 處 2.89%–2.95%；金價穩守 $3,643–$3,724 美元</td>
+<td><strong>未觸發監控</strong>：高實質利率黃金證偽條件暫未成立</td>
+</tr>
+</tbody></table></div>
+<p class="dsr-support-details dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">在私募信貸的個體微觀帳本上，<a href="../news/20261213-private-credit-401k-valuation-trap.html">401(k) 估值套利研報</a> 針對五家非上市 BDC（Morgan Stanley NHPIF、Ares ASIF、Blue Owl OCIC、Apollo ADS、Blackstone BCRED）建立的四道破防指標已亮出多面紅燈：第一道 ex-DRIP 淨申購失血比 &lt; 0.5x 中，NHPIF、ASIF、OCIC、BCRED 四家全數落於警戒線下；第二道 現金 NII 配息覆蓋率連兩季 &lt; 90% 中，扣除 PIK 後 NHPIF 與 ASIF 皆已觸發預警，而帳面 9M NII 覆蓋率除了 OCIC（100.3%）壓線過關外，其餘四家全數失守 100%（BCRED 91.0% 且月息自 0.22 降至 0.18 美元）；第三道 D/E 逼近 1.25x 或 ACR 跌破 175% 方面，ASIF 槓桿已抵 1.24x 臨界點；第四道 二級收購折價 &gt; 20% 中，Cox Capital 對 BCRED（12.5%）與 ASIF（13.4%）之單案出價雖低於 20%，但跨 HPS、Apollo、Ares、Blue Owl 之追蹤平均折價已高達 <strong>26%</strong>（OCIC 潛在次級折價更落於 20%–35%），實質觸發流動性紅旗。</p>
+<p class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">至於 12 月下旬三個即時驗證節點（12/14 Apollo ADS 贖回截止與 NHPIF 吸收 PIF A 交割、12/18 Ares ASIF 贖回截止、12/31 Blue Owl OCIC/OTIC 截止），本庫均尚未收錄對應 8-K 申報，統一維持<strong>未收錄待補</strong>；其整體看空論述的硬性證偽條件鎖定於 2027 年：若 BCRED 外銷連三月回升至月均 <strong>4 億美元</strong>以上、NHPIF 現金 NII 覆蓋重返 <strong>100%</strong>，且前五大 TDF 發行商單季導入逾 <strong>50 億美元</strong>剛性淨流入，本套私募信貸縮表推論即須正式認錯修正。同時，跨板塊總經對帳亦應連動 12 月 22 日 <a href="../news/20261222-coal-nike-scarcity-pricing.html">物理稀缺定價研報</a> 立下的四道硬證偽門檻：布蘭特原油連兩週收破 75.00 美元、10Y 美債跌破 4.25% 逾 30 交易日、中國社零連兩季高於 5.0% 且安踏轉正，以及中印煤電轉負疊加現貨跌逾 25%；兩季內觸發任兩項即須同步解除消費股折現率折價。</p>
+<h2 class="not-prose indicator-h2 my-12" id="五-ai-算力與信用鏈審計-orcl-crwv-與-ant-逐項對帳"><span class="number-circle">5</span><span class="title-main">五、AI 算力與信用鏈審計</span><span class="title-sub">ORCL、CRWV 與 ANT 逐項對帳</span></h2>
+<p class="dsr-direct-answer dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">AI 資本支出鏈條是 2026 年第四季信用市場定價分裂最劇烈的戰場。本節將甲骨文、CoreWeave 與 Anthropic 三家核心標的自基礎模型至契約條款逐項對帳，區分已落地的警報與尚未到期之證偽線。</p>
+<h3 class="not-prose text-xl font-bold text-slate-900 dark:text-slate-100 mt-10 mb-4 font-noto border-l-4 border-amber-500 pl-3" id="5-1-甲骨文-orcl-c1-至-c5-預測帳本與紅隊盲點">5.1 甲骨文（ORCL）：C1 至 C5 預測帳本與紅隊盲點</h3>
+<p class="dsr-support-details dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">依 <a href="../project/orcl.html">ORCL 深度研報</a> 2026 年 12 月 15 日財報後校準數據，甲骨文目前處於「損益表超預期、資產負債表與現金流遭高收益債定價」的雙重撕裂：財報前股價收 $98.60（12/11 收 $97.18），距 11 月新股認購成本 $116 浮虧 15.0%；帳面總借款達 1,348.5 億美元，加計表內租賃 438 億與表外未起租承諾 2,880 億後廣義類債務逼近 4,667 億美元；S&amp;P 調整後槓桿已達 <strong>4.4x</strong>（距 4.5x 垃圾債紅線僅剩 0.1x），5Y CDS 自 11 月底破 356 bps 進一步飆至 12/04 基準 384.87 bps，11 月百億新債票息落在 7.00%–8.65%。此外，新墨西哥州 Project Jupiter 已出現連環信貸異常：9/24 行使不可抗力、11/03–06 撤銷公聽會延至 2027、11/06–19 ING 罕見拍賣約 5 億美元資料中心貸款組合（含 2,500 萬 Jupiter 部位，傳出二級破 90 美分），且截至 12/11 仍未取得聯邦 FERC 氣管證照。</p>
+<div class="responsive-table-wrapper my-8 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm"><table class="not-prose w-full text-sm text-left text-slate-700 dark:text-slate-200">
+<thead><tr>
+<th>命題編號</th>
+<th>可驗證核心主張</th>
+<th>追蹤時間窗</th>
+<th>明確證偽條件（觸發即修正模型）</th>
+<th>當前審計狀態</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>ORCL-C1</strong></td>
+<td>即便 Q2 營收 $220.9 億 與 EPS $2.04 超預期，只要 5Y CDS 無法收斂至 320 bps 以下，股價仍受阻於 $116 增發價下方</td>
+<td>2026/12/15 – 12/31</td>
+<td>未縮減 FY27 CapEx 指引（900–950 億），但 CDS 跌破 250 bps 且股價帶量站穩 $130</td>
+<td><strong>待跨期驗收</strong>（截帳前缺 12 月底最終數據）</td>
+</tr>
+<tr>
+<td><strong>ORCL-C2</strong></td>
+<td>Q2 10-Q 若確認表外承諾維持 &gt;2,800 億 且 OpenAI 無足額年化營收驗證，Moody's（Baa2 負向）將降至 Baa3</td>
+<td>2027 Q1 底前</td>
+<td>Q2–Q3 連續兩季交出「預付款＋BYOH 覆蓋 &gt;50% 單季算力新增 CapEx」且展望調回穩定</td>
+<td><strong>待跨期驗收</strong></td>
+</tr>
+<tr>
+<td><strong>ORCL-C3</strong></td>
+<td>2027 H1 至少再出現一宗大型 AI 專案觸發租金展延或銀行二級拍賣（繼 ING 5 億拍賣後）</td>
+<td>2027 H1</td>
+<td>Project Jupiter 2027 Q1 取得 FERC 與 NMED 許可、撤銷不可抗力且聯貸二級報價重返 97 美分 以上</td>
+<td><strong>已部分預警／待驗收</strong>（Jupiter 仍卡關）</td>
+</tr>
+<tr>
+<td><strong>ORCL-C4</strong></td>
+<td>2H FY27 累計 FCF 無法如指引收斂至 -50 億美元 以內；隨 Q3 利息逼近 17 億，OCI 營益率承壓</td>
+<td>2027/06/30</td>
+<td>Q3＋Q4 合計 FCF 虧損控制在 -50 億 以內，且單季 OCF 突破 100 億美元</td>
+<td><strong>待跨期驗收</strong></td>
+</tr>
+<tr>
+<td><strong>ORCL-C5</strong></td>
+<td>5Y CDS 續高於 300 bps 將迫使市場重估 FY28 101.45 億 到期高峰利息負擔，壓制 $116 反彈</td>
+<td>Q3–Q4 FY27 財報季</td>
+<td>Q3 期末 RPO 止跌突破 6,640 億美元 前高，同時 CDS 跌破 200 bps 且 S&amp;P 維持 BBB- 穩定</td>
+<td><strong>待跨期驗收</strong></td>
+</tr>
+</tbody></table></div>
+<p class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">審計必須同時保留兩項足以顛覆本篇看空傾角的紅隊盲點。第一是 <strong>CDS 代理對沖失真（Proxy Hedge Distortion）</strong>：由於 OpenAI 尚未上市缺乏信用衍生品，對沖基金極可能借用<a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="knl-macro-m2" href="../knowledge/knl-macro-m2.html" title="U.S. Money Supply (M2) 完整指南">流動性充裕</a>的 ORCL 5Y CDS 對沖整體 AI 資本支出泡沫，若其中夾雜 100–150 bps 擁擠溢價，一旦發生軋空式驟降，單純以 CDS 推演降評便會失準。第二是 <strong>多雲資料庫（Multicloud Database）</strong> 的無資本支出護城河：寄生於三大雲廠的 Oracle Database@AWS / Azure / GCP 可在不簽千億土建長約下挹注高毛利 EBITDA，或成 FY2028 死守 4.5x 紅線的隱形緩衝。</p>
+<h3 class="not-prose text-xl font-bold text-slate-900 dark:text-slate-100 mt-10 mb-4 font-noto border-l-4 border-amber-500 pl-3" id="5-2-coreweave-crwv-追索權穿透與-ddtl-紅線">5.2 CoreWeave（CRWV）：追索權穿透與 DDTL 紅線</h3>
+<p class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">截至 2026 Q3，<a href="../project/crwv.html">CRWV 深度研報</a> 與 <a href="../news/20261213-private-credit-ai-loan-to-own.html">私募信貸 AI 暗門</a> 核實其總負債達 469 億美元（另一含未攤銷與衍生口徑為 475 億，其中高達 <strong>314 億美元</strong>具母公司追索權），另加 193 億美元 資料中心租賃；單季營業利益僅 2.07 億美元，完全不敵 8.46 億美元淨利息支出，單季淨虧損達 7.09 億美元。截至 12 月中旬，兩項早期警戒已實質觸發：無擔保優先債（2031/2032）二級報價處於 <strong>77–78 美分</strong>（已跌破黃燈 85 美分、緊逼紅燈 75 美分，隱含殖利率 15%–18%，5Y CDS 隱含違約率一度達 68%），且 12/10–11 發生「Broadcom 宣告非前五大客戶擔保不談、Nvidia 10-Q 示警夥伴籌資延宕、Nscale 暫停西維吉尼亞建廠」之 <strong><a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="ev-per-mw-valuation" href="../knowledge/ev-per-mw-valuation.html" title="什麼是每兆瓦企業價值 (EV/MW Valuation)？算力電力估值">Neocloud</a> 信用三連擊</strong>。</p>
+<p class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">往後數季決定普通股命運的硬性 Kill-Switch 集中於兩道關卡：其一是放款端 BDC（OBDC、BXSL、OTF）季報是否出現 Cost Non-Accrual &gt; 3% 或第二起類似 ARCC 折價收購 MFIC（成本不良率 7.9%）之事件；其二是 <strong>2027 年 4 月 DDTL 3.0 契約測試</strong>（餘額 23.2 億美元，須維持 DSCR ≥ 1.40x 且附合約實現率條款，DDTL 5.0/5.5 亦設 DSCR ≥ 1.35x 與合約總值跌破貸款額 2.4 倍即觸發 Cash Trap），疊加 <strong>2027 年 109.7 億美元到期本金牆</strong>（另有配對文引述之 91.8 億流動債口徑）。相對地，這套「Loan-to-Own 收割」假說亦立下不可含糊的證偽門檻：若至 2027 年底，四大指標 BDC 整體 Cost Non-Accrual 回落至 <strong>2.0% 以下</strong>、CRWV 無擔保優先債重返 <strong>95 美分以上</strong>，且高槓桿 Neocloud 普遍能以低於 <strong>7%</strong> 票面利率完成公開市場再融資，本套看空推論即告證偽。</p>
+<h3 class="not-prose text-xl font-bold text-slate-900 dark:text-slate-100 mt-10 mb-4 font-noto border-l-4 border-amber-500 pl-3" id="5-3-anthropic-ant-ipo-實績校正與-collar-選擇權鎖利牆">5.3 Anthropic（ANT）：IPO 實績校正與 Collar 選擇權鎖利牆</h3>
+<p class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">對照 11/18 初版與 12/15 實戰更新，ANT 掛牌價格 $83 高於原預期 $70–$78 上緣，募資 1,195 億美元後第 4 日隨即破發低見 $73.85，但又因 MSCI 與富時羅素快速納入反彈至 $121–$130 區間。然而將大摩 12x 遠期市銷率（目標價 $175）還原其 48% 算力後毛利率時，真實估值竟高達 <strong>25.0 倍毛利</strong>（對標純軟體 SaaS 78% 毛利率 / 9.0x 市銷率之真實估值僅約 11.5 倍毛利），套入中性情境（2028E 營收 1,800 億、毛利 48%、8x 倍數）後合理價僅 <strong>$87</strong>（保守情境 $51、多頭情境 $133），與非承銷獨立機構里昂（$105）、滙豐（$90）及學者 Damodaran（$113）高度收斂。</p>
+<p class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">選擇權市場則揭露了內部大戶的真實行動：截至 12/10–11，全鏈 OI 達 <strong>298 萬口</strong>，且於包覆四波解禁終局的 2027/02/19 月選形成罕見 1:1 對稱的 <strong>領口避險（Collar Hedge）</strong>——買入 100 Put（77,937 口） 並賣出 125 Call（76,136 口）（名目價值約 9.4 億美元），配合 2027/01/15 的 55 Put（55,716 口）+ 130 Call（55,207 口）左尾保護。因此偏空籌碼推演設有明確的三條紅隊證偽條件：一是 <strong>Collar 瓦解</strong>（2/19 125 Call 與 1/15 130 Call OI 銳減，且帶量連續 3 日站穩前高 $128.27 上方觸發 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="gamma-squeeze-hedging" href="../knowledge/gamma-squeeze-hedging.html" title="什麼是 Gamma 擠壓與造市商避險流？期權負 Gamma、Delta 中性與非線性波動">Gamma 擠壓</a>）；二是 <strong>遠期 LEAPS 接力</strong>（如 2027/12/17 155/135 Call 等長天期買盤壓倒領口賣壓）；三是 <strong>首波解禁量縮守穩</strong>（12/15–12/18 守穩 $115.36 且 12/21 未見跳空補跌，則供給壓力純粹順延至 2027/01/05）。截帳日止本庫尚未歸檔 12/18 收盤與 12/21 開盤行情，該檢驗點維持<strong>未收錄待補</strong>。</p>
+<h2 class="not-prose indicator-h2 my-12" id="六-加密與財庫股審計-mstr-與-btc-的負凸性與底部三重共振"><span class="number-circle">6</span><span class="title-main">六、加密與財庫股審計</span><span class="title-sub">MSTR 與 BTC 的負凸性與底部三重共振</span></h2>
+<p class="dsr-direct-answer dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">比特幣與純數位資產財庫（DAT）板塊在 2026 年 12 月完整示範了「正向敘事破防 → 制度規則斷裂 → 衍生品負回授清算」的三段式反轉，兩者的關鍵量化對帳皆已收斂於資產負債表與永續費率兩大客觀座標。</p>
+<h3 class="not-prose text-xl font-bold text-slate-900 dark:text-slate-100 mt-10 mb-4 font-noto border-l-4 border-amber-500 pl-3" id="6-1-strategy-mstr-負凸性公式與-59-14-億賣回牆">6.1 Strategy（MSTR）：負凸性公式與 59.14 億賣回牆</h3>
+<p class="dsr-support-details dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">2026 年 4 月研報曾推崇 MSTR 藉溢價增發推動 BTC Yield 的自我修復能力；然而 11 月 30 日 MSCI 正式將 MSTR、Metaplanet 與 Upexi 移出全球標準股權指數，徹底切斷被動買盤通道。截至 <a href="../news/20261206-btc-dat-negative-flywheel.html">DAT 負飛輪報告</a> 截帳基準，MSTR 帳上持有 852,500 BTC（佔總供給 4.06%，均價 $75,424，總投入 643.0 億美元），上方卻背負 189.65 億美元優先請求權（67.14 億可轉債 + 122.51 億永續優先股），扣除 45.26 億現金儲備（37.15 億專項 + 8.11 億彈性現金）後，<strong>淨優先請求權 <em>S</em><sub>net</sub> 高達 144.39 億美元</strong>，年度剛性現金流出約 13.78 億美元（STRC 已改每日配息，STRF/STRK/STRD 將於 2027/01/01 跟進）。</p>
+<p class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">表面上以週五市值 277.3 億美元除以持幣市值計算似有 0.66x–0.72x 折價，實際扣除優先請求權後的普通股實質比特幣敞口（CEBE）卻已跌破 50%，並承受 <strong>2.11 倍負凸性絞殺</strong>：</p>
+<div class="my-6 overflow-x-auto text-center font-mono text-base dark:text-slate-200">$$\text{Equity}_{\text{fair}} = H \cdot P_{\text{BTC}} - S_{\text{net}}, \quad \text{EV mNAV} = \frac{M + S_{\text{net}}}{H \cdot P_{\text{BTC}}}$$</div>
+<p class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">更關鍵的行為警訊已然觸發：11 月底當週 MSTR 普通股 ATM 融資驟降至僅 2,280 萬美元，卻動用 2.271 億美元現金回購 STRC（彈性現金按近期消耗速率僅夠約 2.9 週緩衝）；同週日本 Metaplanet 撤回 10 萬枚目標並授權賣幣 15%、Trump Media（DJT）遭 Blockchain.com 追繳 2,500 萬美元保證金。雖然 Strategy 短期不會立即破產，但一旦股權與優先股融資冰封逾兩季，市場將被迫定價其今年 Q3 新增之 <strong>12.5 億美元賣幣授權</strong>（心理防線）及下方 2027–2028 年高達 <strong>59.14 億美元可轉債賣回牆</strong>。</p>
+<div class="responsive-table-wrapper my-8 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm"><table class="not-prose w-full text-sm text-left text-slate-700 dark:text-slate-200">
+<thead><tr>
+<th>可轉債名稱</th>
+<th>剩餘本金（億美元）</th>
+<th>票息</th>
+<th>關鍵轉股價</th>
+<th>債權人賣回日</th>
+<th>審計風險定位</th>
+</tr></thead><tbody>
+<tr>
+<td>Convert 2028</td>
+<td>10.10</td>
+<td>0.625%</td>
+<td>$183.19</td>
+<td>2027/09/15</td>
+<td><strong>首波壓力點</strong>：距年底不足 10 個月，未翻倍即極高機率行使賣回</td>
+</tr>
+<tr>
+<td>Convert 2030 B</td>
+<td>20.00</td>
+<td>0.000%</td>
+<td>$433.43</td>
+<td>2028/03/01</td>
+<td><strong>最大單筆牆</strong>：零息純債化，剛性現金償付壓力最高</td>
+</tr>
+<tr>
+<td>Convert 2029</td>
+<td>15.00</td>
+<td>0.000%</td>
+<td>$672.40</td>
+<td>2028/06/01</td>
+<td>轉股完全失靈，本質退化為無息純債</td>
+</tr>
+<tr>
+<td>Convert 2030 A</td>
+<td>8.00</td>
+<td>0.625%</td>
+<td>$149.77</td>
+<td>2028/09/15</td>
+<td>全系列最低轉股價，為觀察轉股可行性的第一溫度計</td>
+</tr>
+<tr>
+<td>Convert 2031</td>
+<td>6.04</td>
+<td>0.875%</td>
+<td>$232.72</td>
+<td>2028/09/15</td>
+<td>與 2030 A 同日疊加，單日潛在流出達 14.04 億美元</td>
+</tr>
+</tbody></table></div>
+<p class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">*(註：另含 Convert 2032 本金 8.00 億美元、票息 2.250%、轉股價 $204.33，賣回日落於 2029/06/15，暫不計入未來 24 個月 59.14 億美元 核心賣回窗口。)*</p>
+<h3 class="not-prose text-xl font-bold text-slate-900 dark:text-slate-100 mt-10 mb-4 font-noto border-l-4 border-amber-500 pl-3" id="6-2-比特幣-btc-底部三重共振儀表板對帳">6.2 比特幣（BTC）：底部三重共振儀表板對帳</h3>
+<p class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">在 12 月 3 日鏈上單日已實現虧損創歷史新高（40 億美元，超越 2022/6 的 32 億）、12 月 3 日閃崩清算 8.29 億美元、12 月 5 日插針 $40,782 並觸發兩日破 70 億美元爆倉後，單憑「恐懼指數低檔」左側抄底極易重演今年 2 月 60,000 美元處恐懼指數 5 卻再跌三成的慘劇。<a href="../news/20261206-btc-dat-negative-flywheel.html">BTC 負飛輪報告</a> 與 <a href="../project/btc.html">BTC 深度研報</a> 共同鎖定的<strong>底部三重共振儀表板</strong>目前明確顯示：<strong>尚未共振達標</strong>。</p>
+<div class="responsive-table-wrapper my-8 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm"><table class="not-prose w-full text-sm text-left text-slate-700 dark:text-slate-200">
+<thead><tr>
+<th>共振維度</th>
+<th>底部確認硬性門檻</th>
+<th>最新已驗證讀數（2026/12/06 00:00 CST）</th>
+<th>審計判定</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>一、財庫溢價出清</strong></td>
+<td>MSTR 消化跳空賣壓於 EV mNAV 0.90x–1.00x 止跌縮量，重申零賣幣且無新增大型 DAT 違約</td>
+<td>週五收盤約 1.0x（盤後殺至 $60.13），面臨週一補跌測試；Metaplanet 已授權賣幣、DJT 遭追繳</td>
+<td><strong>逼近臨界（待週一後數據補檔）</strong></td>
+</tr>
+<tr>
+<td><strong>二、衍生品槓桿投降</strong></td>
+<td>主流平台永續 8h 資金費率全面轉負（≤ -0.01% / 8h），幣本位 OI 實質萎縮逾 15%</td>
+<td>暴跌 17.47% 後 Pionex 費率竟仍高達 <strong>+0.0075%</strong>（年化 +8.21%）；11 月 OI 僅降 2%–4%</td>
+<td><strong>嚴重未達標（最大風險源）</strong></td>
+</tr>
+<tr>
+<td><strong>三、宏觀利率與 ETF 止血</strong></td>
+<td>10Y 美債有效跌回並站穩 4.75% 以下，IBIT 結束大額流出並轉連續三日淨流入</td>
+<td>10Y 處 5.01%–5.08%（12/12 回落 4.88% 仍高於門檻）；IBIT 近五日流出 15.4 億美元</td>
+<td><strong>未達標（待後續資金流追蹤）</strong></td>
+</tr>
+</tbody></table></div>
+<h2 class="not-prose indicator-h2 my-12" id="七-下季驗收日曆-紅隊自審與修訂紀錄標準"><span class="number-circle">7</span><span class="title-main">七、下季驗收日曆、紅隊自審與修訂紀錄標準</span></h2>
+<p class="dsr-direct-answer dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">為防止這份審計日誌淪為靜態年終存檔，以下將 2026 年底至 2027 年底所有已掛鉤硬性數值與證偽條件的驗收節點壓縮為單一執行時鐘，凡遇財報或監管申報公布後，必須於原表另起修訂行追加核銷結論，嚴禁覆寫原始門檻。</p>
+<div class="responsive-table-wrapper my-8 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm"><table class="not-prose w-full text-sm text-left text-slate-700 dark:text-slate-200">
+<thead><tr>
+<th>目標驗收時點</th>
+<th>審計標的與關鍵檢驗事件</th>
+<th>對應核銷門檻／證偽條件</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>2026/12/31</strong></td>
+<td>ORCL C1、Blue Owl OCIC/OTIC Q4 贖回截止</td>
+<td>ORCL 5Y CDS 是否破 250 bps 且站穩 $130；OCIC 贖回配售率與 ACR 變化</td>
+</tr>
+<tr>
+<td><strong>2027/01/05 – 02/02</strong></td>
+<td>ANT 三波滾動無緩衝解禁（10.09 億股）</td>
+<td>觀察是否回測 $83–$90 支撐區，或突破 $128.27 觸發 Collar 瓦解證偽</td>
+</tr>
+<tr>
+<td><strong>2027/01/13 &amp; 01/27</strong></td>
+<td>美國 12 月 CPI 與 2027 首場 FOMC</td>
+<td>定調 10Y 美債能否跌回 4.75% 下方解除 BTC 與私募信貸折現重力</td>
+</tr>
+<tr>
+<td><strong>2027/02/04 &amp; 02/11</strong></td>
+<td>IREN Q2 財報、DOL 401(k) 安全港生效</td>
+<td>IREN 60 億缺口是否獲無稀釋方案與 40 億 ARR 驗收；追蹤受託人按兵不動比例（命題 &gt;70%）</td>
+</tr>
+<tr>
+<td><strong>2027/02/24 – 02/25</strong></td>
+<td>Nvidia 與 CRWV Q4 財報（配對最高危 48 小時）</td>
+<td>CRWV 單季利息是否破 11 億美元、91.8 億流動債展期與 ATM 消耗速度</td>
+</tr>
+<tr>
+<td><strong>2027 年 3–4 月</strong></td>
+<td>ORCL C2 信評、CRWV DDTL 3.0 契約測試</td>
+<td>Moody's 是否降至 Baa3；CRWV 是否維持 DSCR ≥ 1.40x 或申請豁免條款（Waiver）</td>
+</tr>
+<tr>
+<td><strong>2027/06/30</strong></td>
+<td>ORCL C4（2H FY27 FCF）、物理稀缺雙季考核</td>
+<td>ORCL 下半年累計 FCF 虧損能否守在 -50 億美元 以內；Brent 是否連兩週跌破 $75</td>
+</tr>
+<tr>
+<td><strong>2027/09/15</strong></td>
+<td>MSTR Convert 2028 首波賣回窗口</td>
+<td>$10.10 億美元 債務能否脫離 $183.19 轉股遠端，或被迫動用現金儲備與賣幣額度</td>
+</tr>
+<tr>
+<td><strong>2027 Q4 – 年底</strong></td>
+<td><a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="ai-credit-contagion" href="../knowledge/ai-credit-contagion.html" title="什麼是 AI 信用傳染 (AI Credit Contagion)？違約與私募擠兌">私募信貸 BDC</a> 與 CRWV 終極證偽核銷</td>
+<td>四大指標 BDC Cost Non-Accrual 是否 &lt;2.0%、CRWV 債價是否重返 95 美分 且 &lt;7% 再融資</td>
+</tr>
+</tbody></table></div>
+<p class="dsr-support-details dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base"><strong>方法論局限與反方自審</strong>：本審計框架存在三項固有盲區必須向讀者揭露。其一，非上市私募專案貸款（如 CRWV 早中期條款與 Project Jupiter 聯貸）及未上市獨角獸（OpenAI）之關鍵合約存在揭露滯後，公開數據可能低估或誤讀場外擔保；其二，部分指標（例如流動性極佳的 ORCL 5Y CDS）可能混入跨標的代理對沖的技術性擁擠溢價，無法單憑利差推導真實違約機率；其三，本誌並非自動化即時報價系統，截至 2026 年 12 月 24 日截帳時點，12 月中旬後外部行情（如 BOJ 議息、ANT 納指入指後表現、BDC Q4 結算）尚待下次 SSOT 審計週期補檔。承認這些盲點並保留「未收錄待補」欄位，正是獨立投研拒絕偽造全知視角的最後防線。</p>
+<!-- Part 2: 文章分析 (Article Analysis - 嚴禁於 #article-analysis-header 與 #mason-yang-observation 下方放置 .lead-in-questions) -->
+<div class="not-prose mt-16 border-t-2 border-slate-100 dark:border-slate-700 pt-10">
+<h2 class="text-2xl font-bold text-slate-900 dark:text-slate-100 mb-8 border-b-2 border-blue-600/40 pl-4 font-noto" data-managed="human" id="article-analysis-header">
+                            文章分析
+                        </h2>
+<div class="giveaway-summary mb-10">
+<p class="text-base text-slate-700 dark:text-slate-300 leading-relaxed">
+
+                                深入剖析核心事實與三層穿透推論邏輯，建立結構性分析與邊界防禦。
+                            </p>
+</div>
+<!-- Step 1: 原文推論邏輯分析 (Inference Logic) -->
+<div class="mt-8 mb-10" data-managed="human">
+<h3 class="text-xl font-bold text-slate-900 dark:text-slate-100 mb-6 font-noto flex items-center gap-2.5" id="article-inference-logic">
+<span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-mono font-bold border border-slate-200 dark:border-slate-700">01</span>
+<span>文章推論邏輯分析</span>
+</h3>
+<div class="p-6 theme-bg-body dark:bg-slate-900/40 rounded-xl border border-slate-200 dark:border-slate-700/80 space-y-6">
+<div>
+<h4 class="text-lg font-bold text-slate-800 dark:text-slate-200 mb-3" id="從可證偽稅到債權人定價壓縮的三層審計傳導鏈">從可證偽稅到債權人定價壓縮的三層審計傳導鏈</h4>
+<p class="text-slate-700 dark:text-slate-300 leading-relaxed text-sm md:text-base">
+                                        本文將宏觀利率錨定、信用契約穿透與衍生品微結構串聯為可核銷的帳本，說明單一營收敘事或靜態共識為何在流動性收緊週期必然失效。
+                                    </p>
+</div>
+<div class="space-y-6 pl-4 border-l-2 border-blue-500/40 dark:border-blue-400/30">
+<div>
+<h5 class="font-bold text-slate-800 dark:text-slate-200 mb-2 text-sm md:text-base">基準鎖定 至 假設證偽修正</h5>
+<ul class="space-y-2 text-sm text-slate-700 dark:text-slate-300 list-disc pl-5">
+<li><strong>觀測數據與現象前提</strong>：以發布時間戳、Brier 校準誤差與 Form 10-Q 逐筆核對舊命題，推翻 BTC 數位黃金避險（IBIT YTD -31.38%、相關係數 +0.80）與 BDC 普遍高 PIK 迷思（NHPIF 3.0%、ADS 3.1%）。</li>
+<li class="mt-1.5 text-blue-700 dark:text-blue-400 font-medium whitespace-pre-line">↳ <strong>推導必然性邏輯結論</strong>：逼迫研究模型即時剔除失效捷徑，改以現金 NII 配息覆蓋、負凸性雙曲線與母公司追索權口徑重估曝險。</li>
+</ul>
+</div>
+<div>
+<h5 class="font-bold text-slate-800 dark:text-slate-200 mb-2 text-sm md:text-base">L2 利率重力 至 L3 贖回閘門觸發</h5>
+<ul class="space-y-2 text-sm text-slate-700 dark:text-slate-300 list-disc pl-5">
+<li><strong>觀測數據與現象前提</strong>：10Y 美債處 4.88%–5.08%、Core PCE 3.3% 且美國總債務升至 40.71 兆美元，五大非上市 BDC 全數觸發 5.0% 贖回閘門（Q3 配售率 29.8%–49.9%），跨業平均二級折價達 26%。</li>
+<li class="mt-1.5 text-blue-700 dark:text-blue-400 font-medium whitespace-pre-line">↳ <strong>推導必然性邏輯結論</strong>：常青私募信貸基金實質退化為慢速清算通道，封死 AI 算力與邊際信用資產的低成本展期空間。</li>
+</ul>
+</div>
+<div>
+<h5 class="font-bold text-slate-800 dark:text-slate-200 mb-2 text-sm md:text-base">契約硬門檻 至 股權與加密共振定價</h5>
+<ul class="space-y-2 text-sm text-slate-700 dark:text-slate-300 list-disc pl-5">
+<li><strong>觀測數據與現象前提</strong>：ORCL 單季 FCF 惡化至 -244.2 億美元且 5Y CDS 維持 384.87 bps；CRWV 廣義債務 475 億美元含 314 億美元母公司追索權、債價跌至 77–78 美分；BTC 暴跌後永續費率仍維持 +0.0075%。</li>
+<li class="mt-1.5 text-blue-700 dark:text-blue-400 font-medium whitespace-pre-line">↳ <strong>推導必然性邏輯結論</strong>：L4 轉 L5 四選三拐點僅達 1/4，BTC 底部三重共振未過關，債權人折現率主導定價仍未解除。</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<!-- TIMELINE_SLOT:START id="[slot-id]" format="tr-4col" -->
+<!-- TIMELINE_SLOT:END -->
+<!-- Step 2: 敘事邊界與關鍵變數補充 (Logic Blindspots) -->
+<div class="my-10" data-managed="human">
+<h3 class="text-xl font-bold text-slate-900 dark:text-slate-100 mb-6 font-noto flex items-center gap-2.5" id="logic-blindspots">
+<span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400 text-xs font-mono font-bold border border-amber-200/80 dark:border-amber-700/60">02</span>
+<span>敘事邊界與關鍵變數補充</span>
+</h3>
+<div class="p-6 theme-bg-body dark:bg-slate-900/30 rounded-xl border border-dashed border-amber-300/80 dark:border-amber-700/60 bg-amber-50/20 dark:bg-amber-950/10 space-y-4">
+<div class="flex items-center gap-2 text-amber-700 dark:text-amber-400 text-sm font-bold uppercase tracking-wider">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+</path>
+</svg>
+<span>批判性盲點與邊界預警</span>
+</div>
+<ul class="space-y-4 text-sm text-slate-700 dark:text-slate-300">
+<li class="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-2">
+<span class="font-bold text-slate-900 dark:text-slate-100 sm:shrink-0 sm:max-w-[42%]">ORCL CDS 代理對沖失真風險：</span>
+<span>由於 OpenAI 尚未上市缺乏直接信用衍生品，機構可能借用流動性充裕的 ORCL 5Y CDS 對沖整體 AI 資本支出，若夾雜 100–150 bps 擁擠溢價而驟然軋空，單憑 CDS 推演降評將出現失準。</span>
+</li>
+<li class="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-2">
+<span class="font-bold text-slate-900 dark:text-slate-100 sm:shrink-0 sm:max-w-[42%]">多雲資料庫護城河與無擔保現金流緩衝：</span>
+<span>寄生於 AWS、Azure 與 GCP 的 Oracle Database 多雲架構可在免簽千億土建長約下貢獻高毛利 EBITDA，或成為 FY2028 死守 4.5x 槓桿紅線的潛在緩衝。</span>
+</li>
+<li class="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-2">
+<span class="font-bold text-slate-900 dark:text-slate-100 sm:shrink-0 sm:max-w-[42%]">ANT 領口避險瓦解與長天期買盤反撲：</span>
+<span>若 2027/02/19 125 Call 與 01/15 130 Call 未平倉量銳減，且帶量連三日站穩 $128.27 上方或遠期 LEAPS 買盤壓倒解禁賣壓，則領口封頂與解禁壓制推論將被推翻。</span>
+</li>
+</ul>
+</div>
+</div>
+<!-- Step 3: Mason Yang 的觀察 (Actionable Intelligence) -->
+<div class="mt-12 pt-8 border-t border-slate-200 dark:border-slate-700" data-managed="human">
+<h3 class="text-xl font-bold text-slate-900 dark:text-slate-100 mb-6 font-noto flex items-center gap-2.5" id="mason-yang-observation">
+<span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-400 text-xs font-mono font-bold border border-blue-200/80 dark:border-blue-700/60">03</span>
+<svg class="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span>Mason Yang 的觀察</span>
+</h3>
+<div class="p-6 md:p-8 theme-bg-body dark:bg-slate-900/50 border-2 border-blue-500/20 dark:border-blue-500/30 rounded-2xl shadow-sm space-y-6">
+<div>
+<strong class="text-slate-900 dark:text-slate-100 block mb-2 font-noto flex items-center gap-2">
+<span class="w-1.5 h-4 bg-blue-600 rounded-full"></span>
+                                        1. 核心命題
+                                    </strong>
+<p class="text-slate-800 dark:text-slate-200 leading-relaxed font-bold text-base md:text-lg">
+                                        高利率信用轉折期內，決定研究框架優劣的關鍵不在單次敘事是否吸睛，而在能否公開承受可證偽稅，並在現金流與契約數據反轉前守住量化紀律。
+                                    </p>
+</div>
+<div>
+<strong class="text-slate-900 dark:text-slate-100 block mb-2 font-noto flex items-center gap-2">
+<span class="w-1.5 h-4 bg-blue-600 rounded-full"></span>
+                                        2. 激勵錨點
+                                    </strong>
+<p class="text-slate-700 dark:text-slate-300 leading-relaxed text-sm md:text-base">
+                                        賣方投行與承銷機構受制於發行費與維持多頭關係，傾向忽略 25.0 倍還原毛利與母公司追索權；獨立買方則必須把信任錨定在可查核的錯誤屍檢紀錄。
+                                    </p>
+</div>
+<div>
+<strong class="text-slate-900 dark:text-slate-100 block mb-2 font-noto flex items-center gap-2">
+<span class="w-1.5 h-4 bg-blue-600 rounded-full"></span>
+                                        3. 引爆/反轉因子
+                                    </strong>
+<p class="text-slate-700 dark:text-slate-300 leading-relaxed text-sm md:text-base">
+                                        2026/12/31 ORCL C1 與 Blue Owl OCIC 贖回截止、2027/01/05–02/02 ANT 10.09 億股滾動解禁、2027/02/24–25 Nvidia/CRWV 財報及 2027/04 DDTL 3.0 DSCR 1.40x 測試。
+                                    </p>
+</div>
+<div>
+<strong class="text-slate-900 dark:text-slate-100 block mb-2 font-noto flex items-center gap-2">
+<span class="w-1.5 h-4 bg-blue-600 rounded-full"></span>
+                                        4. 演化劇本
+                                    </strong>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+<div class="p-4 bg-white/60 dark:bg-slate-800/60 rounded-xl border border-slate-100 dark:border-slate-700">
+<span class="block font-bold text-slate-800 dark:text-slate-200 mb-1.5 text-sm">情境一：防禦閘門維持閉鎖（未達共振）</span>
+<p class="text-xs text-slate-500 leading-relaxed">10Y 美債停留 4.75% 上方、BTC 費率續正且 CRWV 債價受壓 75–78 美分，維持高現金緩衝與配對避險，禁止左側抄底。</p>
+</div>
+<div class="p-4 bg-white/60 dark:bg-slate-800/60 rounded-xl border border-slate-100 dark:border-slate-700">
+<span class="block font-bold text-slate-800 dark:text-slate-200 mb-1.5 text-sm">情境二：硬性證偽條件觸發（切換右側）</span>
+<p class="text-xs text-slate-500 leading-relaxed">若 L4 轉 L5 滿足三項、ORCL 5Y CDS 跌破 200 bps、CRWV 債價重返 95 美分且四大 BDC Cost Non-Accrual 低於 2.0%，則正式核銷空方命題並轉向修復配置。</p>
+</div>
+</div>
+</div>
+<div>
+<strong class="text-slate-900 dark:text-slate-100 block mb-2 font-noto flex items-center gap-2">
+<span class="w-1.5 h-4 bg-blue-600 rounded-full"></span>
+                                        5. 行動策略
+                                    </strong>
+<p class="text-slate-800 dark:text-slate-200 leading-relaxed font-bold text-sm md:text-base">
+                                        對未歸檔時間點（12/18 BOJ、12 月 BDC 8-K 與 ANT 結算收盤）一律維持未收錄待補，嚴格按 2027 驗收日曆逐項核銷。
+                                    </p>
+</div>
+</div>
+</div>
+</div>
+<!-- Visible FAQ Section (與 <head> FAQPage JSON-LD 100% 雙向同步，嚴控 2-4 題高意圖長尾問句) -->
+<section aria-labelledby="faq-section-heading" class="not-prose my-12 pt-8 border-t border-slate-200 dark:border-slate-700/80 scroll-mt-24" id="faq-section">
+<div class="flex items-center gap-3 mb-6">
+<span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400 shrink-0">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</span>
+<div>
+<h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 font-noto m-0" id="faq-section-heading">常見問題解答</h2>
+<p class="text-xs text-slate-500 dark:text-slate-400 m-0 mt-0.5">聚焦核心決策與長尾檢索意圖（與 FAQPage Schema 同步）</p>
+</div>
+</div>
+<div class="space-y-3">
+<details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 sm:p-5 transition-all duration-200 hover:border-orange-500/40 dark:hover:border-orange-400/40 open:border-orange-500/50 dark:open:border-orange-400/50" open="">
+<summary class="flex justify-between items-start sm:items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base leading-snug list-none select-none [&amp;::-webkit-details-marker]:hidden">
+<span class="flex items-start sm:items-center gap-2.5 min-w-0">
+<span class="text-orange-600 dark:text-orange-400 font-mono text-xs font-semibold px-2 py-0.5 rounded bg-orange-500/10 shrink-0 mt-0.5 sm:mt-0">Q1</span>
+<span class="faq-question">這份假設審計日誌與一般年終市場回顧有何不同？</span>
+</span>
+<span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0 mt-0.5 sm:mt-0">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</span>
+</summary>
+<div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                一般回顧僅挑選命中的宏觀敘事自我背書；本審計日誌鎖定原始發布日期與數值門檻，強制公開八項已遭市場推翻或修正的舊假設（如 BTC 數位黃金避險與單憑 OCI 過關即修復），並對尚未收錄的 12 月中下旬結果誠實標註未收錄待補，禁止回溯竄改基準值。
+            </div>
+</details>
+<details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 sm:p-5 transition-all duration-200 hover:border-orange-500/40 dark:hover:border-orange-400/40 open:border-orange-500/50 dark:open:border-orange-400/50">
+<summary class="flex justify-between items-start sm:items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base leading-snug list-none select-none [&amp;::-webkit-details-marker]:hidden">
+<span class="flex items-start sm:items-center gap-2.5 min-w-0">
+<span class="text-orange-600 dark:text-orange-400 font-mono text-xs font-semibold px-2 py-0.5 rounded bg-orange-500/10 shrink-0 mt-0.5 sm:mt-0">Q2</span>
+<span class="faq-question">目前凜冬劇本與比特幣的底部反轉條件達標了嗎？</span>
+</span>
+<span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0 mt-0.5 sm:mt-0">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</span>
+</summary>
+<div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                尚未達標。凜冬總控台 L4 至 L5 的四選三拐點閘門僅滿足 1/4（實體黃金溢價修復），其餘央行緊急流動性、10Y TIPS 見頂回落與期權右側反轉仍未啟動；比特幣底部三重共振亦遭暴跌後仍高掛 +0.0075%（年化 +8.21%）的永續正費率與 5% 美債重力壓制。
+            </div>
+</details>
+<details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 sm:p-5 transition-all duration-200 hover:border-orange-500/40 dark:hover:border-orange-400/40 open:border-orange-500/50 dark:open:border-orange-400/50">
+<summary class="flex justify-between items-start sm:items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base leading-snug list-none select-none [&amp;::-webkit-details-marker]:hidden">
+<span class="flex items-start sm:items-center gap-2.5 min-w-0">
+<span class="text-orange-600 dark:text-orange-400 font-mono text-xs font-semibold px-2 py-0.5 rounded bg-orange-500/10 shrink-0 mt-0.5 sm:mt-0">Q3</span>
+<span class="faq-question">為何甲骨文 Q2 FY27 OCI 暴衝 146% 仍被列為部分證偽？</span>
+</span>
+<span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0 mt-0.5 sm:mt-0">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</span>
+</summary>
+<div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                2026 年 12 月 12 日前瞻曾設想 OCI 跨過 92 億美元並承諾無二次增發可釋放暴力修復；然 12 月 14 日盤後實績雖達 100.4 億美元 OCI 與 220.9 億營收，卻因客戶預付款斷層使單季 OCF 驟降至 64 億美元、FCF 惡化至 -244.2 億美元，證明單一營收指標無法覆蓋信用與現金流定價壓力。
+            </div>
+</details>
+<details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 sm:p-5 transition-all duration-200 hover:border-orange-500/40 dark:hover:border-orange-400/40 open:border-orange-500/50 dark:open:border-orange-400/50">
+<summary class="flex justify-between items-start sm:items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base leading-snug list-none select-none [&amp;::-webkit-details-marker]:hidden">
+<span class="flex items-start sm:items-center gap-2.5 min-w-0">
+<span class="text-orange-600 dark:text-orange-400 font-mono text-xs font-semibold px-2 py-0.5 rounded bg-orange-500/10 shrink-0 mt-0.5 sm:mt-0">Q4</span>
+<span class="faq-question">為何 12 月 18 日日本央行議息與 BDC 月底結算並未填入收盤結果？</span>
+</span>
+<span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0 mt-0.5 sm:mt-0">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</span>
+</summary>
+<div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                本誌嚴守零虛構與一手溯源鐵律，所有數據均須對應站內已核驗之發布研報與申報文件。截至 2026 年 12 月 24 日截帳時，站內尚未歸檔 12 月 18 日 BOJ 議息實績、ANT 選擇權月選結算後行情及 BDC 期末 8-K，因此統一維持未收錄待補狀態。
+            </div>
+</details>
+</div>
+</section>
+<!-- References -->
+<div class="not-prose mt-8 pt-6 border-t border-slate-100 dark:border-slate-700 text-xs text-slate-400 dark:text-slate-500">
+<details class="group">
+<summary class="flex justify-between items-center gap-3 cursor-pointer list-none select-none [&amp;::-webkit-details-marker]:hidden py-1 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 transition-colors">
+<h2 class="font-bold text-slate-700 dark:text-slate-300 text-xs m-0 p-0 border-none min-w-0" id="參考資料">參考資料</h2>
+<span aria-hidden="true" class="text-slate-400 dark:text-slate-500 transition-transform duration-200 group-open:rotate-180 shrink-0">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</span>
+</summary>
+<div class="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-700/60">
+<ol class="list-decimal pl-4 space-y-1 mb-0" data-managed="auto" id="content-references">
+<li><a class="hover:text-blue-500 underline" href="topic-winter-is-coming.html" rel="noopener noreferrer" target="_blank">凜冬將至｜逃命窗口：美債殖利率、私人信貸與日圓套息危機監控</a>（六層因果管線與 L4→L5 四選三拐點閘門基準）</li>
+<li><a class="hover:text-blue-500 underline" href="../project/orcl.html" rel="noopener noreferrer" target="_blank">甲骨文 (ORCL) 深度研報｜BBB- 投資級外衣下的高收益債定價分裂與 Q2 FY27 資本結構極限測試</a>（C1–C5 預測與復盤帳本、12/15 財報校準數據）</li>
+<li><a class="hover:text-blue-500 underline" href="../project/crwv.html" rel="noopener noreferrer" target="_blank">CoreWeave (CRWV) 深度研報｜表外融資黑洞、六大博弈方與四大終局劇本</a>（469 億債務、193 億租賃與四大終局）</li>
+<li><a class="hover:text-blue-500 underline" href="../news/20261213-private-credit-ai-loan-to-own.html" rel="noopener noreferrer" target="_blank">私募信貸 AI 暗門：從 GPU-ABS 條款、BDC 實物付息到 Loan-to-Own 收割劇本</a>（314 億追索權穿透、DDTL 1.0–5.5 契約與黃紅燈門檻）</li>
+<li><a class="hover:text-blue-500 underline" href="../news/20261213-private-credit-401k-valuation-trap.html" rel="noopener noreferrer" target="_blank">去股權化陷阱：拆解 401(k) 放寬估值紅線與非上市 BDC 90% 新血斷流的強制縮表算盤</a>（五大非上市 BDC 10-Q 對照、PIK 自我修正與四道破防指標）</li>
+<li><a class="hover:text-blue-500 underline" href="../project/anthropic.html" rel="noopener noreferrer" target="_blank">Anthropic (ANT)｜破兆美元 IPO、算力殖民主義與跨期套利總覽</a>（11/18 S-1 舊基準與三階段流動性框架）</li>
+<li><a class="hover:text-blue-500 underline" href="../news/20261215-anthropic-ant-lockup-valuation.html" rel="noopener noreferrer" target="_blank">Anthropic 解禁對決投行 175 美元報告，拆解籌碼供需、選擇權鎖利與 OpenAI 外溢</a>（12/15 實績校正、298 萬口 OI、領口避險牆與三條證偽條件）</li>
+<li><a class="hover:text-blue-500 underline" href="infra-vs-ai-model-mega-ipo-comparison.html" rel="noopener noreferrer" target="_blank">重資產基建 IPO vs. AI 模型 IPO｜估值定價與解禁對決</a>（25.0 倍還原毛利與四道配置紅線）</li>
+<li><a class="hover:text-blue-500 underline" href="../news/20261201-mstr-msci-exclusion-mnav.html" rel="noopener noreferrer" target="_blank">微策略遭 MSCI 剔除：解構非營運規則、59 億賣回牆與美亞加密股風險</a>（59.14 億可轉債賣回明細與優先股清償順位）</li>
+<li><a class="hover:text-blue-500 underline" href="../project/mstr.html" rel="noopener noreferrer" target="_blank">MSTR 微策略股價成長機制</a>（2026-04 原始正向飛輪與權屬罰站假設對照基準）</li>
+<li><a class="hover:text-blue-500 underline" href="../news/20261206-btc-dat-negative-flywheel.html" rel="noopener noreferrer" target="_blank">BTC 失守 4.1 萬，MSTR 與 DAT 負飛輪啟動了嗎？</a>（CEBE 負凸性、12/05 盤面費率與底部三重共振儀表板）</li>
+<li><a class="hover:text-blue-500 underline" href="../project/btc.html" rel="noopener noreferrer" target="_blank">比特幣 (BTC) 深度研報｜從數位黃金假設、期貨定價權到機構配置框架</a>（2026-12-07 年終實證校準聲明）</li>
+<li><a class="hover:text-blue-500 underline" href="../news/20261128-btc-value-capture-ic-memo.html" rel="noopener noreferrer" target="_blank">比特幣價值捕獲評估：解構 0.67% 手續費與 88.2% 期貨定價權</a>（市值比 4.6% 與相關係數修正紀錄）</li>
+<li><a class="hover:text-blue-500 underline" href="../news/20261222-coal-nike-scarcity-pricing.html" rel="noopener noreferrer" target="_blank">煤耗新高與 Nike 創 13 年新低 × 物理稀缺定價</a>（物理稀缺四項硬性證偽觸發門檻）</li>
+<li><a class="hover:text-blue-500 underline" href="../news/20261203-iren-crwv-pair-trade-catalysts.html" rel="noopener noreferrer" target="_blank">IREN/CRWV 配對交易：做多零負債電力與做空高槓桿空殼的微觀陷阱與期權對沖</a>（2027 Q1 催化日曆與 0.85:1 Beta 中性配置）</li>
+<li><a class="hover:text-blue-500 underline" href="../news/20261212-boj-rate-hike-carry-trade.html" rel="noopener noreferrer" target="_blank">12/18 BOJ 升息 1.50% 與日圓套息平倉台美股衝擊劇本</a>（USD/JPY 155 與 10Y JGB 3.00% 觀察哨基準）</li>
+</ol>
+</div>
+</details>
+</div>
+<!-- Footer Disclaimer -->
+<div class="not-prose mt-12 pt-8 border-t border-slate-100 dark:border-slate-700 text-xs text-slate-400 dark:text-slate-500">
+<p class="font-bold text-slate-700 dark:text-slate-300 mb-1">免責聲明</p>
+<p>本頁面資訊僅供教育與研究參考用途，不構成任何財務或投資建議。金融與加密資產具高度波動性，請審慎評估自身風險承受度。</p>
+</div>
+</div> <!-- /END main-content-area -->
+</article>
+<!-- Related Articles (Mobile bottom) -->
+<div class="mt-8 lg:hidden" data-managed="append-only" id="related-articles-container"></div>
+</div>
+<!-- /END Center Column -->
+<!-- ── RIGHT SIDEBAR: Article Info Panel ── -->
+<aside class="hidden lg:block w-56 xl:w-60 shrink-0">
+<div class="sticky top-24 space-y-6 sidebar-scroll">
+<!-- A. Article Info Card -->
+<div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+<div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+<p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">文章資訊</p>
+</div>
+<dl class="divide-y divide-slate-100 dark:divide-slate-700">
+<div class="flex justify-between items-center px-4 py-2.5">
+<dt class="text-xs text-slate-500 dark:text-slate-400">發布日期</dt>
+<dd class="text-xs font-medium text-slate-800 dark:text-slate-200">2026-12-24</dd>
+</div>
+<!-- 若達實質翻新門檻推進 dateModified，須補齊更新日期 (data-visible-modified) 與可見精簡修訂註記 (data-visible-update-note) -->
+<div class="flex justify-between items-center px-4 py-2.5">
+<dt class="text-xs text-slate-500 dark:text-slate-400">分類</dt>
+<dd class="text-xs font-medium text-slate-800 dark:text-slate-200">red-team-risk</dd>
+</div>
+<div class="flex justify-between items-center px-4 py-2.5">
+<dt class="text-xs text-slate-500 dark:text-slate-400">本文字數</dt>
+<dd class="text-xs font-medium text-slate-800 dark:text-slate-200" data-meta="word-count">約 8,000 字</dd>
+</div>
+<div class="flex justify-between items-center px-4 py-2.5">
+<dt class="text-xs text-slate-500 dark:text-slate-400">閱讀時間</dt>
+<dd class="text-xs font-medium text-slate-800 dark:text-slate-200" data-meta="reading-time">約 15 分鐘</dd>
+</div>
+</dl>
+</div>
+<!-- B. Key Findings Card -->
+<div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+<div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+<p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">核心結論</p>
+</div>
+<ul class="divide-y divide-slate-50 dark:divide-slate-700/50"><li class="px-4 py-3 flex items-start gap-2"><span class="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 shrink-0"></span><p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">八項舊假設已遭實證證偽或修正，包含 BTC 數位黃金避險、MSTR 正向溢價飛輪、BDC 普遍靠 PIK 灌水及 ORCL 單憑 OCI 過關即修復之推論。</p></li><li class="px-4 py-3 flex items-start gap-2"><span class="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 shrink-0"></span><p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">總經 L2 定價錨與 L3 私募信貸 5% 閘門已觸發，但 L4 轉 L5 四選三拐點僅達 1/4，BTC 底部共振亦因正費率 +0.0075% 未達標。</p></li><li class="px-4 py-3 flex items-start gap-2"><span class="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 shrink-0"></span><p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">截至 2026 年 12 月 24 日尚未收錄 12 月 18 日 BOJ 議息與 BDC 期末 8-K 結算結果，一律標記未收錄待補，嚴拒事後回填猜測。</p></li></ul>
+</div>
+<!-- C. Keywords -->
+<div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+<div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+<p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">關鍵字</p>
+</div>
+<div class="px-4 py-3 flex flex-wrap gap-1.5"><span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs">紅隊證偽</span><span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs">假設審計日誌</span><span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs">Kill-Switch 門檻</span><span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs">凜冬將至</span><span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs">甲骨文 ORCL CDS</span><span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs">CoreWeave CRWV</span><span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs">Anthropic ANT 解禁</span><span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs">微策略 MSTR mNAV</span><span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs">比特幣 BTC 底部共振</span><span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs">非上市 BDC 私募信貸</span><span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs">可證偽復盤帳本</span></div>
+</div>
+<!-- D. Related Articles (Desktop sidebar) -->
+<div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+<div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+<p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">延伸閱讀</p>
+</div>
+<div data-managed="append-only" id="related-articles-sidebar"></div>
+</div>
+<!-- E. Topic Track Series Navigator (Desktop sidebar) -->
+<div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+<div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between">
+<p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">專題賽道</p>
+<span class="text-[10px] font-bold text-blue-500 bg-blue-50 dark:bg-blue-900/40 px-1.5 py-0.5 rounded">連載中</span>
+</div>
+<div data-managed="append-only" id="track-navigator-container"></div>
+</div>
+</div>
+</aside>
+<!-- /END Right Sidebar -->
+</div>
+</main>
+<!-- Footer Host (init() 自動漸進掛載 #scroll-progress-bar、#back-to-top 與捲動監聽) -->
+<div id="footer-host"></div>
+<!-- Scripts -->
+<script src="../assets/js/core/core-taxonomy.js"></script>
+<script src="../assets/js/data/core-articles-data.js"></script>
+<script src="../assets/js/data/core-articles-repository.js"></script>
+<script src="../assets/js/core/core-header.js"></script>
+<!-- Footer Component (自動感知並載入 ResponsiveTocComponent) -->
+<script src="../assets/js/core/core-footer.js"></script>
+<!-- Responsive TOC Component (若 Footer 未自動注入，此處顯式載入作為備援) -->
+<script src="../assets/js/ui/ui-toc-responsive.js"></script>
+<script src="../assets/js/ui/ui-toc-desktop.js"></script>
+<script src="../assets/js/widgets/widget-track-navigator.js"></script>
+<script src="../assets/js/widgets/algo-article-recommender.js"></script>
+<script src="../assets/js/widgets/widget-related-articles-styles.js"></script>
+<script src="../assets/js/widgets/widget-related-articles.js"></script>
+<script src="../assets/js/ui/ui-section-wrapper.js"></script>
+<!-- Smart Math Renderer Component (智慧按需數學公式渲染) -->
+<script src="../assets/js/components/smart-math-renderer.js"></script>
+<!-- Knowledge Tooltip Flywheel (知識庫詞條自動懸浮卡片) -->
+<script src="../assets/js/data/app-knowledge-data.js"></script>
+<script src="../assets/js/widgets/widget-knowledge-tooltip.js"></script>
+<script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            // ── 1. Layout Shell ───────────────────────────────────
+            const header = new HeaderComponent();
+            header.setHomeUrl('../index.html');
+            header.init();
+            new FooterComponent().init();
+
+            // ── 2. Desktop TOC (Left Sidebar) ─────────────────────
+            if (typeof ArticleTOC !== 'undefined') {
+                new ArticleTOC().init();
+            }
+
+            // ── 3. Mobile TOC ──────────────────────────────────────
+            if (window.ResponsiveTocComponent) {
+                new ResponsiveTocComponent().init();
+            }
+
+            // ── 4. Topic Track Navigator ───────────────────────────
+            if (window.TrackNavigatorComponent) {
+                new TrackNavigatorComponent().init();
+            }
+
+            // ── Related Articles (Common) ──────────────────────────
+            if (window.RelatedArticlesComponent) {
+                new RelatedArticlesComponent()
+                    .setContainerId('related-articles-container')
+                    .setLimit(3)
+                    .init();
+
+                new RelatedArticlesComponent()
+                    .setContainerId('related-articles-sidebar')
+                    .setLayout('list')
+                    .setShowHeader(false)
+                    .setLimit(5)
+                    .init();
+            }
+
+            // ── 4. Scroll Events: 由 FooterComponent.ensureArticleShell() 漸進掛載 ──
+
+        });
+    </script>
+</body>
+</html>

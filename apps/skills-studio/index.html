@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-4RKTYWVLXN"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-4RKTYWVLXN');
+    </script>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <link rel="icon" href="../../favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="../../assets/images/brand/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../../assets/images/brand/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png">
+
+    <title>Cognitive Skills Studio — 純認知模型工具箱與 5C 空間降載畫布</title>
+    <meta content="Mason Yang Blog 純認知模型工具箱 (Cognitive Skills Studio)：基於四層正交 Skills 協議，整合 5C 空間降載畫布、10 大數學函數圖鑑、賽局機率與神經偏誤防護算子。支援按需載入、URL 參數深層分享、一鍵複製系統 Prompt 與下載標準 Markdown 技能檔。" name="description"/>
+    <meta content="Cognitive Skills Studio, 純認知模型, 5C 空間降載畫布, 四層正交 Skills 協議, 心智模型, 數學函數圖鑑, AI Agent Skills, Prompt Engineering, System Instruction, Mason Yang" name="keywords"/>
+    <meta name="topic" content="topic-mental-models"/>
+    <link href="https://masonyang-blog.github.io/apps/skills-studio/index.html" rel="canonical"/>
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website"/>
+    <meta property="og:url" content="https://masonyang-blog.github.io/apps/skills-studio/index.html"/>
+    <meta property="og:title" content="Cognitive Skills Studio — 純認知模型工具箱與 5C 空間降載畫布"/>
+    <meta property="og:description" content="將 5C 空間降載畫布、10 大數學函數、賽局機率與神經硬體防護編譯為跨領域 AI System Skills。支援 URL 深層連結與一鍵匯出 .md 技能檔。"/>
+    <meta property="og:image" content="https://masonyang-blog.github.io/logo.png"/>
+
+    <!-- Theme Core (Must be first to prevent FOUC) -->
+    <script src="../../assets/js/core/core-theme.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#15202e' }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="../../assets/css/custom-tokens.css">
+    <link rel="stylesheet" href="../../assets/css/custom-typography.css">
+    <link rel="stylesheet" href="../../assets/css/custom-layout.css">
+    <link rel="stylesheet" href="../../assets/css/custom-components.css">
+    <link rel="stylesheet" href="../../assets/css/custom-article.css">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .skills-studio-ambient {
+            background-image:
+                radial-gradient(ellipse 80% 45% at 50% -15%, rgba(16, 185, 129, 0.09), transparent),
+                radial-gradient(ellipse 60% 35% at 85% 5%, rgba(14, 165, 233, 0.06), transparent);
+        }
+
+        .pill-active-glow {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            border-color: #6ee7b7;
+            color: #ffffff;
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        }
+
+        .btn-emerald-glow {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 0 16px rgba(16, 185, 129, 0.3);
+        }
+        .btn-emerald-glow:hover {
+            background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+            box-shadow: 0 0 22px rgba(16, 185, 129, 0.45);
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .quant-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+        .quant-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.25); }
+        .quant-scroll::-webkit-scrollbar-thumb { background: #475569; border-radius: 9999px; }
+        .quant-scroll::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+        .dark-slot:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+        }
+
+        .quadrant-node {
+            touch-action: none;
+            user-select: none;
+        }
+    </style>
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://masonyang-blog.github.io/apps/skills-studio/index.html#software",
+      "name": "Cognitive Skills Studio（純認知模型工具箱）",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Web",
+      "url": "https://masonyang-blog.github.io/apps/skills-studio/index.html",
+      "description": "基於四層正交 Skills 協議的純靜態認知演算法工作台，整合 5C 空間降載畫布、10 大數學函數圖鑑、賽局機率與神經偏誤防護算子，提供按需載入、URL 參數深層分享與標準 Markdown 技能檔匯出。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "publisher": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://masonyang-blog.github.io/#author",
+      "name": "Mason Yang",
+      "url": "https://masonyang-blog.github.io",
+      "jobTitle": "Investment Researcher",
+      "description": "專注於總體經濟、股市分析、心智模型與 Web3 領域的研究者。",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://masonyang-blog.github.io/logo.png"
+      },
+      "sameAs": [
+        "https://x.com/MasonYang16"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://masonyang-blog.github.io/#website",
+      "url": "https://masonyang-blog.github.io",
+      "name": "Mason Yang Blog",
+      "publisher": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://masonyang-blog.github.io/apps/skills-studio/index.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Cognitive Skills Studio 與 CoT Studio 的定位差異是什麼？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "CoT Studio 裝載全站宏觀經濟、美股與 Web3 的領域研報語料與論點階層樹；Cognitive Skills Studio 則專注於跨領域通用的純認知演算法，透過四層正交 Skills 協議（空間畫布、知識算子、審計外掛、降載格式）將心智模型轉譯為可直接掛載於任何 AI 對話的系統指令。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "下載的 .md 技能檔案要如何搭配 AI 工具使用？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "匯出的 .md 檔案內含標準 YAML Frontmatter、四層正交指令與站內知識卡溯源連結，可直接上傳或貼入 Claude Projects / Skills、Gemini Gems、Cursor Rules 或 Obsidian 個人知識庫，作為長駐系統指令。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "如何透過 URL 深層連結直接分享特定認知模型組合？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "工具台支援 ?pack=&mode=&skills=&view= 雙向 URL 參數同步，例如 ?pack=math10&mode=stress_test&skills=cv-waterfall,kn-exponential，點選「分享組合」即可複製完整網址，接收者開啟後將自動按需載入對應模型分塊並完成編譯。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://masonyang-blog.github.io/apps/skills-studio/index.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首頁",
+          "item": "https://masonyang-blog.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "心智模型與決策認知架構",
+          "item": "https://masonyang-blog.github.io/post/topic-mental-models.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Cognitive Skills Studio",
+          "item": "https://masonyang-blog.github.io/apps/skills-studio/index.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body class="skills-studio-ambient bg-slate-50 dark:bg-[#070b14] text-slate-800 dark:text-slate-200 min-h-screen flex flex-col font-sans selection:bg-emerald-500 selection:text-white transition-colors duration-200 overflow-x-hidden">
+    <!-- Scroll Progress Bar -->
+    <div class="fixed top-0 left-0 w-full h-0.5 bg-transparent z-[60]" id="scroll-progress-container">
+        <div class="h-full bg-emerald-500 w-0 transition-all duration-150 ease-out" id="scroll-progress-bar"></div>
+    </div>
+
+    <!-- Header Host -->
+    <div id="header-host"></div>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-7 w-full min-w-0 space-y-5 pb-24 lg:pb-12">
+
+        <!-- Breadcrumb -->
+        <nav aria-label="Breadcrumb" class="flex text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            <ol class="flex items-center space-x-1.5 flex-wrap">
+                <li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../../index.html">首頁</a></li>
+                <li><svg class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+                <li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../../post/topic-mental-models.html">心智模型與決策認知架構</a></li>
+                <li><svg class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+                <li aria-current="page" class="font-medium text-slate-900 dark:text-slate-100 truncate max-w-[200px]">Cognitive Skills Studio</li>
+            </ol>
+        </nav>
+
+        <!-- Studio Hero & View Switcher -->
+        <section aria-label="工作台標頭與視圖切換" class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+            <div class="min-w-0 space-y-2">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs font-mono font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse"></span>
+                    純認知模型工具箱 v5.0 · 4-Layer Orthogonal Skills Protocol
+                </div>
+                <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                    Cognitive Skills Studio
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-3xl leading-relaxed">
+                    跨領域思維演算法編譯台：串接
+                    <a href="../../post/topic-mental-models.html" class="text-emerald-700 dark:text-emerald-400 font-medium hover:underline underline-offset-2">心智模型中樞</a>
+                    與 <span class="font-mono text-slate-700 dark:text-slate-300">/knowledge/</span> 原子知識卡，將 5C 空間降載畫布與數學/賽局算子即時編譯為 AI System Skills。
+                </p>
+            </div>
+
+            <!-- Dual View Switcher + Custom Skill Button -->
+            <div class="flex items-center gap-2 flex-wrap shrink-0">
+                <div class="inline-flex rounded-xl bg-slate-200/80 dark:bg-[#0d1321] p-1 border border-slate-300/80 dark:border-slate-800">
+                    <button id="view-tab-studio" type="button" data-view="studio" aria-pressed="true"
+                        class="view-switch-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 bg-emerald-600 text-white shadow-sm">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+                        <span>Skills 組合編譯</span>
+                    </button>
+                    <button id="view-tab-canvas" type="button" data-view="canvas" aria-pressed="false"
+                        class="view-switch-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/></svg>
+                        <span>5C 空間畫布演練</span>
+                    </button>
+                </div>
+
+                <button id="btn-open-custom" type="button"
+                    class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-700/90 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1">
+                    <span>+ 自訂模型</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== 頂部控制面板：模型群組按需載入 ＋ 雙主輸出按鈕 ==================== -->
+        <section aria-label="認知模型群組按需載入與輸出控制列"
+            class="bg-white dark:bg-[#0d1321] border border-slate-200 dark:border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-sm dark:shadow-2xl">
+            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+
+                <!-- 左側：5 大純認知模型群組膠囊 -->
+                <div class="flex-1 space-y-2.5">
+                    <div class="flex flex-wrap items-center gap-2.5" id="pack-pills-container">
+                        <!-- 由 skills-studio.js 動態渲染 -->
+                        <span class="text-xs text-slate-500 dark:text-slate-400 font-mono">載入認知模型群組索引中...</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
+                        <span class="flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400"></span>
+                            點擊標記「<span class="text-slate-700 dark:text-slate-300 font-medium">按需</span>」的群組即可即時載入 JSON 模型分塊
+                        </span>
+                        <span id="url-state-indicator" class="font-mono text-[11px] text-slate-500 truncate max-w-md hidden sm:inline"></span>
+                    </div>
+                </div>
+
+                <!-- 右側：三主操作按鈕（一鍵複製系統 Prompt ＋ 下載 .md ＋ 分享組合） -->
+                <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0 pt-2 xl:pt-0 border-t xl:border-t-0 border-slate-200 dark:border-slate-800/80">
+                    <button id="btn-top-copy-prompt" type="button"
+                        class="w-full sm:w-auto px-4 py-2.5 rounded-xl btn-emerald-glow text-white text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                        </svg>
+                        <span>一鍵複製系統 Prompt</span>
+                    </button>
+                    <button id="btn-top-download-md" type="button"
+                        class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-[#161e2e] hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700/90 text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap">
+                        <svg class="w-4 h-4 shrink-0 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                        <span>下載 .md</span>
+                    </button>
+                    <button id="btn-top-copy-share-url" type="button"
+                        class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#161e2e] hover:bg-emerald-50 dark:hover:bg-emerald-950/40 border border-emerald-500/40 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
+                        title="複製帶參數的深層分享連結">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+                        </svg>
+                        <span>分享組合</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 視圖一：SKILLS 組合編譯工作台 (view=studio) ==================== -->
+        <div id="view-studio-container" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+            <!-- 左側 7 欄：執行姿態 ＋ 經典套餐 ＋ 模型卡片庫 -->
+            <section aria-label="認知模型庫與執行姿態篩選" class="lg:col-span-7 space-y-4">
+
+                <!-- 執行姿態 (mode) ＆ 經典組合套餐列 -->
+                <div class="bg-white dark:bg-[#0d1321] border border-slate-200 dark:border-slate-800/90 rounded-2xl p-4 space-y-3.5 shadow-sm dark:shadow-none">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <span class="text-xs font-semibold text-slate-600 dark:text-slate-400 shrink-0">認知執行姿態 (Mode)：</span>
+                        <div id="mode-selector" class="flex flex-wrap gap-1.5">
+                            <!-- JS 渲染 -->
+                        </div>
+                    </div>
+
+                    <div class="rounded-xl bg-emerald-50/70 dark:bg-emerald-500/5 border border-emerald-200/90 dark:border-emerald-500/25 px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-emerald-800 dark:text-emerald-300 shrink-0 flex items-center gap-1.5">
+                            <span aria-hidden="true">⚡</span>
+                            <span>跨層實戰套餐：</span>
+                        </span>
+                        <div id="preset-combos" class="flex flex-wrap gap-1.5">
+                            <!-- JS 渲染 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 搜尋列與已載入群組檢視篩選 -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+                    <div class="relative flex-1">
+                        <svg class="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                        <input id="skill-search-input" type="text" placeholder="搜尋模型名稱、數學公式、偏誤或槽位關鍵字..."
+                            class="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-white dark:bg-[#0d1321] border border-slate-300 dark:border-slate-800 rounded-xl text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-emerald-500/70 transition-colors" />
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button id="btn-show-all-loaded" type="button"
+                            class="px-3 py-2.5 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 transition-all cursor-pointer">
+                            顯示全部已載入
+                        </button>
+                        <button id="btn-load-all-packs" type="button"
+                            class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/70 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700/80 text-slate-700 dark:text-slate-300 text-xs font-semibold transition-all cursor-pointer"
+                            title="一次載入全部 5 大模型群組">
+                            載入全部群組
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 模型卡片網格 -->
+                <div id="skills-card-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <!-- JS 動態渲染 -->
+                </div>
+            </section>
+
+            <!-- 右側 5 欄：四維正交提示詞編譯器 (Sticky) -->
+            <aside id="compiler-aside" class="lg:col-span-5 lg:sticky lg:top-20 space-y-4">
+                <div class="bg-white dark:bg-[#0d1321] border border-slate-200 dark:border-slate-800/90 rounded-2xl overflow-hidden shadow-md dark:shadow-2xl flex flex-col">
+
+                    <!-- 編譯器標頭 -->
+                    <div class="px-4 py-3.5 border-b border-slate-200 dark:border-slate-800/90 bg-slate-50 dark:bg-[#11192b]/70 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse"></span>
+                            <h2 class="text-sm font-bold text-slate-900 dark:text-white">正交提示詞編譯器</h2>
+                            <span id="stack-badge-count" class="px-2 py-0.5 text-[11px] font-mono font-bold rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">0</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button id="btn-copy-share-url" type="button"
+                                class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-medium transition-colors cursor-pointer flex items-center gap-1"
+                                title="複製帶參數的深層分享連結">
+                                <svg class="w-3 h-3 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                                <span>分享組合</span>
+                            </button>
+                            <button id="btn-clear-selected" type="button"
+                                class="px-2 py-1 rounded-lg text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer">
+                                清空
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 已選取的 Stack 標籤 + 輸出模式切換 -->
+                    <div class="p-4 border-b border-slate-200 dark:border-slate-800/80 space-y-3">
+                        <div id="selected-chips-area" class="flex flex-wrap gap-1.5 min-h-[30px] items-center">
+                            <!-- JS 渲染 -->
+                        </div>
+
+                        <!-- 輸出格式切換：System Prompt vs Direct Chat -->
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" data-out="system" aria-pressed="true" class="out-mode-btn px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 transition-all cursor-pointer">
+                                ⚙️ System Skill 系統指令
+                            </button>
+                            <button type="button" data-out="chat" aria-pressed="false" class="out-mode-btn px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 transition-all cursor-pointer">
+                                💬 直接對話（附帶原文）
+                            </button>
+                        </div>
+
+                        <!-- 可選附帶原文區（僅 chat 模式顯示） -->
+                        <div id="chat-context-box" class="hidden space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <label for="user-text-input" class="text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                                    待分析文章 / 決策問題（跨領域皆可貼入）：
+                                </label>
+                                <button id="btn-clear-text" type="button" class="text-[11px] text-slate-500 hover:text-slate-800 dark:hover:text-slate-300 cursor-pointer">清除</button>
+                            </div>
+                            <textarea id="user-text-input" rows="3" placeholder="貼上任何長文、報告、商業策略或個人難題，將自動嵌入編譯結果文末..."
+                                class="w-full text-xs bg-slate-50 dark:bg-[#070b14] border border-slate-300 dark:border-slate-700/80 rounded-xl p-2.5 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-emerald-500/70 resize-none"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- 終端機風格 Prompt 預覽區 -->
+                    <div class="bg-slate-900 dark:bg-[#060911] p-4 flex flex-col">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[10px] font-mono font-semibold text-emerald-400 uppercase tracking-wider">
+                                Compiled Cognitive Skill Output
+                            </span>
+                            <div class="flex items-center gap-2.5 text-[11px] font-mono text-slate-400">
+                                <span id="metric-chars">0 字</span>
+                                <span class="text-slate-600">|</span>
+                                <span id="metric-tokens">~0 tokens</span>
+                            </div>
+                        </div>
+                        <pre id="compiled-prompt-preview" class="font-mono text-[11.5px] leading-relaxed text-slate-200 dark:text-slate-300 whitespace-pre-wrap break-words max-h-80 overflow-y-auto quant-scroll select-all"></pre>
+                    </div>
+
+                    <!-- 編譯器底部輔助功能（JSON 匯出/匯入備份） -->
+                    <div class="px-4 py-3 border-t border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-[#0d1321] flex items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-slate-400">
+                        <span id="knowledge-ref-count" class="truncate">引用知識卡：0 篇</span>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button id="btn-export-custom-json" type="button" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer">備份自訂庫</button>
+                            <span class="text-slate-300 dark:text-slate-700">·</span>
+                            <label class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer">
+                                <span>匯入 JSON</span>
+                                <input id="input-import-json" type="file" accept=".json" class="hidden" />
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- ==================== 視圖二：5C 互動空間畫布演練區 (view=canvas) ==================== -->
+        <section id="view-canvas-container" aria-label="5C 空間降載畫布互動演練" class="hidden space-y-4">
+            <!-- 畫布選擇與操作列 -->
+            <div class="bg-white dark:bg-[#0d1321] border border-slate-200 dark:border-slate-800/90 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-sm dark:shadow-none">
+                <div id="canvas-subtabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1 lg:pb-0">
+                    <!-- JS 渲染 5 個畫布分頁 -->
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button id="cv-btn-example" type="button"
+                        class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold cursor-pointer">
+                        載入通用範例
+                    </button>
+                    <button id="cv-btn-clear" type="button"
+                        class="px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700/70 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 text-xs font-semibold cursor-pointer">
+                        清空練習
+                    </button>
+                    <button id="cv-btn-copy-summary" type="button"
+                        class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-white text-xs font-semibold cursor-pointer">
+                        複製畫布摘要
+                    </button>
+                    <button id="cv-btn-send-studio" type="button"
+                        class="px-3.5 py-1.5 rounded-lg btn-emerald-glow text-white text-xs font-bold cursor-pointer flex items-center gap-1">
+                        <span>⚡ 送進 AI 紅隊拷問</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 畫布降載心法提示條 -->
+            <div class="bg-white dark:bg-[#0d1321] border border-slate-200 dark:border-slate-800/90 rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-sm dark:shadow-none">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span id="cv-meta-badge" class="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30"></span>
+                        <h2 id="cv-meta-title" class="text-sm sm:text-base font-bold text-slate-900 dark:text-white"></h2>
+                    </div>
+                    <p id="cv-meta-desc" class="text-xs text-slate-600 dark:text-slate-400 mt-1"></p>
+                </div>
+                <div class="bg-amber-50 dark:bg-amber-500/10 border border-amber-300/80 dark:border-amber-500/30 rounded-xl px-3.5 py-2.5 md:max-w-md">
+                    <span class="text-[11px] font-bold text-amber-700 dark:text-amber-400 block mb-0.5">⚡ 降載心法</span>
+                    <p id="cv-meta-tip" class="text-xs text-amber-900 dark:text-amber-100/90 leading-relaxed"></p>
+                </div>
+            </div>
+
+            <!-- 互動空間畫布主舞台 -->
+            <div id="canvas-interactive-stage" class="bg-white dark:bg-[#0d1321] border border-slate-200 dark:border-slate-800/90 rounded-2xl p-4 sm:p-6 min-h-[420px] shadow-sm dark:shadow-none">
+                <!-- JS 動態渲染當前選中的 5C 互動畫布 -->
+            </div>
+        </section>
+
+        <!-- ==================== Static-First 折疊說明區（5C 畫布定義、四層正交協議與原子算子摘要） ==================== -->
+        <section id="static-first-reference" aria-label="5C 畫布定義與核心算子靜態摘要" class="pt-6 border-t border-slate-200 dark:border-slate-800/80 space-y-4">
+            <details open class="group bg-white dark:bg-[#0d1321]/80 border border-slate-200 dark:border-slate-800/80 rounded-2xl p-5 shadow-sm dark:shadow-none">
+                <summary class="cursor-pointer list-none flex items-center justify-between gap-3">
+                    <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <span class="w-1.5 h-4 rounded-full bg-emerald-500"></span>
+                        <span>四層正交 Skills 協議與 5C 空間降載畫布索引（Static-First）</span>
+                    </h2>
+                    <span class="text-xs font-mono text-emerald-600 dark:text-emerald-400 group-open:rotate-180 transition-transform">▼</span>
+                </summary>
+
+                <div class="mt-4 space-y-5 text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                    <p>
+                        本工作台將
+                        <a href="../../post/topic-mental-models.html" class="text-emerald-700 dark:text-emerald-400 font-medium hover:underline">心智模型與決策認知架構總中樞</a>
+                        收錄的 <strong>5C 空間降載畫布</strong>、<strong>10 大數學函數圖鑑</strong>（如
+                        <a href="../../knowledge/exponential-function.html" class="text-emerald-700 dark:text-emerald-400 hover:underline">指數函數 f(t)=a(1+r)^t</a>、
+                        <a href="../../knowledge/logarithmic-function.html" class="text-emerald-700 dark:text-emerald-400 hover:underline">對數函數</a>、
+                        <a href="../../knowledge/logistic-s-curve.html" class="text-emerald-700 dark:text-emerald-400 hover:underline">邏輯斯蒂 S 曲線</a>）、
+                        <strong>賽局機率模型</strong>與<strong>神經硬體防護</strong>，封裝為跨領域通用的四層正交 AI Skills；如需載入全站宏觀與 Web3 領域研報語料，請前往互補工具
+                        <a href="../../apps/cot-studio/index.html" class="text-emerald-700 dark:text-emerald-400 font-medium hover:underline">Interactive CoT Studio</a>。
+                    </p>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <!-- 四層正交協議摘要表 -->
+                        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#070b14]/60 p-3.5">
+                            <h3 class="text-xs font-bold text-slate-900 dark:text-white mb-2.5">四層正交 Skills 協議結構</h3>
+                            <table class="w-full text-left text-xs border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                                        <th class="py-2 pr-3 font-semibold">模型層級</th>
+                                        <th class="py-2 pr-3 font-semibold">核心功能（對沖的大腦瓶頸）</th>
+                                        <th class="py-2 font-semibold">代表算子</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200/80 dark:divide-slate-800/60 text-slate-700 dark:text-slate-300">
+                                    <tr>
+                                        <td class="py-2 pr-3 font-mono text-emerald-700 dark:text-emerald-400">cv-* 空間畫布</td>
+                                        <td class="py-2 pr-3">預載 3–4 槽位視覺骨架，解決工作記憶斷片</td>
+                                        <td class="py-2">左右對決槽、三層傳導槽、內核外環槽</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2 pr-3 font-mono text-sky-700 dark:text-sky-400">kn-* 知識算子</td>
+                                        <td class="py-2 pr-3">修正線性外推盲點、極端斯坦尾端與心理偏誤</td>
+                                        <td class="py-2">指數函數、S 曲線、冪律、貝氏更新、前額葉冷卻</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2 pr-3 font-mono text-amber-700 dark:text-amber-400">ln-* 審計外掛</td>
+                                        <td class="py-2 pr-3">強制反方壓力測試、符號拓撲壓縮與二階推演</td>
+                                        <td class="py-2">紅隊找漏洞、極簡拓撲、二階效應</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2 pr-3 font-mono text-violet-700 dark:text-violet-400">fm-* 降載格式</td>
+                                        <td class="py-2 pr-3">限制輸出資訊密度，符合大腦 4 Chunks 上限</td>
+                                        <td class="py-2">4 區塊記憶快照、高管決策對比表</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- 5C 空間降載畫布定義清單 -->
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#070b14]/60 p-3.5 space-y-2">
+                            <h3 class="text-xs font-bold text-slate-900 dark:text-white">5C 空間降載畫布（5 Spatial Offloading Canvases）定義</h3>
+                            <ul class="space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
+                                <li><strong class="text-slate-900 dark:text-white">1. 左右對決槽 (Showdown)</strong>：將二元路線、雙方案或正反論述並置對比，收斂單一決勝分水嶺。</li>
+                                <li><strong class="text-slate-900 dark:text-white">2. 三層因果瀑布槽 (Waterfall)</strong>：強制拆解「底層驅動 ➔ 傳導機制 ➔ 表層結果」，剝離情緒雜訊。</li>
+                                <li><strong class="text-slate-900 dark:text-white">3. 四象限拖曳定位板 (Quadrant)</strong>：以雙正交軸定位多個變數或選項，顯化高槓桿象限與陷阱區。</li>
+                                <li><strong class="text-slate-900 dark:text-white">4. 內核與外環邊界槽 (Core-Ring)</strong>：隔離不可變核心公理與外圍可替換雜訊，保護前額葉注意力頻寬。</li>
+                                <li><strong class="text-slate-900 dark:text-white">5. 決策分岔路徑樹 (Bifurcation)</strong>：預先寫下關鍵觸發閾值與雙分支應對計畫，消除臨場恐慌。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <!-- FAQ Section (Synced with FAQPage JSON-LD) -->
+            <section id="faq-section" aria-label="常見問題" class="bg-white dark:bg-[#0d1321]/80 border border-slate-200 dark:border-slate-800/80 rounded-2xl p-5 shadow-sm dark:shadow-none">
+                <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white mb-3.5 flex items-center gap-2">
+                    <span class="w-1.5 h-4 rounded-full bg-sky-500"></span>
+                    <span>使用指南與常見問題 (FAQ)</span>
+                </h2>
+                <div class="space-y-3 text-xs sm:text-sm">
+                    <details class="faq-item group rounded-xl bg-slate-50 dark:bg-[#070b14]/80 border border-slate-200 dark:border-slate-800 p-4">
+                        <summary class="font-semibold text-slate-800 dark:text-slate-200 cursor-pointer list-none flex items-center justify-between gap-2">
+                            <span class="faq-question">Cognitive Skills Studio 與 CoT Studio 的定位差異是什麼？</span>
+                            <span class="text-emerald-600 dark:text-emerald-400 text-xs font-mono group-open:rotate-180 transition-transform">▼</span>
+                        </summary>
+                        <p class="faq-answer mt-2.5 text-slate-600 dark:text-slate-400 leading-relaxed">CoT Studio 裝載全站宏觀經濟、美股與 Web3 的領域研報語料與論點階層樹；Cognitive Skills Studio 則專注於跨領域通用的純認知演算法，透過四層正交 Skills 協議（空間畫布、知識算子、審計外掛、降載格式）將心智模型轉譯為可直接掛載於任何 AI 對話的系統指令。</p>
+                    </details>
+                    <details class="faq-item group rounded-xl bg-slate-50 dark:bg-[#070b14]/80 border border-slate-200 dark:border-slate-800 p-4">
+                        <summary class="font-semibold text-slate-800 dark:text-slate-200 cursor-pointer list-none flex items-center justify-between gap-2">
+                            <span class="faq-question">下載的 .md 技能檔案要如何搭配 AI 工具使用？</span>
+                            <span class="text-emerald-600 dark:text-emerald-400 text-xs font-mono group-open:rotate-180 transition-transform">▼</span>
+                        </summary>
+                        <p class="faq-answer mt-2.5 text-slate-600 dark:text-slate-400 leading-relaxed">匯出的 .md 檔案內含標準 YAML Frontmatter、四層正交指令與站內知識卡溯源連結，可直接上傳或貼入 Claude Projects / Skills、Gemini Gems、Cursor Rules 或 Obsidian 個人知識庫，作為長駐系統指令。</p>
+                    </details>
+                    <details class="faq-item group rounded-xl bg-slate-50 dark:bg-[#070b14]/80 border border-slate-200 dark:border-slate-800 p-4">
+                        <summary class="font-semibold text-slate-800 dark:text-slate-200 cursor-pointer list-none flex items-center justify-between gap-2">
+                            <span class="faq-question">如何透過 URL 深層連結直接分享特定認知模型組合？</span>
+                            <span class="text-emerald-600 dark:text-emerald-400 text-xs font-mono group-open:rotate-180 transition-transform">▼</span>
+                        </summary>
+                        <p class="faq-answer mt-2.5 text-slate-600 dark:text-slate-400 leading-relaxed">工具台支援 ?pack=&amp;mode=&amp;skills=&amp;view= 雙向 URL 參數同步，例如 ?pack=math10&amp;mode=stress_test&amp;skills=cv-waterfall,kn-exponential，點選「分享組合」即可複製完整網址，接收者開啟後將自動按需載入對應模型分塊並完成編譯。</p>
+                    </details>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <!-- Footer Host -->
+    <div id="footer-host"></div>
+
+    <!-- ==================== 行動裝置底部快捷列 ==================== -->
+    <div id="mobile-bottom-bar" class="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 dark:bg-[#0d1321]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-4 py-2.5 z-40">
+        <!-- Studio 模式快捷列 -->
+        <div id="mobile-bar-studio" class="w-full flex items-center justify-between gap-2">
+            <button id="mobile-jump-compiler" type="button" class="text-left cursor-pointer">
+                <div class="text-xs font-bold text-slate-900 dark:text-white">
+                    已組 <span id="mobile-stack-num" class="text-emerald-600 dark:text-emerald-400 font-mono">0</span> 模型
+                </div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400">點此檢視編譯預覽</div>
+            </button>
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="mobile-download-btn" type="button"
+                    class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold cursor-pointer">
+                    下載 .md
+                </button>
+                <button id="mobile-copy-btn" type="button"
+                    class="px-3.5 py-2 rounded-xl btn-emerald-glow text-white text-xs font-bold cursor-pointer">
+                    複製 Prompt
+                </button>
+            </div>
+        </div>
+        <!-- 5C 畫布模式快捷列 -->
+        <div id="mobile-bar-canvas" class="hidden w-full items-center justify-between gap-2">
+            <div class="text-left min-w-0">
+                <div id="mobile-canvas-name" class="text-xs font-bold text-slate-900 dark:text-white truncate">5C 畫布演練</div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400">草稿自動暫存</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="mobile-cv-copy-btn" type="button"
+                    class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold cursor-pointer">
+                    複製摘要
+                </button>
+                <button id="mobile-cv-send-btn" type="button"
+                    class="px-3.5 py-2 rounded-xl btn-emerald-glow text-white text-xs font-bold cursor-pointer">
+                    送進 AI 紅隊
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 新增自訂認知模型彈窗 ==================== -->
+    <div id="custom-modal" role="dialog" aria-modal="true" aria-labelledby="custom-modal-title" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-xs p-4">
+        <div class="bg-white dark:bg-[#0d1321] border border-slate-200 dark:border-slate-700/90 rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h3 id="custom-modal-title" class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">新增個人自訂認知模型 Skill</h3>
+                <button id="btn-close-custom" type="button" aria-label="關閉彈窗" class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+            </div>
+            <form id="custom-skill-form" class="p-5 space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="cs-name" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">模型名稱 *</label>
+                        <input id="cs-name" type="text" required placeholder="例如：第一性原理拆解器"
+                            class="w-full text-xs sm:text-sm bg-slate-50 dark:bg-[#070b14] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500" />
+                    </div>
+                    <div>
+                        <label for="cs-layer" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">所屬層級</label>
+                        <select id="cs-layer" class="w-full text-xs sm:text-sm bg-slate-50 dark:bg-[#070b14] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
+                            <option value="canvas">空間畫布骨架 (cv-*)</option>
+                            <option value="knowledge">知識卡算子 (kn-*)</option>
+                            <option value="lens">推理審計外掛 (ln-*)</option>
+                            <option value="format">輸出降載格式 (fm-*)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="cs-formula" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">公式 / 標籤（選填）</label>
+                        <input id="cs-formula" type="text" placeholder="例如：反推公理邊界"
+                            class="w-full text-xs bg-slate-50 dark:bg-[#070b14] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500" />
+                    </div>
+                    <div>
+                        <label for="cs-url" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">知識卡來源網址（選填）</label>
+                        <input id="cs-url" type="url" placeholder="https://masonyang-blog.github.io/knowledge/..."
+                            class="w-full text-xs bg-slate-50 dark:bg-[#070b14] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500" />
+                    </div>
+                </div>
+                <div>
+                    <label for="cs-desc" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">一句話用途說明 *</label>
+                    <input id="cs-desc" type="text" required placeholder="這個模型用來對沖什麼認知盲點或拆解什麼問題？"
+                        class="w-full text-xs sm:text-sm bg-slate-50 dark:bg-[#070b14] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500" />
+                </div>
+                <div>
+                    <label for="cs-prompt" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">AI 執行指令（Prompt Instruction）*</label>
+                    <textarea id="cs-prompt" rows="4" required placeholder="輸入希望 AI 嚴格執行的分析步驟與檢核問題..."
+                        class="w-full text-xs font-mono bg-slate-50 dark:bg-[#070b14] border border-slate-300 dark:border-slate-700 rounded-xl p-3 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-emerald-500 resize-none"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button id="btn-cancel-custom" type="button" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-300 dark:hover:bg-slate-700 cursor-pointer">取消</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl btn-emerald-glow text-white text-xs font-bold cursor-pointer">儲存並加入組合</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Back to Top Button -->
+    <button aria-label="回到頂部" class="fixed bottom-20 lg:bottom-8 right-6 z-40 bg-emerald-600 hover:bg-emerald-700 text-white p-3 rounded-full shadow-lg transition-all duration-300 translate-y-20 opacity-0 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2" id="back-to-top">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M5 10l7-7m0 0l7 7m-7-7v18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+        </svg>
+    </button>
+
+    <!-- 自訂 Toast 通知容器 -->
+    <div id="toast-container" class="fixed bottom-16 lg:bottom-5 right-5 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- Core Scripts -->
+    <script src="../../assets/js/core/core-header.js"></script>
+    <script src="../../assets/js/core/core-footer.js"></script>
+    <script type="module" src="./skills-studio.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (typeof HeaderComponent === 'function') {
+                const header = new HeaderComponent();
+                header.setHomeUrl('../../index.html');
+                header.init();
+            }
+            if (typeof FooterComponent === 'function') {
+                new FooterComponent().init();
+            }
+
+            const progressBar = document.getElementById('scroll-progress-bar');
+            const bttBtn = document.getElementById('back-to-top');
+
+            window.addEventListener('scroll', function () {
+                const winScroll = document.documentElement.scrollTop;
+                const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                if (progressBar) {
+                    progressBar.style.width = (height > 0 ? (winScroll / height) * 100 : 0) + '%';
+                }
+                const isScrolled = winScroll > 300;
+                if (bttBtn) {
+                    bttBtn.classList.toggle('translate-y-20', !isScrolled);
+                    bttBtn.classList.toggle('opacity-0', !isScrolled);
+                    bttBtn.classList.toggle('translate-y-0', isScrolled);
+                    bttBtn.classList.toggle('opacity-100', isScrolled);
+                }
+            }, { passive: true });
+
+            if (bttBtn) {
+                bttBtn.addEventListener('click', function () {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            }
+        });
+    </script>
+</body>
+</html>

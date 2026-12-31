@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script>
+        if (window.location.hostname === "masonyang-blog.github.io") {
+            const gtagScript = document.createElement("script");
+            gtagScript.async = true;
+            gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-4RKTYWVLXN";
+            document.head.appendChild(gtagScript);
+
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            gtag("js", new Date());
+            gtag("config", "G-4RKTYWVLXN");
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/brand/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/brand/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+
+    <title>什麼是 SEC 15c3-1 加密資產折價 (Haircut)？淨資本規則拆解</title>
+    <meta property="og:title" content="什麼是 SEC 15c3-1 加密資產折價 (Haircut)？淨資本規則拆解">
+    <meta name="twitter:title" content="什麼是 SEC 15c3-1 加密資產折價 (Haircut)？淨資本規則拆解">
+    <meta name="description" content="SEC Rule 15c3-1 加密資產折價 (Haircut) 是美國經紀自營商計算監管淨資本時須自資產市值扣除的安全墊比例，在 Release 2026-126 提案中對合規穩定幣扣 2%、合格加密商品扣 20%、不合規離岸幣扣 100%，形成 10 倍資本效率差異。">
+    <meta property="og:description" content="SEC Rule 15c3-1 加密資產折價 (Haircut) 是美國經紀自營商計算監管淨資本時須自資產市值扣除的安全墊比例，在 Release 2026-126 提案中對合規穩定幣扣 2%、合格加密商品扣 20%、不合規離岸幣扣 100%，形成 10 倍資本效率差異。">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://masonyang-blog.github.io/knowledge/sec-rule-15c3-1-haircut.html">
+    <meta name="keywords" content="SEC Rule 15c3-1, Rule 15c3-6, 淨資本折價, Haircut, 加密資產折價, 合規穩定幣 2%, 比特幣 20% 折價, GENIUS Act, 經紀自營商, 美債 RWA, 知識百科">
+    <meta name="category" content="knowledge">
+    <meta name="topic" content="topic-crypto-web3">
+    <meta name="tags" content="reg, crypto, stablecoin, rwa">
+    <link rel="canonical" href="https://masonyang-blog.github.io/knowledge/sec-rule-15c3-1-haircut.html">
+
+    <!-- Theme Core (Must be first to prevent FOUC) -->
+    <script src="../assets/js/core/core-theme.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#15202e' }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+
+    <!-- Custom Styles (Zero-Build Relative Paths) -->
+    <link rel="stylesheet" href="../assets/css/custom-tokens.css">
+    <link rel="stylesheet" href="../assets/css/custom-typography.css">
+    <link rel="stylesheet" href="../assets/css/custom-layout.css">
+    <link rel="stylesheet" href="../assets/css/custom-components.css">
+    <link rel="stylesheet" href="../assets/css/custom-article.css">
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        h2[id],
+        h3[id],
+        section[id] {
+            scroll-margin-top: 6rem;
+        }
+
+        .toc-sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .toc-sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .toc-sidebar::-webkit-scrollbar-thumb {
+            background: #e2e8f0;
+            border-radius: 2px;
+        }
+
+        body[data-domain="finance"] {
+            --domain-badge-bg: #dbeafe;
+            --domain-badge-fg: #1d4ed8;
+            --domain-card-bg: rgba(239, 246, 255, 0.7);
+            --domain-card-border: rgba(147, 197, 253, 0.85);
+            --domain-accent-text: #1d4ed8;
+            --domain-ymyl-bg: #f8fafc;
+            --domain-ymyl-border: #e2e8f0;
+            --domain-ymyl-fg: #475569;
+        }
+
+        html.dark body[data-domain="finance"] {
+            --domain-badge-bg: rgba(30, 58, 138, 0.45);
+            --domain-badge-fg: #93c5fd;
+            --domain-card-bg: rgba(15, 23, 42, 0.7);
+            --domain-card-border: rgba(30, 64, 175, 0.65);
+            --domain-accent-text: #60a5fa;
+            --domain-ymyl-bg: rgba(15, 23, 42, 0.55);
+            --domain-ymyl-border: #334155;
+            --domain-ymyl-fg: #94a3b8;
+        }
+
+        .domain-pill {
+            background-color: var(--domain-badge-bg);
+            color: var(--domain-badge-fg);
+        }
+
+        .bluf-card {
+            background-color: var(--domain-card-bg);
+            border-color: var(--domain-card-border);
+        }
+
+        .domain-accent-label {
+            color: var(--domain-accent-text);
+        }
+
+        .ymyl-banner {
+            background-color: var(--domain-ymyl-bg);
+            border-color: var(--domain-ymyl-border);
+            color: var(--domain-ymyl-fg);
+        }
+    </style>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": ["TechArticle", "DefinedTerm"],
+          "@id": "https://masonyang-blog.github.io/knowledge/sec-rule-15c3-1-haircut.html#article",
+          "isPartOf": {
+            "@id": "https://masonyang-blog.github.io/#website"
+          },
+          "author": {
+            "@id": "https://masonyang-blog.github.io/#author"
+          },
+          "publisher": {
+            "@id": "https://masonyang-blog.github.io/#author"
+          },
+          "headline": "SEC 15c3-1 加密資產折價 (Haircut)",
+          "name": "SEC 15c3-1 加密資產折價",
+          "alternateName": "SEC Rule 15c3-1 Crypto Asset Haircut",
+          "termCode": "sec-rule-15c3-1-haircut",
+          "description": "SEC Rule 15c3-1 加密資產折價 (Haircut) 是美國經紀自營商計算監管淨資本時須自資產市值扣除的安全墊比例，在 Release 2026-126 提案中對合規穩定幣扣 2%、合格加密商品扣 20%、不合規離岸幣扣 100%，形成 10 倍資本效率差異。",
+          "inDefinedTermSet": {
+            "@type": "DefinedTermSet",
+            "@id": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html#glossary",
+            "name": "Mason Yang Blog 跨領域知識百科",
+            "url": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+          },
+          "datePublished": "2026-12-24",
+          "dateModified": "2026-12-24",
+          "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://masonyang-blog.github.io/knowledge/sec-rule-15c3-1-haircut.html"
+          },
+          "about": [
+            {
+              "@type": "Thing",
+              "name": "U.S. Securities and Exchange Commission",
+              "sameAs": "https://en.wikipedia.org/wiki/U.S._Securities_and_Exchange_Commission"
+            }
+          ],
+          "mentions": [
+            {
+              "@type": "Thing",
+              "name": "USD Coin",
+              "sameAs": "https://en.wikipedia.org/wiki/USD_Coin"
+            },
+            {
+              "@type": "Thing",
+              "name": "Tether",
+              "sameAs": "https://en.wikipedia.org/wiki/Tether_(cryptocurrency)"
+            },
+            {
+              "@type": "Thing",
+              "name": "Broker-dealer"
+            }
+          ],
+          "citation": [
+            {
+              "@type": "CreativeWork",
+              "name": "SEC Press Release 2026-126 / Release No. 34-107081 (File No. S7-2026-41: Rule 15c3-1, Rule 15c3-3, Proposed Rule 15c3-6)",
+              "url": "https://www.sec.gov/"
+            },
+            {
+              "@type": "CreativeWork",
+              "name": "U.S. Congress — GENIUS Act (Payment Stablecoin Federal Licensing & No-Yield Mandate)"
+            },
+            {
+              "@type": "CreativeWork",
+              "name": "FASB — ASU 2023-08: Accounting for and Disclosure of Crypto Assets"
+            }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://masonyang-blog.github.io/knowledge/sec-rule-15c3-1-haircut.html#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "SEC 15c3-1 的 2% 與 20% 折價和加密交易所的保證金折價有何本質差異？",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "交易所抵押品折價是用來防範單一客戶爆倉穿倉的即時風控參數；SEC Rule 15c3-1 淨資本折價則是美國註冊經紀自營商在資產負債表層面的法定權益資本稅，每一筆扣減額都必須由券商成本最高的普通股權益資本填補，直接決定券商能否長期持有庫存與報價競爭力。"
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "合規穩定幣 (2%) 與離岸穩定幣 (100%) 儲備結構相似，為何淨資本折價差了 50 倍？",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "核心分水嶺在於聯邦牌照資格。在 SEC Release 2026-126 與新增 Rule 15c3-6 框架下，2% 優惠折價嚴格綁定《GENIUS Act》核准發行人執照，比照 Rule 2a-7 貨幣市場基金；未獲美國聯邦等效監管認證的離岸穩定幣則維持 100% 全額扣減，在監管淨資本中帳面價值計為 $0。"
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "實務上應追蹤哪些關鍵指標來驗證 Rule 15c3-1 提案的實際衝擊？",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "應重點追蹤三項指標：第一是 60 天公眾意見徵詢期後「完全對沖現貨部位」的折價率是否由 20% 下調至 5%–8% 區間；第二是 Fed 與 OCC 核發《GENIUS Act》合格穩定幣執照的時程；第三是合規穩定幣流通量與代幣化美債 RWA 隔夜回購清算規模的同步變化。"
+              }
+            }
+          ]
+        },
+        {
+          "@type": "Person",
+          "@id": "https://masonyang-blog.github.io/#author",
+          "name": "Mason Yang",
+          "url": "https://masonyang-blog.github.io/about.html",
+          "jobTitle": "Independent Researcher",
+          "description": "專注於總體經濟、半導體產業鏈與認知神經科學的跨領域研究者。",
+          "image": {
+            "@type": "ImageObject",
+            "url": "https://masonyang-blog.github.io/logo.png"
+          },
+          "sameAs": [
+            "https://x.com/MasonYang16"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://masonyang-blog.github.io/#website",
+          "url": "https://masonyang-blog.github.io",
+          "name": "Mason Yang Blog"
+        },
+        {
+          "@type": "BreadcrumbList",
+          "@id": "https://masonyang-blog.github.io/knowledge/sec-rule-15c3-1-haircut.html#breadcrumb",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "首頁",
+              "item": "https://masonyang-blog.github.io/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "知識百科",
+              "item": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "什麼是 SEC 15c3-1 加密資產折價 (Haircut)？淨資本規則拆解",
+              "item": "https://masonyang-blog.github.io/knowledge/sec-rule-15c3-1-haircut.html"
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+
+<body class="theme-bg-body text-slate-800 dark:bg-slate-900 dark:text-slate-200"
+    data-knowledge-id="sec-rule-15c3-1-haircut"
+    data-domain="finance">
+
+    <!-- Scroll Progress Bar -->
+    <div id="scroll-progress-container" class="fixed top-0 left-0 w-full h-0.5 bg-transparent z-[60]">
+        <div id="scroll-progress-bar"
+            class="h-full bg-blue-500 w-full origin-left scale-x-0 transition-transform duration-150 ease-out"></div>
+    </div>
+
+    <!-- Header Host (Closed Shadow DOM Single Nav) -->
+    <div id="header-host"></div>
+
+    <!-- MAIN: Three-Column Layout (DOM order: Main first for AEO) -->
+    <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+            <!-- CENTER COLUMN: 8-Block Golden Flow -->
+            <div class="flex-1 min-w-0 lg:order-2">
+
+                <!-- 區塊 1：麵包屑與領域屬性列 -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <nav class="flex text-sm text-slate-500 dark:text-slate-400" aria-label="Breadcrumb">
+                        <ol class="flex items-center space-x-1.5 flex-wrap">
+                            <li><a href="../index.html"
+                                    class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors">首頁</a></li>
+                            <li><svg class="w-3.5 h-3.5 text-slate-300 dark:text-slate-600" fill="currentColor"
+                                    viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd"
+                                        d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                                        clip-rule="evenodd"></path>
+                                </svg></li>
+                            <li><a href="../apps/topic-knowledge/topic-knowledge.html"
+                                    class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors">知識百科</a></li>
+                            <li><svg class="w-3.5 h-3.5 text-slate-300 dark:text-slate-600" fill="currentColor"
+                                    viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd"
+                                        d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                                        clip-rule="evenodd"></path>
+                                </svg></li>
+                            <li class="text-slate-600 dark:text-slate-300">監管政策與加密法規</li>
+                            <li><svg class="w-3.5 h-3.5 text-slate-300 dark:text-slate-600" fill="currentColor"
+                                    viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd"
+                                        d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                                        clip-rule="evenodd"></path>
+                                </svg></li>
+                            <li aria-current="page"
+                                class="font-medium text-slate-900 dark:text-slate-100 truncate max-w-[260px]">什麼是 SEC 15c3-1 加密資產折價 (Haircut)？淨資本規則拆解</li>
+                        </ol>
+                    </nav>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="domain-pill px-2.5 py-1 rounded-full text-xs font-bold tracking-wide">
+                            監管資本 / 加密與 RWA
+                        </span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">
+                            最後更新：<time datetime="2026-12-24">2026-12-24</time>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 區塊 2-4：Hero Header Card + BLUF + YMYL -->
+                <header id="article-hero"
+                    class="theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-10 mb-6">
+                    <h1
+                        class="text-2xl sm:text-3xl xl:text-4xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight leading-tight mb-3 font-noto">
+                        SEC 15c3-1 加密資產折價 (Haircut)
+                    </h1>
+                    <p class="text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                        拆解經紀自營商淨資本折價率如何轉化為造市價差公式，重塑美債 RWA 結算與現貨 ETF 通道格局。
+                    </p>
+
+                    <!-- 區塊 3：首屏核心定義卡 (Answer-First / BLUF Box + 3 量化指標條) -->
+                    <section id="key-facts" aria-label="核心定義與量化指標快查卡"
+                        class="bluf-card rounded-2xl border p-5 sm:p-6 mb-4 shadow-sm">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h2 class="domain-accent-label text-xs font-bold uppercase tracking-widest">
+                                核心定義
+                            </h2>
+                            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">sec-rule-15c3-1-haircut</span>
+                        </div>
+                        <p class="text-sm sm:text-base text-slate-900 dark:text-slate-100 leading-relaxed font-medium mb-4">
+                            SEC Rule 15c3-1 加密資產折價 (Haircut) 是美國經紀自營商計算監管淨資本時須自資產市值扣除的安全墊比例，在 Release 2026-126 提案中對合規穩定幣扣 2%、合格加密商品扣 20%、不合規離岸幣扣 100%，形成 10 倍資本效率差異。
+                        </p>
+
+                        <!-- 3 關鍵量化錨點 -->
+                        <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">合規支付型穩定幣折價</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">2%（比照 Rule 2a-7 貨基）</dd>
+                            </div>
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">合格加密現貨商品折價</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">20%（比照現貨黃金）</dd>
+                            </div>
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">$1 億庫存年化資本成本</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">45 bps vs. 450–550 bps</dd>
+                            </div>
+                        </dl>
+                    </section>
+
+                    <!-- 區塊 4：YMYL 定位與免責提示條 -->
+                    <aside id="ymyl-scope-banner" aria-label="研究範疇與免責提示"
+                        class="ymyl-banner rounded-xl border px-4 py-2.5 text-xs leading-relaxed mt-4 mb-0 flex items-start gap-2">
+                        <span class="font-bold shrink-0">範疇聲明</span>
+                        <p class="m-0">本文為金融監管機制與經紀商資本效率研究筆記，依據 SEC Press Release 2026-126 擬議規則整理，非個別標的買賣建議或法律意見。</p>
+                    </aside>
+                </header>
+
+                <!-- Mobile < 1024px TOC -->
+                <details class="lg:hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 px-4 py-3 mb-6">
+                    <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center justify-between select-none">
+                        <span>頁面目錄</span>
+                        <span class="text-slate-400 text-[11px] font-normal">展開 / 收合</span>
+                    </summary>
+                    <div id="toc-mobile-target" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 text-sm"></div>
+                </details>
+
+                <!-- Article Body Card -->
+                <article
+                    class="article-body theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-9 prose prose-slate dark:prose-invert max-w-none prose-base sm:prose-lg leading-relaxed prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-5 prose-h3:text-lg prose-h3:mt-7 prose-h3:mb-3 prose-a:text-blue-600 dark:prose-a:text-blue-400">
+
+                    <!-- 區塊 5：核心機制拆解與結構化對照表 -->
+                    <section class="mb-10">
+                        <h2 id="mechanism" class="not-prose indicator-h2">
+                            <span class="number-circle">1</span>
+                            <span class="title-main">SEC 15c3-1 折價如何運作？底層因果鏈與四級分類</span>
+                        </h2>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-6 mb-3">
+                            從 SPBD 孤島到單一實體架構：資本扣減如何傳導至報價價差？
+                        </h3>
+                        <p>過去五年，SEC 要求欲託管數位資產證券的券商申請禁止經營傳統業務的「特殊目的經紀自營商（SPBD）」，導致全美僅 3 家機構採用。SEC 於 2026 年 12 月 8 日發布 Press Release 2026-126（Release No. 34-107081），同步修訂 Rule 15c3-1（淨資本規則）、Rule 15c3-3（代幣化證券託管）並新增 Rule 15c3-6（非證券加密資產保護專道），允許一級註冊券商在單一法律實體內同時承載股、債、幣。淨資本折價透過三步因果鏈重塑機構行為：</p>
+                        <ol>
+                            <li><strong>步驟一（權益資本扣除）</strong>：資產計入監管淨資本時須先乘以 <code>(1 − H)</code>，被扣除的折價額（Haircut）無法支撐融資融券或承銷，必須由券商內部成本最高的普通股權益資本填補。</li>
+                            <li><strong>步驟二（緩衝乘數放大）</strong>：為避免觸及 FINRA Rule 4120 或 SEC Rule 17a-11 的早期預警紅線，一級券商實務上維持法定需求 1.5 倍的內部資本緩衝（$B = 1.5$），並對自營交易帳簿要求約 15% 稅前目標股本回報率（$\text{ROE}_{\text{target}} = 15\%$）。</li>
+                            <li><strong>步驟三（買賣價差補償門檻）</strong>：將折價率代入經紀商造市庫存資本回報公式，單純覆蓋監管資本與避險成本的最低買賣價差補償（$S_{\min}$，單位：bps）為：</li>
+                        </ol>
+
+                        <div class="my-6 overflow-x-auto text-center font-mono text-base dark:text-slate-200">
+                            $$S_{\min} = \frac{(H \times B \times \text{ROE}_{\text{target}}) + C_{\text{hedge}}}{T} \times 10{,}000$$
+                        </div>
+
+                        <p>其中 $H$ 為 Rule 15c3-1 淨資本折價率，$C_{\text{hedge}}$ 為年化避險與期貨保證金資金拖累（合規穩定幣為 0；搭配 CME 期貨對沖並繳交 30% <a class="knowledge-link" data-knowledge-id="sec-treasury-clearing" href="../knowledge/sec-treasury-clearing.html" title="什麼是 SEC 美債強制清算？中央清算對手方與保證金衝擊">初始保證金</a>之現貨 BTC 部位假設為 100 bps，即 0.010），$T$ 為庫存年周轉率。在高周轉（$T = 100\times/\text{yr}$）情境下，$1 億美元庫存中合規 USDC 僅需 0.45 bps 價差即可達標，而搭配 CME 對沖的 BTC 現貨則需預埋 5.50 bps（$T = 30\times/\text{yr}$ 時達 18.33 bps），直接決定傳統券商將現貨風險外包至 ETF 通道的結構選擇。</p>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-8 mb-3">
+                            四大類鏈上資產的折價率與保障邊界如何對照？
+                        </h3>
+                        <div class="not-prose overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mt-6">
+                            <table class="w-full min-w-[600px] text-left border-collapse theme-bg-card dark:bg-slate-800 text-sm">
+                                <thead class="bg-slate-50 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-700 text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                                    <tr>
+                                        <th class="py-3.5 px-4 font-bold">資產分類</th>
+                                        <th class="py-3.5 px-4 font-bold">適用規則與破產保障</th>
+                                        <th class="py-3.5 px-4 font-bold">淨資本折價率 (Haircut)</th>
+                                        <th class="py-3.5 px-4 font-bold">核心合規門檻與資本影響</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">傳統與代幣化證券（鏈上美債、代幣化股票）</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">修訂版 Rule 15c3-3（享 SIPC / SIPA）</td>
+                                        <td class="py-3.5 px-4 font-mono font-semibold text-slate-900 dark:text-slate-100">短端美債 0%–2%；藍籌股 15%</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">發行人直接上鏈自動繼承底層待遇；第三方封裝須個案舉證流動性。</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">合規支付型穩定幣（符合《<a class="knowledge-link" data-knowledge-id="genius-act" href="../knowledge/genius-act.html" title="美國《天才法案》(GENIUS Act)：數字資產聯邦監管、穩定幣架構與美債市場影響全解析">GENIUS Act</a>》之 USDC）</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">新增 Rule 15c3-6（準備金隔離 + UCC Article 8，無 SIPA）</td>
+                                        <td class="py-3.5 px-4 font-mono font-bold text-blue-700 dark:text-blue-400">2%</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">全面拉平 Rule 2a-7 貨基待遇，成為<a class="knowledge-link" data-knowledge-id="tokenized-treasuries" href="../knowledge/tokenized-treasuries.html" title="什麼是代幣化美債與鏈上無風險利率？RWA 結算架構、合規 SPV 與流動性溢價">代幣化美債</a> 24/7 結算現金腿。</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">合格非證券加密商品（BTC、ETH 等現貨）</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">新增 Rule 15c3-6（獨立佔有控制與隔離，無 SIPA）</td>
+                                        <td class="py-3.5 px-4 font-mono font-bold text-amber-700 dark:text-amber-400">20%</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">比照現貨黃金權重，須於至少 3 家受規管平台掛牌並即時公開報價。</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">不合規離岸穩定幣與長尾代幣（如未認證 USDT）</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">缺乏美國聯邦等效認證</td>
+                                        <td class="py-3.5 px-4 font-mono font-bold text-rose-700 dark:text-rose-400">100%</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">淨資本計價為 $0，等同禁止註冊券商動用自有權益資本持有庫存。</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- 區塊 6：實戰與決策意義 -->
+                    <section class="mb-10">
+                        <h2 id="why-it-matters" class="not-prose indicator-h2">
+                            <span class="number-circle">2</span>
+                            <span class="title-main">實戰中如何提早觀測與做出決策應對？</span>
+                        </h2>
+                        <div class="not-prose grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    如何從監管與流動性數據提早觀測？
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    鎖定三個領先信號：一是 60 天公眾意見徵詢期（2027 年 2–3 月攻防）中，華爾街機構是否說服 SEC 將完全對沖的現貨 BTC 折價由 20% 降至 5%–8%（若降至 6%，$1 億庫存年化總成本由 550 bps 驟降至 235 bps）；二是 Fed 與 OCC 首批《GENIUS Act》合格穩定幣執照核發進度；三是合規 <a class="knowledge-link" data-knowledge-id="genius-stablecoin-demand" href="../knowledge/genius-stablecoin-demand.html" title="什麼是 GENIUS 穩定幣融資？數位美元買短債飛輪機制">穩定幣儲備</a>與代幣化美債 RWA 的隔夜三方回購規模。
+                                </p>
+                            </div>
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    這對資產配置與中介估值有什麼實質影響？
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    傳統銀行受制巴塞爾協定 III 的 SLR 與 <a class="knowledge-link" data-knowledge-id="liquidity-coverage-ratio" href="../knowledge/liquidity-coverage-ratio.html" title="Liquidity Coverage Ratio (LCR)：核心定義、巴塞爾協議與金融體系防禦擠兌全解析">LCR</a> 約束難以擴表承接短期美債，2% 折價打通合規穩定幣作為鏈上交割現金腿，形成對沖降息利差壓縮的「以量補價」飛輪。反之，20% 折價疊加 FASB ASU 2023-08 公允價值損益規定，加速企業財庫囤幣退潮，將機構現貨加密配置收斂至現貨 ETF 與衍生品清算樞紐。
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="not-prose overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mt-6">
+                            <table class="w-full min-w-[540px] text-left border-collapse theme-bg-card dark:bg-slate-800 text-sm">
+                                <thead class="bg-slate-50 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-700 text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                                    <tr>
+                                        <th class="py-3 px-4 font-bold">$100M 造市庫存情境（1.5x 緩衝、15% 目標 ROE）</th>
+                                        <th class="py-3 px-4 font-bold">情境 A：合規 USDC (2%)</th>
+                                        <th class="py-3 px-4 font-bold">情境 B：BTC 裸倉 (20%)</th>
+                                        <th class="py-3 px-4 font-bold">情境 C：BTC+CME 對沖 (20%)</th>
+                                        <th class="py-3 px-4 font-bold">反證情境 D：對沖降至 6%</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 dark:divide-slate-700 font-mono text-xs sm:text-sm">
+                                    <tr>
+                                        <td class="py-3 px-4 font-sans font-semibold text-slate-900 dark:text-slate-100">法定淨資本扣減額</td>
+                                        <td class="py-3 px-4">$2.0M</td>
+                                        <td class="py-3 px-4">$20.0M</td>
+                                        <td class="py-3 px-4">$20.0M</td>
+                                        <td class="py-3 px-4">$6.0M</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-3 px-4 font-sans font-semibold text-slate-900 dark:text-slate-100">內部緩衝佔用權益資本</td>
+                                        <td class="py-3 px-4">$3.0M</td>
+                                        <td class="py-3 px-4">$30.0M</td>
+                                        <td class="py-3 px-4">$30.0M + CME 保證金</td>
+                                        <td class="py-3 px-4">$9.0M + CME 保證金</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-3 px-4 font-sans font-semibold text-slate-900 dark:text-slate-100">年化資本成本率</td>
+                                        <td class="py-3 px-4 font-bold text-blue-700 dark:text-blue-400">45 bps/yr</td>
+                                        <td class="py-3 px-4">450 bps/yr</td>
+                                        <td class="py-3 px-4">550 bps/yr</td>
+                                        <td class="py-3 px-4">235 bps/yr</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-3 px-4 font-sans font-semibold text-slate-900 dark:text-slate-100">高周轉價差補償 (T = 100x/yr)</td>
+                                        <td class="py-3 px-4">0.45 bps</td>
+                                        <td class="py-3 px-4">4.50 bps</td>
+                                        <td class="py-3 px-4">5.50 bps</td>
+                                        <td class="py-3 px-4">2.35 bps</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-3 px-4 font-sans font-semibold text-slate-900 dark:text-slate-100">中低周轉價差補償 (T = 30x/yr)</td>
+                                        <td class="py-3 px-4">1.50 bps</td>
+                                        <td class="py-3 px-4">15.00 bps</td>
+                                        <td class="py-3 px-4">18.33 bps</td>
+                                        <td class="py-3 px-4">7.83 bps</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- 常見誤區與紅隊檢核 (與 <head> FAQPage JSON-LD 100% 同步) -->
+                    <section id="faq-section" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80"
+                        aria-labelledby="faq-section-heading">
+                        <h2 id="faq-section-heading" class="indicator-h2 mb-4">
+                            <span class="number-circle">3</span>
+                            <span class="title-main">常見誤區與紅隊檢核</span>
+                        </h2>
+                        <div class="space-y-3">
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors" open>
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">SEC 15c3-1 的 2% 與 20% 折價和加密交易所的保證金折價有何本質差異？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">交易所抵押品折價是用來防範單一客戶爆倉穿倉的即時風控參數；SEC Rule 15c3-1 淨資本折價則是美國註冊經紀自營商在資產負債表層面的法定權益資本稅，每一筆扣減額都必須由券商成本最高的普通股權益資本填補，直接決定券商能否長期持有庫存與報價競爭力。</div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors">
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">合規穩定幣 (2%) 與離岸穩定幣 (100%) 儲備結構相似，為何淨資本折價差了 50 倍？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">核心分水嶺在於聯邦牌照資格。在 SEC Release 2026-126 與新增 Rule 15c3-6 框架下，2% 優惠折價嚴格綁定《GENIUS Act》核准發行人執照，比照 Rule 2a-7 貨幣市場基金；未獲美國聯邦等效監管認證的離岸穩定幣則維持 100% 全額扣減，在監管淨資本中帳面價值計為 $0。</div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors">
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">實務上應追蹤哪些關鍵指標來驗證 Rule 15c3-1 提案的實際衝擊？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">應重點追蹤三項指標：第一是 60 天公眾意見徵詢期後「完全對沖現貨部位」的折價率是否由 20% 下調至 5%–8% 區間；第二是 Fed 與 OCC 核發《GENIUS Act》合格穩定幣執照的時程；第三是合規穩定幣流通量與代幣化美債 RWA 隔夜回購清算規模的同步變化。</div>
+                            </details>
+                        </div>
+                    </section>
+
+                    <!-- 區塊 7：站內知識圖譜與深度閱讀橋樑 -->
+                    <section id="hub-spoke-links" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="hub-spoke-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            站內深度研報與關聯詞條
+                        </h2>
+
+                        <div class="grid grid-cols-1 gap-3 mb-5">
+                            <a href="../news/20261213-sec-rule-15c3-1-haircut-rwa.html"
+                                class="block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+                                    深度研報延伸
+                                </span>
+                                <span class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 block">
+                                    [SEC] 穩定幣 2% 與加密 20% 折價 × RWA 資本重估 →
+                                </span>
+                            </a>
+                            <a href="../news/20260905-clarity-act-rwa-investment-research.html"
+                                class="block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+                                    連動專題
+                                </span>
+                                <span class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 block">
+                                    CLARITY Act 與美債 RWA 鏈上資本重構 →
+                                </span>
+                            </a>
+                        </div>
+
+                        <div class="mb-5">
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                                關聯知識詞條
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <a href="../knowledge/genius-act.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    GENIUS Act 聯邦穩定幣法案
+                                </a>
+                                <a href="../knowledge/genius-stablecoin-demand.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    GENIUS 穩定幣融資
+                                </a>
+                                <a href="../knowledge/tokenized-treasuries.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    代幣化美債與鏈上無風險利率
+                                </a>
+                                <a href="../knowledge/sec-treasury-clearing.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    SEC 美債強制中央清算
+                                </a>
+                                <a href="../knowledge/liquidity-coverage-ratio.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    流動性覆蓋率 (LCR)
+                                </a>
+                                <a href="../apps/topic-knowledge/topic-knowledge.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold domain-accent-label hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    返回知識百科總覽 →
+                                </a>
+                            </div>
+                        </div>
+
+                        <div id="related-articles-container" class="lg:hidden mt-4"></div>
+                    </section>
+
+                    <!-- 區塊 8：權威文獻出處與作者 E-E-A-T 卡 -->
+                    <section id="citations-author" class="not-prose pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="citations-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            權威文獻出處與作者資訊
+                        </h2>
+
+                        <div class="mb-6">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                                參考文獻與一手資料來源
+                            </h3>
+                            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                                <li>
+                                    U.S. Securities and Exchange Commission (SEC) —
+                                    <a href="https://www.sec.gov/" target="_blank" rel="noopener noreferrer"
+                                        class="text-blue-600 dark:text-blue-400 hover:underline">
+                                        Press Release 2026-126 / Release No. 34-107081 (File No. S7-2026-41: Rule 15c3-1, Rule 15c3-3, Proposed Rule 15c3-6)
+                                    </a>
+                                </li>
+                                <li>
+                                    U.S. Congress — GENIUS Act（支付型穩定幣聯邦發行人監管與禁止零售派息規範）與 CLARITY Act（數位資產監管管轄權劃分法案）
+                                </li>
+                                <li>
+                                    Financial Accounting Standards Board (FASB) — ASU 2023-08: Accounting for and Disclosure of Crypto Assets（加密資產公允價值會計準則）
+                                </li>
+                                <li>
+                                    GameStop Corp. — SEC Form 10-Q (FY2026 Q3，截至 2026-10-31 數位資產處分與備兌買權交割揭露)
+                                </li>
+                            </ol>
+                        </div>
+
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <p class="text-sm font-bold text-slate-900 dark:text-slate-100 m-0">
+                                    作者：<a href="../about.html" class="hover:underline">Mason Yang</a>
+                                </p>
+                                <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 mb-0">
+                                    專注於總體經濟、AI 半導體供應鏈與高壓工作者認知科學研究。
+                                </p>
+                            </div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                                <span>修訂紀錄：</span><time datetime="2026-12-24">2026-12-24</time>
+                            </div>
+                        </div>
+                    </section>
+
+                </article>
+            </div>
+
+            <!-- LEFT STICKY SIDEBAR: Desktop TOC -->
+            <aside class="hidden lg:block w-56 xl:w-60 shrink-0 lg:order-1">
+                <div class="toc-sidebar sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+                    <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 px-1">
+                        目錄導覽
+                    </p>
+                    <div id="toc-desktop-host" class="text-sm"></div>
+                    <button id="back-to-top-sidebar"
+                        class="mt-8 hidden w-full text-left text-xs text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors px-1 py-1 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+                        </svg>
+                        回到頂部
+                    </button>
+                </div>
+            </aside>
+
+            <!-- RIGHT STICKY SIDEBAR -->
+            <aside class="hidden lg:block w-72 xl:w-80 shrink-0 lg:order-3">
+                <div class="sticky top-24 space-y-5">
+
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+                            <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                                實體資訊卡
+                            </p>
+                        </div>
+                        <dl class="divide-y divide-slate-100 dark:divide-slate-700 text-xs">
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">領域標籤</dt>
+                                <dd class="font-medium text-slate-800 dark:text-slate-200">監管資本 / RWA</dd>
+                            </div>
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">折價階梯</dt>
+                                <dd class="font-mono font-medium text-slate-800 dark:text-slate-200">2% / 20% / 100%</dd>
+                            </div>
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">核心提案</dt>
+                                <dd class="font-mono font-medium text-slate-800 dark:text-slate-200">SEC 2026-126</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-4 space-y-3">
+                        <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                            閱讀母文 CTA
+                        </p>
+                        <a href="../news/20261213-sec-rule-15c3-1-haircut-rwa.html"
+                            class="block w-full text-center px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors">
+                            前往深度研報母文 →
+                        </a>
+                        <div class="flex flex-col gap-1.5 pt-2 text-xs">
+                            <a href="../project/circle.html" class="text-blue-600 dark:text-blue-400 hover:underline">Circle (CRCL) 深度研報 →</a>
+                            <a href="../project/coinbase.html" class="text-blue-600 dark:text-blue-400 hover:underline">Coinbase (COIN) 深度研報 →</a>
+                        </div>
+                        <div id="related-knowledge-sidebar-host" class="pt-2 border-t border-slate-100 dark:border-slate-700"></div>
+                    </div>
+
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer Host (Closed Shadow DOM) -->
+    <div id="footer-host"></div>
+
+    <!-- Back to Top Button -->
+    <button id="back-to-top"
+        class="fixed bottom-8 right-8 z-50 bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-full shadow-lg transition-all duration-300 translate-y-20 opacity-0 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+        aria-label="回到頂部">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+        </svg>
+    </button>
+
+    <!-- Scripts (Zero-Build Relative Paths) -->
+    <script src="../assets/js/core/core-header.js"></script>
+    <script src="../assets/js/core/core-footer.js"></script>
+    <script src="../assets/js/core/core-taxonomy.js"></script>
+    <script src="../assets/js/data/core-articles-data.js"></script>
+    <script src="../assets/js/data/core-articles-repository.js"></script>
+    <script src="../assets/js/data/app-knowledge-data.js"></script>
+    <script src="../assets/js/ui/ui-toc-responsive.js"></script>
+    <script src="../assets/js/ui/ui-toc-desktop.js"></script>
+    <script src="../assets/js/widgets/algo-article-recommender.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles-styles.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles.js"></script>
+    <script src="../assets/js/components/smart-math-renderer.js"></script>
+    <script src="../assets/js/widgets/widget-knowledge-tooltip.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            new HeaderComponent().setHomeUrl('../index.html').init();
+            new FooterComponent().init();
+
+            if (typeof ArticleTOC !== 'undefined') { new ArticleTOC().init(); }
+            if (window.ResponsiveTocComponent) { new ResponsiveTocComponent().init(); }
+
+            const progressBar = document.getElementById('scroll-progress-bar');
+            const bttBtn = document.getElementById('back-to-top');
+            const bttSidebarBtn = document.getElementById('back-to-top-sidebar');
+
+            let _scrollRafPending = false;
+            window.addEventListener('scroll', () => {
+                if (_scrollRafPending) return;
+                _scrollRafPending = true;
+                window.requestAnimationFrame(() => {
+                    _scrollRafPending = false;
+                    const winScroll = document.documentElement.scrollTop;
+                    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    if (progressBar) {
+                        progressBar.style.transform = `scaleX(${height > 0 ? Math.min(1, Math.max(0, winScroll / height)) : 0})`;
+                    }
+                    const isScrolled = winScroll > 500;
+                    if (bttBtn) {
+                        bttBtn.classList.toggle('translate-y-20', !isScrolled);
+                        bttBtn.classList.toggle('opacity-0', !isScrolled);
+                        bttBtn.classList.toggle('translate-y-0', isScrolled);
+                        bttBtn.classList.toggle('opacity-100', isScrolled);
+                    }
+                    if (bttSidebarBtn) {
+                        bttSidebarBtn.classList.toggle('hidden', !isScrolled);
+                    }
+                });
+            }, { passive: true });
+
+            [bttBtn, bttSidebarBtn].forEach(btn => {
+                if (btn) btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+            });
+
+            const knowledgeId = document.body.dataset.knowledgeId;
+            if (knowledgeId && window.RelatedArticlesComponent) {
+                const repo = window.CoreKnowledgeRepository;
+                const item = repo ? repo.getById(knowledgeId) : null;
+                const entityName = item ? item.title : '';
+
+                if (entityName) {
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-knowledge-sidebar-host')
+                        .setEntityName(entityName)
+                        .setLayout('list')
+                        .setLimit(5)
+                        .setShowHeader(false)
+                        .init();
+
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-articles-container')
+                        .setEntityName(entityName)
+                        .setLayout('grid')
+                        .setLimit(3)
+                        .setShowHeader(true)
+                        .init();
+                }
+            }
+        });
+    </script>
+
+</body>
+
+</html>

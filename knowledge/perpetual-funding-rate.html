@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script>
+        if (window.location.hostname === "masonyang-blog.github.io") {
+            const gtagScript = document.createElement("script");
+            gtagScript.async = true;
+            gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-4RKTYWVLXN";
+            document.head.appendChild(gtagScript);
+
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            gtag("js", new Date());
+            gtag("config", "G-4RKTYWVLXN");
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/brand/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/brand/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+    <title>什麼是永續合約資金費率 (Funding Rate)？套利機制與擁擠度解讀</title>
+    <meta property="og:title" content="什麼是永續合約資金費率 (Funding Rate)？套利機制與擁擠度解讀" />
+    <meta property="og:description" content="永續合約資金費率 (Perpetual Funding Rate) 是無到期日期貨用來錨定現貨價格的多空週期性現金流交換機制；拆解溢價指數與基準利率公式、Delta 中性費率套利結構及極端費率反轉風險。" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://masonyang-blog.github.io/knowledge/perpetual-funding-rate.html" />
+    <meta name="twitter:title" content="什麼是永續合約資金費率 (Funding Rate)？套利機制與擁擠度解讀" />
+    <meta name="description"
+        content="永續合約資金費率 (Perpetual Funding Rate) 是無到期日期貨用來錨定現貨價格的多空週期性現金流交換機制；拆解溢價指數與基準利率公式、Delta 中性費率套利結構及極端費率反轉風險。">
+    <meta name="keywords" content="資金費率, Funding Rate, 永續合約, Perpetual Futures, Delta 中性套利, 現金交割套利, 基差, 擁擠度指標, 知識百科">
+    <meta name="category" content="knowledge">
+    <meta name="topic" content="topic-crypto-web3">
+    <meta name="tags" content="microstructure, web3, futures, funding-rate, arbitrage">
+    <link rel="canonical" href="https://masonyang-blog.github.io/knowledge/perpetual-funding-rate.html">
+
+    <!-- Theme Core (Must be first to prevent FOUC) -->
+    <script src="../assets/js/core/core-theme.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#15202e' }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+
+    <!-- Custom Styles (Zero-Build Relative Paths) -->
+    <link rel="stylesheet" href="../assets/css/custom-tokens.css">
+    <link rel="stylesheet" href="../assets/css/custom-typography.css">
+    <link rel="stylesheet" href="../assets/css/custom-layout.css">
+    <link rel="stylesheet" href="../assets/css/custom-components.css">
+    <link rel="stylesheet" href="../assets/css/custom-article.css">
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        html { scroll-behavior: smooth; }
+        h2[id], h3[id], section[id] { scroll-margin-top: 6rem; }
+        .toc-sidebar::-webkit-scrollbar { width: 4px; }
+        .toc-sidebar::-webkit-scrollbar-track { background: transparent; }
+        .toc-sidebar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 2px; }
+        body[data-domain="finance"] {
+            --domain-badge-bg: #dbeafe;
+            --domain-badge-fg: #1d4ed8;
+            --domain-card-bg: rgba(239, 246, 255, 0.7);
+            --domain-card-border: rgba(147, 197, 253, 0.85);
+            --domain-accent-text: #1d4ed8;
+            --domain-ymyl-bg: #f8fafc;
+            --domain-ymyl-border: #e2e8f0;
+            --domain-ymyl-fg: #475569;
+        }
+        html.dark body[data-domain="finance"] {
+            --domain-badge-bg: rgba(30, 58, 138, 0.45);
+            --domain-badge-fg: #93c5fd;
+            --domain-card-bg: rgba(15, 23, 42, 0.7);
+            --domain-card-border: rgba(30, 64, 175, 0.65);
+            --domain-accent-text: #60a5fa;
+            --domain-ymyl-bg: rgba(15, 23, 42, 0.55);
+            --domain-ymyl-border: #334155;
+            --domain-ymyl-fg: #94a3b8;
+        }
+        .domain-pill { background-color: var(--domain-badge-bg); color: var(--domain-badge-fg); }
+        .bluf-card { background-color: var(--domain-card-bg); border-color: var(--domain-card-border); }
+        .domain-accent-label { color: var(--domain-accent-text); }
+        .ymyl-banner { background-color: var(--domain-ymyl-bg); border-color: var(--domain-ymyl-border); color: var(--domain-ymyl-fg); }
+    </style>
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "TechArticle",
+        "DefinedTerm"
+      ],
+      "@id": "https://masonyang-blog.github.io/knowledge/perpetual-funding-rate.html#article",
+      "isPartOf": {
+        "@id": "https://masonyang-blog.github.io/#website"
+      },
+      "author": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "publisher": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "headline": "永續合約資金費率 (Perpetual Funding Rate)",
+      "name": "永續合約資金費率",
+      "alternateName": "Perpetual Swap Funding Rate",
+      "termCode": "perpetual-funding-rate",
+      "description": "無到期日之永續期貨合約透過定期在多空雙方之間交換資金費率，迫使衍生品標記價格收斂至現貨指數價格的微結構定價錨定機制。",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html#glossary",
+        "name": "Mason Yang Blog 跨領域知識百科",
+        "url": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+      },
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://masonyang-blog.github.io/knowledge/perpetual-funding-rate.html"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Perpetual futures",
+          "sameAs": "https://en.wikipedia.org/wiki/Perpetual_futures"
+        },
+        {
+          "@type": "Thing",
+          "name": "Delta neutral",
+          "sameAs": "https://en.wikipedia.org/wiki/Delta_neutral"
+        }
+      ],
+      "citation": [
+        {
+          "@type": "Article",
+          "name": "[BTC] Delta 中性 14.4% × 共整合配對與費率套利",
+          "url": "https://masonyang-blog.github.io/news/20260530-btc-hedge-strategy.html"
+        },
+        {
+          "@type": "WebPage",
+          "name": "Perpetual futures — Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Perpetual_futures"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://masonyang-blog.github.io/knowledge/perpetual-funding-rate.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "資金費率為什麼能取代到期日，讓永續合約貼近現貨價格？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "傳統期貨靠到期交割強制收斂基差，而永續合約沒有到期日。當合約價格長期高於現貨時，正資金費率要求多頭定期支付現金給空頭，提高做多持有成本並吸引套利者「買現貨、空永續」壓回溢價；反之負費率則由空頭付費給多頭。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Delta 中性資金費率套利真的是「無風險」收益嗎？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不是。雖然現貨多單與 1 倍永續空單對沖了價格方向曝險，但仍承擔三大核心風險：負費率反轉吞噬報酬、極端插針導致空頭保證金強平或自動減倉 (ADL)，以及交易所託管對手方與穩定幣脫鉤風險。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "資金費率基準值 0.01%（每 8 小時）對應多少年化成本？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "若每 8 小時結算一次（每日 3 次、每年 1,095 次），單期 0.01% 的固定基準費率約等於 10.95% 的名目年化率。實戰評估市場槓桿擁擠度時，應觀察以未平倉量加權之資金費率 (OI-Weighted Funding Rate) 是否顯著偏離此基準。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://masonyang-blog.github.io/#author",
+      "name": "Mason Yang",
+      "url": "https://masonyang-blog.github.io/about.html",
+      "jobTitle": "Independent Researcher",
+      "description": "專注於總體經濟、半導體產業鏈與認知神經科學的跨領域研究者。",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://masonyang-blog.github.io/logo.png"
+      },
+      "sameAs": [
+        "https://x.com/MasonYang16"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://masonyang-blog.github.io/#website",
+      "url": "https://masonyang-blog.github.io",
+      "name": "Mason Yang Blog"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://masonyang-blog.github.io/knowledge/perpetual-funding-rate.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首頁",
+          "item": "https://masonyang-blog.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "知識百科",
+          "item": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "永續合約資金費率 (Perpetual Funding Rate)",
+          "item": "https://masonyang-blog.github.io/knowledge/perpetual-funding-rate.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+
+<body class="theme-bg-body text-slate-800 dark:bg-slate-900 dark:text-slate-200"
+    data-knowledge-id="perpetual-funding-rate"
+    data-domain="finance">
+
+    <!-- Scroll Progress Bar -->
+    <div id="scroll-progress-container" class="fixed top-0 left-0 w-full h-0.5 bg-transparent z-[60]">
+        <div id="scroll-progress-bar"
+            class="h-full bg-blue-500 w-full origin-left scale-x-0 transition-transform duration-150 ease-out"></div>
+    </div>
+
+    <!-- Header Host -->
+    <div id="header-host"></div>
+
+    <!-- MAIN -->
+    <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+            <!-- CENTER COLUMN -->
+            <div class="flex-1 min-w-0 lg:order-2">
+
+                <!-- Breadcrumb -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <nav aria-label="Breadcrumb" class="flex text-sm text-slate-500 dark:text-slate-400 mb-6">
+<ol class="flex items-center space-x-1.5 flex-wrap">
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../index.html">首頁</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../apps/topic-knowledge/topic-knowledge.html">知識百科</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li aria-current="page" class="font-medium text-slate-900 dark:text-slate-100 truncate max-w-[180px]">永續合約資金費率 (Perpetual Funding Rate)</li>
+</ol>
+</nav>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="domain-pill px-2.5 py-1 rounded-full text-xs font-bold tracking-wide">
+                            市場微結構 / 衍生品定價
+                        </span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">
+                            最後更新：<time datetime="2026-12-22">2026-12-22</time>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Hero + BLUF + YMYL -->
+                <header id="article-hero"
+                    class="theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-10 mb-6">
+                    <h1 class="text-2xl sm:text-3xl xl:text-4xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight leading-tight mb-3 font-noto">
+                        永續合約資金費率 (Perpetual Funding Rate)
+                    </h1>
+                    <p class="text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                        解構加密貨幣市場最重要的槓桿溫度計：無到期日期貨如何靠週期性現金流轉移錨定現貨價格，並驅動 Delta 中性套利策略。
+                    </p>
+
+                    <section id="key-facts" aria-label="核心定義與量化指標快查卡"
+                        class="bluf-card rounded-2xl border p-5 sm:p-6 mb-4 shadow-sm">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h2 class="domain-accent-label text-xs font-bold uppercase tracking-widest">
+ 核心定義
+ </h2>
+                            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">perpetual-funding-rate</span>
+                        </div>
+                        <p class="text-sm sm:text-base text-slate-900 dark:text-slate-100 leading-relaxed font-medium mb-4">
+                            資金費率（Funding Rate）是永續期貨合約（Perpetual Futures）為取代傳統到期交割日而設計的點對點定期結算費用（主流交易所多為每 8 小時一次）。費率為正代表合約溢價、多頭支付空頭；費率為負代表合約折價、空頭支付多頭。它同時具備「價格錨定器」、「槓桿擁擠度指標」與「期現套利收益來源」三重核心功能。
+                        </p>
+
+                        <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">主流結算週期</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">每 8 小時 (每日 3 次)</dd>
+                            </div>
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">中性基準利率</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">0.01% / 8h (≈10.95%/yr)</dd>
+                            </div>
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">市場中立基金基準</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">站內實證 ≈ 14.4% 年化</dd>
+                            </div>
+                        </dl>
+                    </section>
+
+                    <aside id="ymyl-scope-banner" aria-label="研究範疇與免責提示"
+                        class="ymyl-banner rounded-xl border px-4 py-2.5 text-xs leading-relaxed mt-4 mb-0 flex items-start gap-2">
+                        <span class="font-bold shrink-0">[範疇聲明]</span>
+                        <p class="m-0">本文為衍生品市場微結構與套利機制說明，供量化研究參考，不構成任何槓桿合約交易或資金配置建議。</p>
+                    </aside>
+                </header>
+
+                <!-- Mobile TOC -->
+                <details class="lg:hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 px-4 py-3 mb-6">
+                    <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center justify-between select-none">
+                        <span>頁面目錄</span>
+                        <span class="text-slate-400 text-[11px] font-normal">展開 / 收合</span>
+                    </summary>
+                    <div id="toc-mobile-target" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 text-sm"></div>
+                </details>
+
+                <!-- Article Body -->
+                <article
+                    class="article-body theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-9 prose prose-slate dark:prose-invert max-w-none prose-base sm:prose-lg leading-relaxed prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-5 prose-h3:text-lg prose-h3:mt-7 prose-h3:mb-3 prose-a:text-blue-600 dark:prose-a:text-blue-400">
+
+                    <!-- Section 1 -->
+                    <section class="mb-10">
+                        <h2 id="mechanism" class="not-prose indicator-h2">
+                            <span class="number-circle">1</span>
+                            <span class="title-main">資金費率定價公式與期現錨定機制</span>
+                        </h2>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-6 mb-3">
+                            溢價指數與基準利率如何交互作用？
+                        </h3>
+                        <p>
+                            永續合約沒有交割日，功能上類似連續自動展期的 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="oil-backwardation-contango" href="../knowledge/oil-backwardation-contango.html" title="期貨正逆價差">傳統期貨正逆價差結構</a>。為了防止合約價格無限偏離現貨指數，交易所會每隔固定週期依據「溢價指數 (Premium Index)」與「固定利率 (Interest Rate)」計算並直接從帳戶保證金撥轉資金費。
+                        </p>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-7 mb-3">
+                            核心量化公式：資金費率與年化計算
+                        </h3>
+                        <p><strong>1. 主流交易所標準資金費率公式</strong></p>
+                        <div class="overflow-x-auto my-4">
+                            $$F = P + \operatorname{clamp}(I - P,\; -0.05\%,\; +0.05\%)$$
+                        </div>
+                        <p>
+                            其中 $P$ 為合約相對現貨的溢價指數，$I$ 為固定利率（通常為每 8 小時 0.01%）。當溢價落在 -0.04% 至 +0.06% 的窄帶內時，$\operatorname{clamp}$ 機制會將資金費率穩定釘住於 0.01%。
+                        </p>
+
+                        <p><strong>2. 單期結算費用計算</strong></p>
+                        <div class="overflow-x-auto my-4">
+                            $$\text{Funding Payment} = \text{Position Notional Value} \times F$$
+                        </div>
+                        <p>
+                            須留意費率乘數是針對<strong>名目持倉價值</strong>（含槓桿放大後總部位），而非帳戶本金。若開 10 倍槓桿且單期費率達 0.1%，一天 3 次結算便會侵蝕保證金本金的 3%。
+                        </p>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-8 mb-3">
+                            三種資金費率市場體制對照矩陣
+                        </h3>
+                        <div class="not-prose overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mt-5">
+                            <table class="w-full min-w-[560px] text-left border-collapse theme-bg-card dark:bg-slate-800 text-sm">
+                                <thead class="bg-slate-50 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-700 text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                                    <tr>
+                                        <th class="py-3.5 px-4 font-bold">費率狀態 (8h)</th>
+                                        <th class="py-3.5 px-4 font-bold">多空資金流向</th>
+                                        <th class="py-3.5 px-4 font-bold">微結構訊號解讀</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">極高正費率 (&gt; 0.05%)</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">多頭支付高額利息予空頭</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">槓桿多頭極度擁擠，期現套利湧入，小心多殺多回檔</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">中性基準 (~ 0.01%)</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">輕微正基差平穩結算</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">籌碼結構健康，現貨與衍生品定價平衡</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">深度負費率 (&lt; -0.02%)</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">空頭支付利息予多頭</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">市場恐慌殺跌或過度放空，易蘊釀軋空反彈燃料</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-8 mb-3">
+                            Delta 中性套利與費率負反轉傳導圖
+                        </h3>
+                        <figure class="not-prose my-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900/60 p-4 overflow-x-auto">
+                            <svg viewBox="0 0 760 190" class="w-full min-w-[600px] h-auto text-slate-800 dark:text-slate-200" role="img" aria-label="永續合約資金費率錨定與套利傳導圖">
+                                <defs>
+                                    <marker id="arrow-fund" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb" />
+                                    </marker>
+                                </defs>
+                                <rect x="15" y="25" width="185" height="54" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#64748b" stroke-width="1.5" />
+                                <text x="107" y="56" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">永續合約溢價擴大</text>
+
+                                <rect x="15" y="110" width="185" height="54" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#64748b" stroke-width="1.5" />
+                                <text x="107" y="141" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">正資金費率飆升</text>
+
+                                <rect x="280" y="60" width="190" height="70" rx="12" fill="#dbeafe" fill-opacity="0.55" stroke="#2563eb" stroke-width="2" />
+                                <text x="375" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">期現套利盤介入</text>
+                                <text x="375" y="110" text-anchor="middle" font-size="10" fill="#1d4ed8">買入現貨 + 1x 永續做空</text>
+
+                                <rect x="550" y="25" width="195" height="54" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#16a34a" stroke-width="1.5" />
+                                <text x="647" y="56" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">合約價差收斂錨定現貨</text>
+
+                                <rect x="550" y="110" width="195" height="54" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#dc2626" stroke-width="1.5" />
+                                <text x="647" y="141" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">轉空時套利平倉推低現貨</text>
+
+                                <line x1="200" y1="52" x2="275" y2="85" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-fund)" />
+                                <line x1="200" y1="137" x2="275" y2="105" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-fund)" />
+                                <line x1="470" y1="85" x2="545" y2="52" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-fund)" />
+                                <line x1="470" y1="105" x2="545" y2="137" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-fund)" />
+                            </svg>
+                            <figcaption class="text-xs text-slate-500 dark:text-slate-400 mt-2 text-center">
+                                Delta 中性套利在牛市賺取高額正資金費率，但結構上類似利差套息，在趨勢轉空時可能同步引發套利解除賣壓。
+                            </figcaption>
+                        </figure>
+                    </section>
+
+                    <!-- Section 2 -->
+                    <section class="mb-10">
+                        <h2 id="why-it-matters" class="not-prose indicator-h2">
+                            <span class="number-circle">2</span>
+                            <span class="title-main">實戰監測技巧與跨策略風險類比</span>
+                        </h2>
+                        <div class="not-prose grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    搭配未平倉量過濾雜訊
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    小市值代幣常出現極端費率但籌碼極淺。機構監測需結合 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="open-interest-futures" href="../knowledge/open-interest-futures.html" title="期貨未平倉量">未平倉量 (OI)</a> 加權費率；當負費率與高 OI 重疊時，往往是 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="short-squeeze-mechanics" href="../knowledge/short-squeeze-mechanics.html" title="軋空機制">軋空機制</a> 啟動的溫床。
+                                </p>
+                            </div>
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    傳統套息交易的鏡像結構
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    費率套利在本質上等同外匯市場的 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="yen-carry-trade" href="../knowledge/yen-carry-trade.html" title="日圓套息交易">日圓套息交易</a>——平時穩定收割利差（如市場中立加密基金年化約 14.4%），但一旦流動性收縮引爆 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="liquidation-selloff" href="../knowledge/liquidation-selloff.html" title="清算拋售">清算拋售</a>，滑價與雙邊手續費會吞噬數月收益。
+                                </p>
+                            </div>
+                        </div>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-7 mb-3">
+                            實戰盲點與風險控管
+                        </h3>
+                        <ul>
+                            <li><strong>盲點一：單憑單一交易所費率下判斷</strong>——跨交易所價差與流動性深度不同，可能因幣種抵押結構差異出現局部偏離，建議取全網 OI 加權平均。</li>
+                            <li><strong>盲點二：忽略保證金計價幣種風險</strong>——幣本位（Coin-Margined）合約對沖時若無獨立美元保證金，暴漲期間雖空單虧損可由現貨抵銷，但仍須警惕交叉保證金門檻與自動減倉 (ADL) 佇列風險。</li>
+                        </ul>
+                    </section>
+
+                    <!-- FAQ -->
+                    <section id="faq-section" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80"
+                        aria-labelledby="faq-section-heading">
+                        <h2 id="faq-section-heading" class="indicator-h2 mb-4">
+                            <span class="number-circle">3</span>
+                            <span class="title-main">常見誤區與紅隊檢核</span>
+                        </h2>
+                        <div class="space-y-3">
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors" open>
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">資金費率為什麼能取代到期日，讓永續合約貼近現貨價格？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">傳統期貨靠到期交割強制收斂基差，而永續合約沒有到期日。當合約價格長期高於現貨時，正資金費率要求多頭定期支付現金給空頭，提高做多持有成本並吸引套利者「買現貨、空永續」壓回溢價；反之負費率則由空頭付費給多頭。</div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors">
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">Delta 中性資金費率套利真的是「無風險」收益嗎？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">不是。雖然現貨多單與 1 倍永續空單對沖了價格方向曝險，但仍承擔三大核心風險：負費率反轉吞噬報酬、極端插針導致空頭保證金強平或自動減倉 (ADL)，以及交易所託管對手方與穩定幣脫鉤風險。</div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors">
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">資金費率基準值 0.01%（每 8 小時）對應多少年化成本？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">若每 8 小時結算一次（每日 3 次、每年 1,095 次），單期 0.01% 的固定基準費率約等於 10.95% 的名目年化率。實戰評估市場槓桿擁擠度時，應觀察以未平倉量加權之資金費率 (OI-Weighted Funding Rate) 是否顯著偏離此基準。</div>
+                            </details>
+                        </div>
+                    </section>
+
+                    <!-- Hub & Spoke -->
+                    <section id="hub-spoke-links" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="hub-spoke-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            站內深度研報與關聯詞條
+                        </h2>
+
+                        <div class="grid grid-cols-1 gap-3 mb-5">
+                            <a href="../news/20260530-btc-hedge-strategy.html"
+                                class="block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+ 深度研報延伸
+ </span>
+                                <span class="text-sm font-bold text-slate-900 dark:text-slate-100 block">
+                                    [BTC] Delta 中性 14.4% × 共整合配對與費率套利 →
+                                </span>
+                            </a>
+                        </div>
+
+                        <div class="mb-5">
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                                關聯知識詞條（拓撲鄰居）
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <a href="../knowledge/open-interest-futures.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    期貨未平倉量
+                                </a>
+                                <a href="../knowledge/oil-backwardation-contango.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    期貨正逆價差
+                                </a>
+                                <a href="../knowledge/short-squeeze-mechanics.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    軋空機制
+                                </a>
+                                <a href="../knowledge/liquidation-selloff.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    清算拋售
+                                </a>
+                                <a href="../knowledge/yen-carry-trade.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    日圓套息交易
+                                </a>
+                                <a href="../apps/topic-knowledge/topic-knowledge.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold domain-accent-label hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    返回知識百科總覽 →
+                                </a>
+                            </div>
+                        </div>
+
+                        <div id="related-articles-container" class="lg:hidden mt-4"></div>
+                    </section>
+
+                    <!-- References & Author -->
+                    <section id="citations-author" class="not-prose pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="citations-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            權威文獻出處與作者資訊
+                        </h2>
+
+                        <div class="mb-6">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+ 參考文獻與一手資料來源
+ </h3>
+                            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                                <li>
+                                    Wikipedia —
+                                    <a href="https://en.wikipedia.org/wiki/Perpetual_futures" target="_blank" rel="noopener noreferrer"
+                                        class="text-blue-600 dark:text-blue-400 hover:underline">
+                                        Perpetual futures
+                                    </a>
+                                </li>
+                                <li>
+                                    Wikipedia —
+                                    <a href="https://en.wikipedia.org/wiki/Delta_neutral" target="_blank" rel="noopener noreferrer"
+                                        class="text-blue-600 dark:text-blue-400 hover:underline">
+                                        Delta neutral
+                                    </a>
+                                </li>
+                                <li>
+                                    Arthur Hayes / BitMEX Research, <em>Perpetual Contracts Guide &amp; Funding Rate Design</em>.
+                                </li>
+                            </ol>
+                        </div>
+
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <p class="text-sm font-bold text-slate-900 dark:text-slate-100 m-0">
+                                    作者：<a href="../about.html" class="hover:underline">Mason Yang</a>
+                                </p>
+                                <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 mb-0">
+                                    專注於總體經濟、AI 半導體供應鏈與高壓工作者認知科學研究。
+                                </p>
+                            </div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                                <span>修訂紀錄：</span><time datetime="2026-12-22">2026-12-22</time>
+                            </div>
+                        </div>
+                    </section>
+
+                </article>
+            </div>
+
+            <!-- LEFT TOC -->
+            <aside class="hidden lg:block w-56 xl:w-60 shrink-0 lg:order-1">
+                <div class="toc-sidebar sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+                    <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 px-1">
+                        目錄導覽
+                    </p>
+                    <div id="toc-desktop-host" class="text-sm"></div>
+                    <button id="back-to-top-sidebar"
+                        class="mt-8 hidden w-full text-left text-xs text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors px-1 py-1 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+                        回到頂部
+                    </button>
+                </div>
+            </aside>
+
+            <!-- RIGHT SIDEBAR -->
+            <aside class="hidden lg:block w-72 xl:w-80 shrink-0 lg:order-3">
+                <div class="sticky top-24 space-y-5">
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+                            <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                                實體資訊卡
+                            </p>
+                        </div>
+                        <dl class="divide-y divide-slate-100 dark:divide-slate-700 text-xs">
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">領域標籤</dt>
+                                <dd class="font-medium text-slate-800 dark:text-slate-200">市場微結構 (Microstructure)</dd>
+                            </div>
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">核心指標</dt>
+                                <dd class="font-mono font-medium text-slate-800 dark:text-slate-200">OI-Weighted Funding</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-4 space-y-3">
+                        <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                            母文實戰策略 CTA
+                        </p>
+                        <a href="../news/20260530-btc-hedge-strategy.html"
+                            class="block w-full text-center px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors">
+                            閱讀 Delta 中性費率套利 →
+                        </a>
+                        <div id="related-knowledge-sidebar-host" class="pt-2 border-t border-slate-100 dark:border-slate-700"></div>
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer Host -->
+    <div id="footer-host"></div>
+
+    <!-- Back to Top Button -->
+    <button id="back-to-top"
+        class="fixed bottom-8 right-8 z-50 bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-full shadow-lg transition-all duration-300 translate-y-20 opacity-0 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+        aria-label="回到頂部">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+    </button>
+
+    <!-- Scripts -->
+    <script src="../assets/js/core/core-header.js"></script>
+    <script src="../assets/js/core/core-footer.js"></script>
+    <script src="../assets/js/core/core-taxonomy.js"></script>
+    <script src="../assets/js/data/core-articles-data.js"></script>
+    <script src="../assets/js/data/core-articles-repository.js"></script>
+    <script src="../assets/js/data/app-knowledge-data.js"></script>
+    <script src="../assets/js/ui/ui-toc-responsive.js"></script>
+    <script src="../assets/js/ui/ui-toc-desktop.js"></script>
+    <script src="../assets/js/widgets/algo-article-recommender.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles-styles.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles.js"></script>
+    <script src="../assets/js/components/smart-math-renderer.js"></script>
+    <script src="../assets/js/widgets/widget-knowledge-tooltip.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            new HeaderComponent().setHomeUrl('../index.html').init();
+            new FooterComponent().init();
+
+            if (typeof ArticleTOC !== 'undefined') { new ArticleTOC().init(); }
+            if (window.ResponsiveTocComponent) { new ResponsiveTocComponent().init(); }
+
+            const progressBar = document.getElementById('scroll-progress-bar');
+            const bttBtn = document.getElementById('back-to-top');
+            const bttSidebarBtn = document.getElementById('back-to-top-sidebar');
+
+            let _scrollRafPending = false;
+            window.addEventListener('scroll', () => {
+                if (_scrollRafPending) return;
+                _scrollRafPending = true;
+                window.requestAnimationFrame(() => {
+                    _scrollRafPending = false;
+                    const winScroll = document.documentElement.scrollTop;
+                    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    if (progressBar) {
+                        progressBar.style.transform = `scaleX(${height > 0 ? Math.min(1, Math.max(0, winScroll / height)) : 0})`;
+                    }
+                    const isScrolled = winScroll > 500;
+                    if (bttBtn) {
+                        bttBtn.classList.toggle('translate-y-20', !isScrolled);
+                        bttBtn.classList.toggle('opacity-0', !isScrolled);
+                        bttBtn.classList.toggle('translate-y-0', isScrolled);
+                        bttBtn.classList.toggle('opacity-100', isScrolled);
+                    }
+                    if (bttSidebarBtn) {
+                        bttSidebarBtn.classList.toggle('hidden', !isScrolled);
+                    }
+                });
+            }, { passive: true });
+
+            [bttBtn, bttSidebarBtn].forEach(btn => {
+                if (btn) btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+            });
+
+            const knowledgeId = document.body.dataset.knowledgeId;
+            if (knowledgeId && window.RelatedArticlesComponent) {
+                const repo = window.CoreKnowledgeRepository;
+                const item = repo ? repo.getById(knowledgeId) : null;
+                const entityName = item ? item.title : '';
+
+                if (entityName) {
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-knowledge-sidebar-host')
+                        .setEntityName(entityName)
+                        .setLayout('list')
+                        .setLimit(5)
+                        .setShowHeader(false)
+                        .init();
+
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-articles-container')
+                        .setEntityName(entityName)
+                        .setLayout('grid')
+                        .setLimit(3)
+                        .setShowHeader(true)
+                        .init();
+                }
+            }
+        });
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script>
+        if (window.location.hostname === "masonyang-blog.github.io") {
+            const gtagScript = document.createElement("script");
+            gtagScript.async = true;
+            gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-4RKTYWVLXN";
+            document.head.appendChild(gtagScript);
+
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            gtag("js", new Date());
+            gtag("config", "G-4RKTYWVLXN");
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/brand/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/brand/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+    <title>什麼是 CFTC COT 持倉報告 (COT Report)？商業與投機籌碼解讀</title>
+    <meta property="og:title" content="什麼是 CFTC COT 持倉報告 (COT Report)？商業與投機籌碼解讀" />
+    <meta property="og:description" content="CFTC COT 交易者持倉報告 (Commitments of Traders) 是美國商品期貨交易委員會每週五發布的期貨與選擇權未平倉部位統計；透過拆解商業避險者、大型投機基金 (Managed Money) 與散戶淨部位極值，可量化大宗商品、外匯與美債市場的籌碼擁擠度與反轉訊號。" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://masonyang-blog.github.io/knowledge/cftc-cot-report.html" />
+    <meta name="twitter:title" content="什麼是 CFTC COT 持倉報告 (COT Report)？商業與投機籌碼解讀" />
+    <meta name="description"
+        content="CFTC COT 交易者持倉報告 (Commitments of Traders) 是美國商品期貨交易委員會每週五發布的期貨與選擇權未平倉部位統計；透過拆解商業避險者、大型投機基金 (Managed Money) 與散戶淨部位極值，可量化大宗商品、外匯與美債市場的籌碼擁擠度與反轉訊號。">
+    <meta name="keywords" content="CFTC COT 報告, Commitments of Traders, 持倉報告, 商業避險, 投機淨部位, COT Index, 期貨籌碼分析, 知識百科">
+    <meta name="category" content="knowledge">
+    <meta name="topic" content="topic-strategies-tools">
+    <meta name="tags" content="microstructure, cot, futures, positioning">
+    <link rel="canonical" href="https://masonyang-blog.github.io/knowledge/cftc-cot-report.html">
+
+    <!-- Theme Core (Must be first to prevent FOUC) -->
+    <script src="../assets/js/core/core-theme.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#15202e' }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+
+    <!-- Custom Styles (Zero-Build Relative Paths) -->
+    <link rel="stylesheet" href="../assets/css/custom-tokens.css">
+    <link rel="stylesheet" href="../assets/css/custom-typography.css">
+    <link rel="stylesheet" href="../assets/css/custom-layout.css">
+    <link rel="stylesheet" href="../assets/css/custom-components.css">
+    <link rel="stylesheet" href="../assets/css/custom-article.css">
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        html { scroll-behavior: smooth; }
+        h2[id], h3[id], section[id] { scroll-margin-top: 6rem; }
+        .toc-sidebar::-webkit-scrollbar { width: 4px; }
+        .toc-sidebar::-webkit-scrollbar-track { background: transparent; }
+        .toc-sidebar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 2px; }
+        body[data-domain="finance"] {
+            --domain-badge-bg: #dbeafe;
+            --domain-badge-fg: #1d4ed8;
+            --domain-card-bg: rgba(239, 246, 255, 0.7);
+            --domain-card-border: rgba(147, 197, 253, 0.85);
+            --domain-accent-text: #1d4ed8;
+            --domain-ymyl-bg: #f8fafc;
+            --domain-ymyl-border: #e2e8f0;
+            --domain-ymyl-fg: #475569;
+        }
+        html.dark body[data-domain="finance"] {
+            --domain-badge-bg: rgba(30, 58, 138, 0.45);
+            --domain-badge-fg: #93c5fd;
+            --domain-card-bg: rgba(15, 23, 42, 0.7);
+            --domain-card-border: rgba(30, 64, 175, 0.65);
+            --domain-accent-text: #60a5fa;
+            --domain-ymyl-bg: rgba(15, 23, 42, 0.55);
+            --domain-ymyl-border: #334155;
+            --domain-ymyl-fg: #94a3b8;
+        }
+        .domain-pill { background-color: var(--domain-badge-bg); color: var(--domain-badge-fg); }
+        .bluf-card { background-color: var(--domain-card-bg); border-color: var(--domain-card-border); }
+        .domain-accent-label { color: var(--domain-accent-text); }
+        .ymyl-banner { background-color: var(--domain-ymyl-bg); border-color: var(--domain-ymyl-border); color: var(--domain-ymyl-fg); }
+    </style>
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "TechArticle",
+        "DefinedTerm"
+      ],
+      "@id": "https://masonyang-blog.github.io/knowledge/cftc-cot-report.html#article",
+      "isPartOf": {
+        "@id": "https://masonyang-blog.github.io/#website"
+      },
+      "author": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "publisher": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "headline": "CFTC COT 持倉報告 (COT Report)",
+      "name": "CFTC COT 持倉報告",
+      "alternateName": "Commitments of Traders",
+      "termCode": "cftc-cot-report",
+      "description": "美國商品期貨交易委員會 (CFTC) 每週發布之交易者持倉報告，透過區分商業實體避險盤與非商業投機資金的淨部位結構，衡量期貨市場籌碼擁擠度與反轉風險。",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html#glossary",
+        "name": "Mason Yang Blog 跨領域知識百科",
+        "url": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+      },
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://masonyang-blog.github.io/knowledge/cftc-cot-report.html"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Commitments of Traders",
+          "sameAs": "https://en.wikipedia.org/wiki/Commitments_of_Traders"
+        },
+        {
+          "@type": "Thing",
+          "name": "Commodity Futures Trading Commission",
+          "sameAs": "https://en.wikipedia.org/wiki/Commodity_Futures_Trading_Commission"
+        }
+      ],
+      "mentions": [
+        {
+          "@type": "Thing",
+          "name": "Open interest",
+          "sameAs": "https://en.wikipedia.org/wiki/Open_interest"
+        }
+      ],
+      "citation": [
+        {
+          "@type": "Article",
+          "name": "投資策略｜大宗商品期貨量化策略｜解密 CTA 管理期貨與期限結構獲利法則",
+          "url": "https://masonyang-blog.github.io/post/trading-strategies-commodity-futures.html"
+        },
+        {
+          "@type": "WebPage",
+          "name": "Commitments of Traders — Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Commitments_of_Traders"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://masonyang-blog.github.io/knowledge/cftc-cot-report.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "COT 報告的「商業交易者 (Commercials)」為什麼經常與價格走勢反向？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "商業交易者包含原油生產商、礦業公司或農產品加工廠，其核心目的不是方向性投機，而是鎖定實體生產利潤或原料成本。當商品價格大漲時，生產商會持續賣出期貨進行現貨避險，導致商業淨空單隨價格上漲而擴大；因此商業部位反映的是產業鏈真實供需與避險邊界。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "傳統 Legacy 報告與 Disaggregated 細分報告有什麼差異？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Legacy 報告僅將大額交易者分為 Commercial 與 Non-Commercial；而 Disaggregated 細分報告進一步將大宗商品拆為 Producer/Merchant（實體生產商）、Swap Dealers（交換交易商）、Managed Money（避險基金與 CTA）與 Other Reportables，能精準剝離銀行 OTC 衍生性對沖盤對純投機籌碼的干擾。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "COT 數據存在三個交易日的時滯，實戰中該如何避免看後照鏡？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "COT 統計截至每週二收盤、並於週五美東時間 15:30 公布。實戰不應把單週增減當成短線進場訊號，而應計算 3 年或 5 年滾動視窗的 COT Index 百分位（> 80% 或 < 20%），搭配未平倉合約 (OI) 變化與期限結構貼水/升水狀態判讀極端擁擠度。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://masonyang-blog.github.io/#author",
+      "name": "Mason Yang",
+      "url": "https://masonyang-blog.github.io/about.html",
+      "jobTitle": "Independent Researcher",
+      "description": "專注於總體經濟、半導體產業鏈與認知神經科學的跨領域研究者。",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://masonyang-blog.github.io/logo.png"
+      },
+      "sameAs": [
+        "https://x.com/MasonYang16"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://masonyang-blog.github.io/#website",
+      "url": "https://masonyang-blog.github.io",
+      "name": "Mason Yang Blog"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://masonyang-blog.github.io/knowledge/cftc-cot-report.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首頁",
+          "item": "https://masonyang-blog.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "知識百科",
+          "item": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "CFTC COT 持倉報告 (COT Report)",
+          "item": "https://masonyang-blog.github.io/knowledge/cftc-cot-report.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+
+<body class="theme-bg-body text-slate-800 dark:bg-slate-900 dark:text-slate-200"
+    data-knowledge-id="cftc-cot-report"
+    data-domain="finance">
+
+    <!-- Scroll Progress Bar -->
+    <div id="scroll-progress-container" class="fixed top-0 left-0 w-full h-0.5 bg-transparent z-[60]">
+        <div id="scroll-progress-bar"
+            class="h-full bg-blue-500 w-full origin-left scale-x-0 transition-transform duration-150 ease-out"></div>
+    </div>
+
+    <!-- Header Host -->
+    <div id="header-host"></div>
+
+    <!-- MAIN -->
+    <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+            <!-- CENTER COLUMN -->
+            <div class="flex-1 min-w-0 lg:order-2">
+
+                <!-- 區塊 1：麵包屑 -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <nav aria-label="Breadcrumb" class="flex text-sm text-slate-500 dark:text-slate-400 mb-6">
+<ol class="flex items-center space-x-1.5 flex-wrap">
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../index.html">首頁</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../apps/topic-knowledge/topic-knowledge.html">知識百科</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li aria-current="page" class="font-medium text-slate-900 dark:text-slate-100 truncate max-w-[180px]">CFTC COT 持倉報告 (COT Report)</li>
+</ol>
+</nav>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="domain-pill px-2.5 py-1 rounded-full text-xs font-bold tracking-wide">
+                            市場微結構 / 期貨籌碼
+                        </span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">
+                            最後更新：<time datetime="2026-12-22">2026-12-22</time>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Hero + BLUF + YMYL -->
+                <header id="article-hero"
+                    class="theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-10 mb-6">
+                    <h1 class="text-2xl sm:text-3xl xl:text-4xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight leading-tight mb-3 font-noto">
+                        CFTC COT 持倉報告 (COT Report)
+                    </h1>
+                    <p class="text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                        全球大宗商品、外匯與利率期貨的籌碼透視鏡：在價格反轉前捕捉 Managed Money 擁擠極值與商業避險轉折。
+                    </p>
+
+                    <section id="key-facts" aria-label="核心定義與量化指標快查卡"
+                        class="bluf-card rounded-2xl border p-5 sm:p-6 mb-4 shadow-sm">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h2 class="domain-accent-label text-xs font-bold uppercase tracking-widest">
+ 核心定義
+ </h2>
+                            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">cftc-cot-report</span>
+                        </div>
+                        <p class="text-sm sm:text-base text-slate-900 dark:text-slate-100 leading-relaxed font-medium mb-4">
+                            CFTC COT 報告（Commitments of Traders）是美國商品期貨交易委員會每週五公布之期貨與選擇權未平倉結構報告（統計截至週二收盤）。透過將零和市場拆解為「商業避險盤」與「槓桿投機盤」，當管理基金淨部位達歷史極端百分位時，可提前預警邊際買盤枯竭與軋空反轉風險。
+                        </p>
+
+                        <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">發布頻率與基準日</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">每週五 15:30 ET (週二倉位)</dd>
+                            </div>
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">核心標準化指標</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">COT Index (0–100%)</dd>
+                            </div>
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">衍生品實戰工具</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100"><a href="../apps/cot-studio/index.html" class="text-blue-600 dark:text-blue-400 hover:underline">COT Studio 互動儀表板</a></dd>
+                            </div>
+                        </dl>
+                    </section>
+
+                    <aside id="ymyl-scope-banner" aria-label="研究範疇與免責提示"
+                        class="ymyl-banner rounded-xl border px-4 py-2.5 text-xs leading-relaxed mt-4 mb-0 flex items-start gap-2">
+                        <span class="font-bold shrink-0">[範疇聲明]</span>
+                        <p class="m-0">本文為期貨市場公開籌碼數據結構解析，供量化研究與策略開發參考，不構成任何期貨或衍生品買賣建議。</p>
+                    </aside>
+                </header>
+
+                <!-- Mobile TOC -->
+                <details class="lg:hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 px-4 py-3 mb-6">
+                    <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center justify-between select-none">
+                        <span>頁面目錄</span>
+                        <span class="text-slate-400 text-[11px] font-normal">展開 / 收合</span>
+                    </summary>
+                    <div id="toc-mobile-target" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 text-sm"></div>
+                </details>
+
+                <!-- 首屏 30% CTA 導流卡片：COT Studio -->
+                <aside aria-label="COT Studio 互動儀表板導流"
+                    class="rounded-2xl border border-blue-200 dark:border-blue-800/70 bg-blue-50/70 dark:bg-blue-950/30 p-5 sm:p-6 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+                    <div class="min-w-0">
+                        <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+                            實戰互動工具 · COT Studio
+                        </span>
+                        <p class="text-base font-extrabold text-slate-900 dark:text-slate-100 m-0 mb-1">
+                            即時追蹤黃金、原油、美債與日圓之 CFTC 機構淨持倉極值
+                        </p>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 m-0">
+                            免手動抓表：自動計算 3 年期 COT Index 百分位、商業避險背離度與淨部位佔 OI 比例。
+                        </p>
+                    </div>
+                    <a href="../apps/cot-studio/index.html"
+                        class="shrink-0 inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition-colors no-underline shadow-sm">
+                        開啟 COT Studio →
+                    </a>
+                </aside>
+
+                <!-- Article Body -->
+                <article
+                    class="article-body theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-9 prose prose-slate dark:prose-invert max-w-none prose-base sm:prose-lg leading-relaxed prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-5 prose-h3:text-lg prose-h3:mt-7 prose-h3:mb-3 prose-a:text-blue-600 dark:prose-a:text-blue-400">
+
+                    <!-- 區塊 5：核心機制與量化公式 -->
+                    <section class="mb-10">
+                        <h2 id="mechanism" class="not-prose indicator-h2">
+                            <span class="number-circle">1</span>
+                            <span class="title-main">四大交易者結構拆解與 COT Index 標準化量化公式</span>
+                        </h2>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-6 mb-3">
+                            零和市場中的對手盤博弈：誰是「聰明錢」？
+                        </h3>
+                        <p>
+                            期貨市場每一口多單必對應一口空單，因此所有未平倉合約（Open Interest）的淨總和永遠為零。在 Disaggregated（大宗商品細分）與 TFF（金融期貨）報告中，核心博弈發生在<strong>管理基金（Managed Money / Leveraged Funds）</strong>與<strong>商業避險盤（Commercials / Producer-Merchant）</strong>之間：前者追逐動能與槓桿收益，後者基於現貨庫存與毛利鎖定進行逆勢對沖。
+                        </p>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-7 mb-3">
+                            核心量化公式：淨部位比例與 COT Index
+                        </h3>
+                        <p><strong>1. 淨部位佔未平倉量比率 (Net Positioning % of OI)</strong></p>
+                        <div class="overflow-x-auto my-4">
+                            $$\text{Net\%OI}_t = \frac{\text{Long}_t - \text{Short}_t}{\text{Open Interest}_t} \times 100\%$$
+                        </div>
+                        <p>
+                            直接比較不同年份的淨口數容易受市場規模擴張失真，必須除以當期總未平倉合約數（OI）進行規模標準化。
+                        </p>
+
+                        <p><strong>2. 滾動區間極值指標 (COT Index / Willco Percentile)</strong></p>
+                        <div class="overflow-x-auto my-4">
+                            $$\text{COT Index}_t = \frac{\text{Net}_t - \min(\text{Net}_{t-W \dots t})}{\max(\text{Net}_{t-W \dots t}) - \min(\text{Net}_{t-W \dots t})} \times 100\%$$
+                        </div>
+                        <p>
+                            其中滾動視窗 $W$ 通常取 156 週（3 年）或 260 週（5 年）。當管理基金之 $\text{COT Index} &gt; 90\%$ 且商業避險盤跌破 10% 時，代表槓桿多頭極度擁擠、邊際買盤枯竭，任何微小的總經利空或保證金上調都容易引爆多殺多平倉。
+                        </p>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-8 mb-3">
+                            COT 報告三大版本與主要參與者對照矩陣
+                        </h3>
+                        <div class="not-prose overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mt-5">
+                            <table class="w-full min-w-[560px] text-left border-collapse theme-bg-card dark:bg-slate-800 text-sm">
+                                <thead class="bg-slate-50 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-700 text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                                    <tr>
+                                        <th class="py-3.5 px-4 font-bold">報告類別</th>
+                                        <th class="py-3.5 px-4 font-bold">適用標的</th>
+                                        <th class="py-3.5 px-4 font-bold">核心追蹤組別</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">Legacy (傳統報告)</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">全市場期貨（跨度最長至 1986）</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">Commercial vs. Non-Commercial</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">Disaggregated (細分報告)</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">黃金、原油、銅與農產品期貨</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">Producer/Merchant vs. Managed Money</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">TFF (金融期貨報告)</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">股指、美債、外匯與加密貨幣期貨</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">Asset Manager vs. Leveraged Funds</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-8 mb-3">
+                            COT Index 三級極值閾值速查表（3 年滾動視窗）
+                        </h3>
+                        <div class="not-prose overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mt-4">
+                            <table class="w-full min-w-[560px] text-left border-collapse theme-bg-card dark:bg-slate-800 text-sm">
+                                <thead class="bg-slate-50 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-700 text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                                    <tr>
+                                        <th class="py-3.5 px-4 font-bold">風險分級</th>
+                                        <th class="py-3.5 px-4 font-bold">管理基金 COT Index</th>
+                                        <th class="py-3.5 px-4 font-bold">商業避險盤狀態</th>
+                                        <th class="py-3.5 px-4 font-bold">微結構含意與實戰紀律</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-bold text-rose-600 dark:text-rose-400">極度擁擠做多 (警戒)</td>
+                                        <td class="py-3.5 px-4 font-mono font-semibold text-slate-900 dark:text-slate-100">&ge; 80%（極端 &gt; 90%）</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">&le; 20%（持續賣出鎖價）</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">邊際買盤枯竭；不宜追高，待價格跌破結構防備多殺多</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-bold text-slate-700 dark:text-slate-300">中性換手區 (常態)</td>
+                                        <td class="py-3.5 px-4 font-mono font-semibold text-slate-900 dark:text-slate-100">20% – 80%</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">20% – 80%（正常對沖）</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">籌碼未達極端失衡；以趨勢動能、利率與基本面主導</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-bold text-emerald-600 dark:text-emerald-400">極度擁擠做空 (軋空)</td>
+                                        <td class="py-3.5 px-4 font-mono font-semibold text-slate-900 dark:text-slate-100">&le; 20%（極端 &lt; 10%）</td>
+                                        <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300">&ge; 80%（低位回補鎖利）</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">空單過度集中；一旦出現利多催化劑，極易觸發空頭回補軋空</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-8 mb-3">
+                            期貨籌碼極值反轉傳導機制
+                        </h3>
+                        <figure class="not-prose my-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900/60 p-4 overflow-x-auto">
+                            <svg viewBox="0 0 760 200" class="w-full min-w-[600px] h-auto text-slate-800 dark:text-slate-200" role="img" aria-label="CFTC COT 籌碼極值傳導圖">
+                                <defs>
+                                    <marker id="arrow-cot" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb" />
+                                    </marker>
+                                </defs>
+                                <rect x="15" y="25" width="185" height="54" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#64748b" stroke-width="1.5" />
+                                <text x="107" y="56" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">Managed Money 淨多極值</text>
+
+                                <rect x="15" y="115" width="185" height="54" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#64748b" stroke-width="1.5" />
+                                <text x="107" y="146" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">商業避險盤反向鎖價</text>
+
+                                <rect x="280" y="65" width="190" height="70" rx="12" fill="#dbeafe" fill-opacity="0.55" stroke="#2563eb" stroke-width="2" />
+                                <text x="375" y="95" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">COT Index 擁擠區</text>
+                                <text x="375" y="115" text-anchor="middle" font-size="10" fill="#1d4ed8">邊際買盤枯竭・流動性脆弱</text>
+
+                                <rect x="550" y="25" width="195" height="54" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#dc2626" stroke-width="1.5" />
+                                <text x="647" y="56" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">CTA 停損觸發多殺多</text>
+
+                                <rect x="550" y="115" width="195" height="54" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#16a34a" stroke-width="1.5" />
+                                <text x="647" y="146" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">反手軋空 (Short Squeeze)</text>
+
+                                <line x1="200" y1="52" x2="275" y2="88" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-cot)" />
+                                <line x1="200" y1="142" x2="275" y2="112" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-cot)" />
+                                <line x1="470" y1="88" x2="545" y2="52" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-cot)" />
+                                <line x1="470" y1="112" x2="545" y2="142" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-cot)" />
+                            </svg>
+                            <figcaption class="text-xs text-slate-500 dark:text-slate-400 mt-2 text-center">
+                                當槓桿基金與商業避險盤持倉極度分化時，市場極易因保證金調整或宏觀衝擊引爆單邊平倉踩踏。
+                            </figcaption>
+                        </figure>
+                    </section>
+
+                    <!-- 區塊 6：實戰追蹤與誤區 -->
+                    <section class="mb-10">
+                        <h2 id="why-it-matters" class="not-prose indicator-h2">
+                            <span class="number-circle">2</span>
+                            <span class="title-main">實戰監測技巧、跨市場應用與常見盲點</span>
+                        </h2>
+                        <div class="not-prose grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    套息與商品週期判讀
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    在外匯市場中，追蹤 Leveraged Funds 的日圓淨空單是監測 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="yen-carry-trade" href="../knowledge/yen-carry-trade.html" title="日圓套息交易">日圓套息交易</a> 擁擠度的關鍵領先指標；而在 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="gold-hedge" href="../knowledge/gold-hedge.html" title="黃金主權避險">黃金</a> 與原油市場，Managed Money 淨多單與價格背離往往預示趨勢動能衰退。
+                                </p>
+                            </div>
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    搭配期限結構與 COT Studio
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    單看多空口數易忽略跨期套利（Spreading）部位的干擾。建議直接開啟站內 <a href="../apps/cot-studio/index.html" class="text-blue-600 dark:text-blue-400 font-semibold hover:underline">COT Studio 持倉分析儀表板</a>，將 3 年期 COT Index、淨部位佔 OI 比例與價格走勢疊加檢視。
+                                </p>
+                            </div>
+                        </div>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-7 mb-3">
+                            實戰盲點與偽訊號辨析
+                        </h3>
+                        <ul>
+                            <li><strong>誤區一：把極端淨多單當作「立刻做空」訊號</strong>——在強趨勢或供給短缺行情中，COT Index 可連續數週停留在 90% 以上；極值僅代表「脆弱性升高」，仍須等待價格結構跌破或 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="short-squeeze-mechanics" href="../knowledge/short-squeeze-mechanics.html" title="軋空機制">軋空/多殺多觸發條件</a> 成形。</li>
+                            <li><strong>誤區二：忽略金融期貨中 Asset Manager 與 Leveraged Funds 的方向衝突</strong>——在美債與標普 500 期貨中，長期機構（Asset Manager）常做多現貨替代品，而對沖基金（Leveraged Funds）則因基差套利（Basis Trade）大量做空期貨，兩者動機截然不同，切忌混為一談。</li>
+                        </ul>
+                    </section>
+
+                    <!-- FAQ -->
+                    <section id="faq-section" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80"
+                        aria-labelledby="faq-section-heading">
+                        <h2 id="faq-section-heading" class="indicator-h2 mb-4">
+                            <span class="number-circle">3</span>
+                            <span class="title-main">常見誤區與紅隊檢核</span>
+                        </h2>
+                        <div class="space-y-3">
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors" open>
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">COT 報告的「商業交易者 (Commercials)」為什麼經常與價格走勢反向？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">商業交易者包含原油生產商、礦業公司或農產品加工廠，其核心目的不是方向性投機，而是鎖定實體生產利潤或原料成本。當商品價格大漲時，生產商會持續賣出期貨進行現貨避險，導致商業淨空單隨價格上漲而擴大；因此商業部位反映的是產業鏈真實供需與避險邊界。</div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors">
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">傳統 Legacy 報告與 Disaggregated 細分報告有什麼差異？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Legacy 報告僅將大額交易者分為 Commercial 與 Non-Commercial；而 Disaggregated 細分報告進一步將大宗商品拆為 Producer/Merchant（實體生產商）、Swap Dealers（交換交易商）、Managed Money（避險基金與 CTA）與 Other Reportables，能精準剝離銀行 OTC 衍生性對沖盤對純投機籌碼的干擾。</div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors">
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">COT 數據存在三個交易日的時滯，實戰中該如何避免看後照鏡？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">COT 統計截至每週二收盤、並於週五美東時間 15:30 公布。實戰不應把單週增減當成短線進場訊號，而應計算 3 年或 5 年滾動視窗的 COT Index 百分位（> 80% 或 < 20%），搭配未平倉合約 (OI) 變化與期限結構貼水/升水狀態判讀極端擁擠度。</div>
+                            </details>
+                        </div>
+                    </section>
+
+                    <!-- Hub & Spoke -->
+                    <section id="hub-spoke-links" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="hub-spoke-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            站內深度研報、互動工具與關聯詞條
+                        </h2>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-5">
+                            <a href="../post/trading-strategies-commodity-futures.html"
+                                class="block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+ 深度研報延伸
+ </span>
+                                <span class="text-sm font-bold text-slate-900 dark:text-slate-100 block">
+                                    投資策略｜大宗商品期貨量化策略：解密 CTA 管理期貨與期限結構獲利法則 →
+                                </span>
+                            </a>
+                            <a href="../apps/cot-studio/index.html"
+                                class="block rounded-xl border border-blue-200 dark:border-blue-800/70 bg-blue-50/60 dark:bg-blue-950/30 p-4 hover:border-blue-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+                                    實戰互動工具 (App)
+                                </span>
+                                <span class="text-sm font-bold text-slate-900 dark:text-slate-100 block">
+                                    開啟 COT Studio：視覺化追蹤 CFTC 機構淨持倉與極值百分位 →
+                                </span>
+                            </a>
+                        </div>
+
+                        <div class="mb-5">
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                                關聯知識詞條（拓撲鄰居）
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <a href="../knowledge/yen-carry-trade.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    日圓套息交易
+                                </a>
+                                <a href="../knowledge/market-microstructure.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    市場微結構
+                                </a>
+                                <a href="../knowledge/short-squeeze-mechanics.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    軋空機制
+                                </a>
+                                <a href="../knowledge/gold-hedge.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    黃金主權避險
+                                </a>
+                                <a href="../apps/topic-knowledge/topic-knowledge.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold domain-accent-label hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    返回知識百科總覽 →
+                                </a>
+                            </div>
+                        </div>
+
+                        <div id="related-articles-container" class="lg:hidden mt-4"></div>
+                    </section>
+
+                    <!-- References & Author -->
+                    <section id="citations-author" class="not-prose pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="citations-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            權威文獻出處與作者資訊
+                        </h2>
+
+                        <div class="mb-6">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+ 參考文獻與一手資料來源
+ </h3>
+                            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                                <li>
+                                    U.S. Commodity Futures Trading Commission (CFTC) —
+                                    <a href="https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm" target="_blank" rel="noopener noreferrer"
+                                        class="text-blue-600 dark:text-blue-400 hover:underline">
+                                        Commitments of Traders (COT) Official Reports
+                                    </a>
+                                </li>
+                                <li>
+                                    Wikipedia —
+                                    <a href="https://en.wikipedia.org/wiki/Commitments_of_Traders" target="_blank" rel="noopener noreferrer"
+                                        class="text-blue-600 dark:text-blue-400 hover:underline">
+                                        Commitments of Traders
+                                    </a>
+                                </li>
+                                <li>
+                                    Larry Williams, <em>Trade Stocks &amp; Commodities with the Insiders: Secrets of the COT Report</em>, Wiley Trading.
+                                </li>
+                            </ol>
+                        </div>
+
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <p class="text-sm font-bold text-slate-900 dark:text-slate-100 m-0">
+                                    作者：<a href="../about.html" class="hover:underline">Mason Yang</a>
+                                </p>
+                                <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 mb-0">
+                                    專注於總體經濟、AI 半導體供應鏈與高壓工作者認知科學研究。
+                                </p>
+                            </div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                                <span>修訂紀錄：</span><time datetime="2026-12-22">2026-12-22</time>
+                            </div>
+                        </div>
+                    </section>
+
+                </article>
+            </div>
+
+            <!-- LEFT TOC -->
+            <aside class="hidden lg:block w-56 xl:w-60 shrink-0 lg:order-1">
+                <div class="toc-sidebar sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+                    <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 px-1">
+                        目錄導覽
+                    </p>
+                    <div id="toc-desktop-host" class="text-sm"></div>
+                    <button id="back-to-top-sidebar"
+                        class="mt-8 hidden w-full text-left text-xs text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors px-1 py-1 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+                        回到頂部
+                    </button>
+                </div>
+            </aside>
+
+            <!-- RIGHT SIDEBAR -->
+            <aside class="hidden lg:block w-72 xl:w-80 shrink-0 lg:order-3">
+                <div class="sticky top-24 space-y-5">
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+                            <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                                實體資訊卡
+                            </p>
+                        </div>
+                        <dl class="divide-y divide-slate-100 dark:divide-slate-700 text-xs">
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">領域標籤</dt>
+                                <dd class="font-medium text-slate-800 dark:text-slate-200">市場微結構 (Microstructure)</dd>
+                            </div>
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">核心指標</dt>
+                                <dd class="font-mono font-medium text-slate-800 dark:text-slate-200">COT Index / Net % OI</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-4 space-y-3">
+                        <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                            實戰工具與母文 CTA
+                        </p>
+                        <a href="../apps/cot-studio/index.html"
+                            class="block w-full text-center px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors">
+                            開啟 COT Studio 儀表板 →
+                        </a>
+                        <a href="../post/trading-strategies-commodity-futures.html"
+                            class="block w-full text-center px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors">
+                            閱讀大宗商品期貨策略 →
+                        </a>
+                        <div id="related-knowledge-sidebar-host" class="pt-2 border-t border-slate-100 dark:border-slate-700"></div>
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer Host -->
+    <div id="footer-host"></div>
+
+    <!-- Back to Top Button -->
+    <button id="back-to-top"
+        class="fixed bottom-8 right-8 z-50 bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-full shadow-lg transition-all duration-300 translate-y-20 opacity-0 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+        aria-label="回到頂部">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+    </button>
+
+    <!-- Scripts -->
+    <script src="../assets/js/core/core-header.js"></script>
+    <script src="../assets/js/core/core-footer.js"></script>
+    <script src="../assets/js/core/core-taxonomy.js"></script>
+    <script src="../assets/js/data/core-articles-data.js"></script>
+    <script src="../assets/js/data/core-articles-repository.js"></script>
+    <script src="../assets/js/data/app-knowledge-data.js"></script>
+    <script src="../assets/js/ui/ui-toc-responsive.js"></script>
+    <script src="../assets/js/ui/ui-toc-desktop.js"></script>
+    <script src="../assets/js/widgets/algo-article-recommender.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles-styles.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles.js"></script>
+    <script src="../assets/js/components/smart-math-renderer.js"></script>
+    <script src="../assets/js/widgets/widget-knowledge-tooltip.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            new HeaderComponent().setHomeUrl('../index.html').init();
+            new FooterComponent().init();
+
+            if (typeof ArticleTOC !== 'undefined') { new ArticleTOC().init(); }
+            if (window.ResponsiveTocComponent) { new ResponsiveTocComponent().init(); }
+
+            const progressBar = document.getElementById('scroll-progress-bar');
+            const bttBtn = document.getElementById('back-to-top');
+            const bttSidebarBtn = document.getElementById('back-to-top-sidebar');
+
+            let _scrollRafPending = false;
+            window.addEventListener('scroll', () => {
+                if (_scrollRafPending) return;
+                _scrollRafPending = true;
+                window.requestAnimationFrame(() => {
+                    _scrollRafPending = false;
+                    const winScroll = document.documentElement.scrollTop;
+                    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    if (progressBar) {
+                        progressBar.style.transform = `scaleX(${height > 0 ? Math.min(1, Math.max(0, winScroll / height)) : 0})`;
+                    }
+                    const isScrolled = winScroll > 500;
+                    if (bttBtn) {
+                        bttBtn.classList.toggle('translate-y-20', !isScrolled);
+                        bttBtn.classList.toggle('opacity-0', !isScrolled);
+                        bttBtn.classList.toggle('translate-y-0', isScrolled);
+                        bttBtn.classList.toggle('opacity-100', isScrolled);
+                    }
+                    if (bttSidebarBtn) {
+                        bttSidebarBtn.classList.toggle('hidden', !isScrolled);
+                    }
+                });
+            }, { passive: true });
+
+            [bttBtn, bttSidebarBtn].forEach(btn => {
+                if (btn) btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+            });
+
+            const knowledgeId = document.body.dataset.knowledgeId;
+            if (knowledgeId && window.RelatedArticlesComponent) {
+                const repo = window.CoreKnowledgeRepository;
+                const item = repo ? repo.getById(knowledgeId) : null;
+                const entityName = item ? item.title : '';
+
+                if (entityName) {
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-knowledge-sidebar-host')
+                        .setEntityName(entityName)
+                        .setLayout('list')
+                        .setLimit(5)
+                        .setShowHeader(false)
+                        .init();
+
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-articles-container')
+                        .setEntityName(entityName)
+                        .setLayout('grid')
+                        .setLimit(3)
+                        .setShowHeader(true)
+                        .init();
+                }
+            }
+        });
+    </script>
+
+</body>
+
+</html>

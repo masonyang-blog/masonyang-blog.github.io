@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script>
+        if (window.location.hostname === "masonyang-blog.github.io") {
+            const gtagScript = document.createElement("script");
+            gtagScript.async = true;
+            gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-4RKTYWVLXN";
+            document.head.appendChild(gtagScript);
+
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            gtag("js", new Date());
+            gtag("config", "G-4RKTYWVLXN");
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/brand/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/brand/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+    <title>什麼是信用利差與 CDS (Credit Spreads)？違約機率與墮落天使</title>
+    <meta property="og:title" content="什麼是信用利差與 CDS (Credit Spreads)？違約機率與墮落天使" />
+    <meta property="og:description" content="信用利差（HY/IG OAS）衡量企業債相對於同天期無風險美國公債的違約與流動性風險溢價，而信用違約互換（CDS）則是針對債務違約的標準化保險合約；當投資級企業 CDS 突破 300bps 或高收益債利差急劇走闊，代表市場正式從股權估值修正切入強制去槓桿與信用違約定價階段。" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://masonyang-blog.github.io/knowledge/credit-spreads-cds.html" />
+    <meta name="twitter:title" content="什麼是信用利差與 CDS (Credit Spreads)？違約機率與墮落天使" />
+    <meta name="description"
+        content="信用利差（HY/IG OAS）衡量企業債相對於同天期無風險美國公債的違約與流動性風險溢價，而信用違約互換（CDS）則是針對債務違約的標準化保險合約；當投資級企業 CDS 突破 300bps 或高收益債利差急劇走闊，代表市場正式從股權估值修正切入強制去槓桿與信用違約定價階段。">
+    <meta name="keywords" content="信用利差, Credit Spreads, HY OAS, 信用違約互換, CDS, 墮落天使, Fallen Angel, 隱含違約機率, 信用風險定價, 知識百科">
+    <meta name="category" content="knowledge">
+    <meta name="topic" content="topic-macro">
+    <meta name="tags" content="risk, macro, credit, cds">
+    <link rel="canonical" href="https://masonyang-blog.github.io/knowledge/credit-spreads-cds.html">
+
+    <!-- Theme Core (Must be first to prevent FOUC) -->
+    <script src="../assets/js/core/core-theme.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#15202e' }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+
+    <!-- Custom Styles (Zero-Build Relative Paths) -->
+    <link rel="stylesheet" href="../assets/css/custom-tokens.css">
+    <link rel="stylesheet" href="../assets/css/custom-typography.css">
+    <link rel="stylesheet" href="../assets/css/custom-layout.css">
+    <link rel="stylesheet" href="../assets/css/custom-components.css">
+    <link rel="stylesheet" href="../assets/css/custom-article.css">
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        h2[id],
+        h3[id],
+        section[id] {
+            scroll-margin-top: 6rem;
+        }
+
+        .toc-sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .toc-sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .toc-sidebar::-webkit-scrollbar-thumb {
+            background: #e2e8f0;
+            border-radius: 2px;
+        }
+
+        body[data-domain="finance"] {
+            --domain-badge-bg: #dbeafe;
+            --domain-badge-fg: #1d4ed8;
+            --domain-card-bg: rgba(239, 246, 255, 0.7);
+            --domain-card-border: rgba(147, 197, 253, 0.85);
+            --domain-accent-text: #1d4ed8;
+            --domain-ymyl-bg: #f8fafc;
+            --domain-ymyl-border: #e2e8f0;
+            --domain-ymyl-fg: #475569;
+        }
+
+        html.dark body[data-domain="finance"] {
+            --domain-badge-bg: rgba(30, 58, 138, 0.45);
+            --domain-badge-fg: #93c5fd;
+            --domain-card-bg: rgba(15, 23, 42, 0.7);
+            --domain-card-border: rgba(30, 64, 175, 0.65);
+            --domain-accent-text: #60a5fa;
+            --domain-ymyl-bg: rgba(15, 23, 42, 0.55);
+            --domain-ymyl-border: #334155;
+            --domain-ymyl-fg: #94a3b8;
+        }
+
+        .domain-pill {
+            background-color: var(--domain-badge-bg);
+            color: var(--domain-badge-fg);
+        }
+
+        .bluf-card {
+            background-color: var(--domain-card-bg);
+            border-color: var(--domain-card-border);
+        }
+
+        .domain-accent-label {
+            color: var(--domain-accent-text);
+        }
+
+        .ymyl-banner {
+            background-color: var(--domain-ymyl-bg);
+            border-color: var(--domain-ymyl-border);
+            color: var(--domain-ymyl-fg);
+        }
+    </style>
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "TechArticle",
+        "DefinedTerm"
+      ],
+      "@id": "https://masonyang-blog.github.io/knowledge/credit-spreads-cds.html#article",
+      "isPartOf": {
+        "@id": "https://masonyang-blog.github.io/#website"
+      },
+      "author": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "publisher": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "headline": "什麼是信用利差與 CDS 定價 (Credit Spreads & CDS)？違約機率與墮落天使預警",
+      "name": "信用利差與 CDS 定價",
+      "alternateName": "Credit Spreads & CDS",
+      "termCode": "credit-spreads-cds",
+      "description": "信用利差（HY/IG OAS）衡量企業債相對於同天期無風險美國公債的違約與流動性風險溢價，而信用違約互換（CDS）則是針對債務違約的標準化保險合約；當投資級企業 CDS 突破 300bps 或高收益債利差急劇走闊，代表市場正式從股權估值修正切入強制去槓桿與信用違約定價階段。",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html#glossary",
+        "name": "Mason Yang Blog 跨領域知識百科",
+        "url": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+      },
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://masonyang-blog.github.io/knowledge/credit-spreads-cds.html"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Credit default swap",
+          "sameAs": "https://en.wikipedia.org/wiki/Credit_default_swap"
+        },
+        {
+          "@type": "Thing",
+          "name": "Yield spread",
+          "sameAs": "https://en.wikipedia.org/wiki/Yield_spread"
+        }
+      ],
+      "mentions": [
+        {
+          "@type": "Thing",
+          "name": "Credit default swap",
+          "sameAs": "https://en.wikipedia.org/wiki/Credit_default_swap"
+        },
+        {
+          "@type": "Thing",
+          "name": "Yield spread",
+          "sameAs": "https://en.wikipedia.org/wiki/Yield_spread"
+        },
+        {
+          "@type": "Thing",
+          "name": "High-yield debt",
+          "sameAs": "https://en.wikipedia.org/wiki/High-yield_debt"
+        }
+      ],
+      "citation": [
+        {
+          "@type": "Article",
+          "name": "[台股] 週一開盤 4 問答 × AI 信用危機、日債與外資撤離",
+          "url": "https://masonyang-blog.github.io/news/20261206-monday-open-ai-credit-taiwan-fx-qa.html"
+        },
+        {
+          "@type": "Article",
+          "name": "[ORCL] 甲骨文研報 × 燒244億FCF與384bps CDS",
+          "url": "https://masonyang-blog.github.io/project/orcl.html"
+        },
+        {
+          "@type": "Article",
+          "name": "軟銀585bps CDS × Google暫停Mercor與推理漲價",
+          "url": "https://masonyang-blog.github.io/news/20261213-ai-cds-mercor-squeeze.html"
+        },
+        {
+          "@type": "WebPage",
+          "name": "ICE BofA US High Yield Index Option-Adjusted Spread (BAMLH0A0HYM2) — FRED",
+          "url": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://masonyang-blog.github.io/knowledge/credit-spreads-cds.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "CDS 報價與現貨債券 OAS 利差有何本質差異？為何危機初期要優先看 CDS？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "OAS 利差同時包含違約風險、次級市場流動性貼水與提前贖回選擇權成本，且受單一券種成交稀少影響；CDS 是標準化衍生品合約，無需交付實質本金即可單向買進違約保護。在壓力初期，對沖基金與銀行信用交易台會優先透過流動性較高的 CDS 避險，使其價格發現通常領先現貨債券報價。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "如何分辨單一科技巨頭的 CDS 飆升屬於個別事件還是系統性信用凍結？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "實務上須同時交叉比對「單名 5Y CDS」與「全市場美國 HY OAS、CDX 信用指數」。若僅個別高資本支出或表外 SPV 舉債企業 CDS 突破 300bps，而全市場 HY OAS 仍低於 450bps，屬產業結構分化；唯有當 HY OAS 同步跨越 600bps 且初級債券發行停擺，才構成系統性信用凍結。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "私募信貸基金帳面淨值平穩，是否代表信用風險尚未出現？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "並非如此。私募信貸缺乏連續次級市場撮合，多採模型估值（mark-to-model）按季重估，存在明顯的定價時滯與帳面平滑效應。投資人應以公開市場 CDS 利差與高收益債 OAS 作為領先指標，防範兩者之間的估值剪刀差在贖回潮下一次性爆發為淨值下修。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://masonyang-blog.github.io/#author",
+      "name": "Mason Yang",
+      "url": "https://masonyang-blog.github.io/about.html",
+      "jobTitle": "Independent Researcher",
+      "description": "專注於總體經濟、半導體產業鏈與認知神經科學的跨領域研究者。",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://masonyang-blog.github.io/logo.png"
+      },
+      "sameAs": [
+        "https://x.com/MasonYang16"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://masonyang-blog.github.io/#website",
+      "url": "https://masonyang-blog.github.io",
+      "name": "Mason Yang Blog"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://masonyang-blog.github.io/knowledge/credit-spreads-cds.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首頁",
+          "item": "https://masonyang-blog.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "知識百科",
+          "item": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "什麼是信用利差與 CDS 定價 (Credit Spreads & CDS)？違約機率與墮落天使預警",
+          "item": "https://masonyang-blog.github.io/knowledge/credit-spreads-cds.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+
+<body class="theme-bg-body text-slate-800 dark:bg-slate-900 dark:text-slate-200"
+    data-knowledge-id="credit-spreads-cds"
+    data-domain="finance">
+
+    <!-- Scroll Progress Bar -->
+    <div id="scroll-progress-container" class="fixed top-0 left-0 w-full h-0.5 bg-transparent z-[60]">
+        <div id="scroll-progress-bar"
+            class="h-full bg-blue-500 w-full origin-left scale-x-0 transition-transform duration-150 ease-out"></div>
+    </div>
+
+    <!-- Header Host (Closed Shadow DOM Single Nav) -->
+    <div id="header-host"></div>
+
+    <!-- MAIN: Three-Column Layout -->
+    <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+            <!-- CENTER COLUMN -->
+            <div class="flex-1 min-w-0 lg:order-2">
+
+                <!-- 區塊 1：麵包屑與領域屬性列 -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <nav aria-label="Breadcrumb" class="flex text-sm text-slate-500 dark:text-slate-400 mb-6">
+<ol class="flex items-center space-x-1.5 flex-wrap">
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../index.html">首頁</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../apps/topic-knowledge/topic-knowledge.html">知識百科</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li aria-current="page" class="font-medium text-slate-900 dark:text-slate-100 truncate max-w-[180px]">什麼是信用利差與 CDS 定價 (Credit Spreads &amp; CDS)？違約機率與墮落天使預警</li>
+</ol>
+</nav>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="domain-pill px-2.5 py-1 rounded-full text-xs font-bold tracking-wide">
+                            風險管理 / 信用定價
+                        </span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">
+                            最後更新：<time datetime="2026-12-22">2026-12-22</time>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 區塊 2-4：Hero Header Card + BLUF + YMYL -->
+                <header id="article-hero"
+                    class="theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-10 mb-6">
+                    <h1
+                        class="text-2xl sm:text-3xl xl:text-4xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight leading-tight mb-3 font-noto">
+                        什麼是信用利差與 CDS 定價 (Credit Spreads &amp; CDS)？違約機率與墮落天使預警
+                    </h1>
+                    <p class="text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                        焊接「總經無風險利率」、「私募信貸 / BDC」與「AI 信用傳染」的跨市場定價總閥：拆解 OAS、CDS 隱含違約機率與墮落天使強制拋售紅線。
+                    </p>
+
+                    <!-- 區塊 3：首屏核心定義卡 (BLUF Box + 3 量化指標條) -->
+                    <section id="key-facts" aria-label="核心定義與量化指標快查卡"
+                        class="bluf-card rounded-2xl border p-5 sm:p-6 mb-4 shadow-sm">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h2 class="domain-accent-label text-xs font-bold uppercase tracking-widest">
+ 核心定義
+ </h2>
+                            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">credit-spreads-cds</span>
+                        </div>
+                        <p class="text-sm sm:text-base text-slate-900 dark:text-slate-100 leading-relaxed font-medium mb-4">
+                            信用利差（HY/IG OAS）衡量企業債相對於同天期無風險美國公債的違約與流動性風險溢價，而信用違約互換（CDS）則是針對債務違約的標準化保險合約。股票投資人必須追蹤這組雙指標，因為信用市場永遠領先股權定價企業再融資斷裂：一旦投資級單名 CDS 突破 300bps 或 HY OAS 急劇走闊，代表市場已從單純估值修正切入強制去槓桿與違約定價階段。
+                        </p>
+
+                        <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">寬鬆期基準 (HY OAS)</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">&lt; 350 bps</dd>
+                            </div>
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">墮落天使紅線 (單名 5Y CDS)</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">&gt; 300 bps</dd>
+                            </div>
+                            <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                                <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">系統性凍結線 (HY OAS)</dt>
+                                <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">&gt; 800 bps</dd>
+                            </div>
+                        </dl>
+                    </section>
+
+                    <!-- 區塊 4：YMYL 提示條 -->
+                    <aside id="ymyl-scope-banner" aria-label="研究範疇與免責提示"
+                        class="ymyl-banner rounded-xl border px-4 py-2.5 text-xs leading-relaxed mt-4 mb-0 flex items-start gap-2">
+                        <span class="font-bold shrink-0">[範疇聲明]</span>
+                        <p class="m-0">本文為產業機制與財務指標研究筆記，供機構研究與教學參考，非個別標的買賣或信貸投資建議。</p>
+                    </aside>
+                </header>
+
+                <!-- Mobile TOC -->
+                <details class="lg:hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 px-4 py-3 mb-6">
+                    <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center justify-between select-none">
+                        <span>頁面目錄</span>
+                        <span class="text-slate-400 text-[11px] font-normal">展開 / 收合</span>
+                    </summary>
+                    <div id="toc-mobile-target" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 text-sm"></div>
+                </details>
+
+                <!-- Article Body -->
+                <article
+                    class="article-body theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-9 prose prose-slate dark:prose-invert max-w-none prose-base sm:prose-lg leading-relaxed prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-5 prose-h3:text-lg prose-h3:mt-7 prose-h3:mb-3 prose-a:text-blue-600 dark:prose-a:text-blue-400">
+
+                    <!-- 區塊 5：核心機制、量化公式、閾值矩陣與因果傳導圖 -->
+                    <section class="mb-10">
+                        <h2 id="mechanism" class="not-prose indicator-h2">
+                            <span class="number-circle">1</span>
+                            <span class="title-main">信用利差與 CDS 如何運作？量化定價公式與四階體制紅線</span>
+                        </h2>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-6 mb-3">
+                            雙指標分工：現貨 OAS 與衍生品 CDS 的價格發現差異
+                        </h3>
+                        <p>
+                            企業融資風險透過兩個平行市場進行定價。債券次級市場的<strong>選擇權調整利差（OAS）</strong>剔除了內含提前贖回（Call）條款後，衡量企業債相較於同存續期美國公債的總風險補償；而衍生品市場的<strong>信用違約互換（Credit Default Swap, CDS）</strong>則是買方定期支付年化保費（bps），在標的發生違約或債務重組事件時獲得損失賠付的純粹信用合約。由於 CDS 不需要買進龐大現貨本金且流動性高度集中，當市場面臨突發流動性抽離或財報惡化時，機構會優先買進 CDS 避險，使其報價轉折往往領先現貨債券利差。
+                        </p>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-7 mb-3">
+                            核心量化公式與極端情境代入試算
+                        </h3>
+                        <p><strong>1. 信用利差（OAS）結構拆解</strong></p>
+                        <div class="overflow-x-auto my-4">
+                            $$S_{\text{OAS}} = y_{\text{corp}} - y_{\text{UST}} - C_{\text{opt}} = \text{Default Premium} + \text{Liquidity Premium} + \text{Tax/Jump Risk}$$
+                        </div>
+                        <p>
+                            其中 $y_{\text{corp}}$ 為同存續期企業債殖利率，$y_{\text{UST}}$ 為無風險美國公債殖利率，$C_{\text{opt}}$ 為內含提前贖回選擇權成本。當市場進入恐慌階段時，除了預期違約損失擴大外，次級市場買盤撤退推升的流動性溢價往往才是利差瞬間垂直噴發的主因。
+                        </p>
+
+                        <p><strong>2. CDS 利差與隱含違約強度（Credit Triangle 近似公式）</strong></p>
+                        <div class="overflow-x-auto my-4">
+                            $$\lambda \approx \frac{S_{\text{CDS}}}{1 - R}$$
+                            $$PD(T) = 1 - e^{-\lambda T} \approx 1 - \exp\left(-\frac{S_{\text{CDS}}}{1 - R} \cdot T\right)$$
+                        </div>
+                        <p>
+                            $S_{\text{CDS}}$ 為年化 CDS 報價（小數表示），$R$ 為違約回收率（無擔保優先債歷史基準常設 $R = 0.40$），$\lambda$ 為年化違約強度（Hazard Rate），$PD(T)$ 為 $T$ 年期累積隱含違約機率。<strong>極端代入試算</strong>：當單一高資本支出科技巨頭 5 年期 CDS 飆升至 $300\text{ bps}$（即 0.03）且 $R = 0.40$ 時，年化違約強度 $\lambda \approx 0.03 / 0.60 = 5\%$，市場定價的 5 年累積隱含違約機率即高達 $PD(5) = 1 - e^{-0.25} \approx 22.1\%$。
+                        </p>
+
+                        <p><strong>3. 信用利差對成長股估值倍數的二階傳導</strong></p>
+                        <div class="overflow-x-auto my-4">
+                            $$\Delta \text{WACC} \approx w_d \cdot (1 - \tau) \cdot \Delta S_{\text{OAS}} + w_e \cdot \Delta \text{ERP}$$
+                        </div>
+                        <p>
+                            信用利差走闊不僅拉高企業債再融資的稅後邊際資金成本 $w_d(1-\tau)\Delta S_{\text{OAS}}$，也會同步推升股權風險溢價 $\Delta \text{ERP}$，透過加權資金成本（WACC）上移對長久期、高資本開支的成長股產生雙重本益比壓縮，直接連動 <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="tech-rerating" href="../knowledge/tech-rerating.html" title="Tech Re-rating (科技股重估)">Tech Re-rating（科技股重估）</a>。
+                        </p>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-8 mb-3">
+                            四階信用體制與墮落天使（Fallen Angel）臨界矩陣
+                        </h3>
+                        <p>
+                            投資級（IG）債券一旦被降評為高收益（HY），即成為所謂的「墮落天使」。受限於被動債券指數規則與大型壽險機構的投資授權（Mandate），龐大資金被迫在固定時間窗口內機械式拋售，形成流動性斷層。
+                        </p>
+                        <div class="not-prose overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mt-5">
+                            <table class="w-full min-w-[560px] text-left border-collapse theme-bg-card dark:bg-slate-800 text-sm">
+                                <thead class="bg-slate-50 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-700 text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                                    <tr>
+                                        <th class="py-3.5 px-4 font-bold">體制階段</th>
+                                        <th class="py-3.5 px-4 font-bold text-center">美國 HY OAS</th>
+                                        <th class="py-3.5 px-4 font-bold text-center">投資級單名 5Y CDS</th>
+                                        <th class="py-3.5 px-4 font-bold">市場含義與資本行為</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">寬鬆自滿期</td>
+                                        <td class="py-3.5 px-4 font-mono text-center text-slate-700 dark:text-slate-300">&lt; 350 bps</td>
+                                        <td class="py-3.5 px-4 font-mono text-center text-slate-700 dark:text-slate-300">&lt; 70 bps</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">信用風險定價偏低，槓桿併購與表外融資（SPV）高度活躍</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">壓力預警期</td>
+                                        <td class="py-3.5 px-4 font-mono text-center text-slate-700 dark:text-slate-300">450–600 bps</td>
+                                        <td class="py-3.5 px-4 font-mono text-center text-slate-700 dark:text-slate-300">120–250 bps</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">再融資窗口收窄，利息保障倍數偏弱之企業開始現形</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-amber-700 dark:text-amber-400">墮落天使臨界點</td>
+                                        <td class="py-3.5 px-4 font-mono text-center text-amber-700 dark:text-amber-400">600–800 bps</td>
+                                        <td class="py-3.5 px-4 font-mono text-center text-amber-700 dark:text-amber-400">&gt; 300 bps</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">市場定價降評風險，觸發投資級機構強制賣壓與 Stage 3 去槓桿</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-semibold text-rose-700 dark:text-rose-400">系統性凍結期</td>
+                                        <td class="py-3.5 px-4 font-mono text-center text-rose-700 dark:text-rose-400">&gt; 800 bps</td>
+                                        <td class="py-3.5 px-4 font-mono text-center text-rose-700 dark:text-rose-400">&gt; 500 bps</td>
+                                        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">初級發行停擺，私募 BDC 啟動贖回閘門，迫使央行介入流動性救援</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-8 mb-3">
+                            跨市場因果傳導鏈（Causal Diagram）
+                        </h3>
+                        <figure class="not-prose my-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900/60 p-4 overflow-x-auto">
+                            <svg viewBox="0 0 760 210" class="w-full min-w-[600px] h-auto text-slate-800 dark:text-slate-200" role="img" aria-label="信用利差與 CDS 跨市場傳導流程圖">
+                                <defs>
+                                    <marker id="arrow-credit" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#3b82f6" />
+                                    </marker>
+                                </defs>
+                                <rect x="12" y="25" width="160" height="58" rx="10" fill="currentColor" fill-opacity="0.06" stroke="#64748b" stroke-width="1.5" />
+                                <text x="92" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">10Y 美債殖利率</text>
+                                <text x="92" y="68" text-anchor="middle" font-size="10" fill="#64748b">無風險基準利率抬升</text>
+
+                                <rect x="12" y="122" width="160" height="58" rx="10" fill="currentColor" fill-opacity="0.06" stroke="#64748b" stroke-width="1.5" />
+                                <text x="92" y="147" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">利息保障倍數 ICR</text>
+                                <text x="92" y="165" text-anchor="middle" font-size="10" fill="#64748b">償債能力邊際惡化</text>
+
+                                <rect x="260" y="68" width="190" height="72" rx="12" fill="#dbeafe" fill-opacity="0.55" stroke="#2563eb" stroke-width="2" />
+                                <text x="355" y="99" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">信用利差 &amp; CDS</text>
+                                <text x="355" y="119" text-anchor="middle" font-size="10" fill="#1d4ed8">5Y CDS &gt; 300bps 臨界線</text>
+
+                                <rect x="545" y="14" width="200" height="44" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#dc2626" stroke-width="1.5" />
+                                <text x="645" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">AI 信用傳染與墮落天使</text>
+
+                                <rect x="545" y="81" width="200" height="44" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#d97706" stroke-width="1.5" />
+                                <text x="645" y="107" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">私募信貸帳面重估</text>
+
+                                <rect x="545" y="148" width="200" height="44" rx="8" fill="currentColor" fill-opacity="0.06" stroke="#4f46e5" stroke-width="1.5" />
+                                <text x="645" y="174" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">科技股 WACC 殺估值</text>
+
+                                <line x1="172" y1="54" x2="255" y2="95" stroke="#3b82f6" stroke-width="1.8" marker-end="url(#arrow-credit)" />
+                                <line x1="172" y1="151" x2="255" y2="115" stroke="#3b82f6" stroke-width="1.8" marker-end="url(#arrow-credit)" />
+                                <line x1="450" y1="90" x2="540" y2="38" stroke="#3b82f6" stroke-width="1.8" marker-end="url(#arrow-credit)" />
+                                <line x1="450" y1="104" x2="540" y2="103" stroke="#3b82f6" stroke-width="1.8" marker-end="url(#arrow-credit)" />
+                                <line x1="450" y1="118" x2="540" y2="168" stroke="#3b82f6" stroke-width="1.8" marker-end="url(#arrow-credit)" />
+                            </svg>
+                            <figcaption class="text-xs text-slate-500 dark:text-slate-400 mt-2 text-center">
+                                利率抬升與償債能力走弱匯流至 CDS 重定價，進而同步傳導至公開債違約、私募信貸淨值與長久期科技股倍數壓縮。
+                            </figcaption>
+                        </figure>
+                    </section>
+
+                    <!-- 區塊 6：實戰監測、時滯差異與偽訊號辨析 -->
+                    <section class="mb-10">
+                        <h2 id="why-it-matters" class="not-prose indicator-h2">
+                            <span class="number-circle">2</span>
+                            <span class="title-main">實戰監測儀表板、時滯風險與偽訊號辨析</span>
+                        </h2>
+                        <div class="not-prose grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    公開債市 vs. 私募信貸的定價時滯
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    公開市場 CDS 與 HY OAS 採連續撮合即時重定價；相較之下，私募信貸基金與部分 BDC 缺乏活絡次級市場，仰賴季度模型估值（mark-to-model）呈現平穩曲線。兩者之間的「估值剪刀差」並非風險消失，而是延遲確認——當公開信用利差跨越 600bps 後，往往會引發私募機構贖回壓力與集中折價重估。
+                                </p>
+                            </div>
+                            <div class="theme-bg-body dark:bg-slate-900/50 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    決策與風控應用：從股權回檔提早升級警戒
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    若股市下跌但 IG/HY 利差維持平穩，多數屬於盈利預期修正或技術性去槓桿，拉回往往具均值回歸機會；一旦股票下跌伴隨信用利差跳升且高收益債初級發行停擺，意味融資渠道正在封閉，應優先下調高槓桿與長久期成長股倉位，提高現金與短債比重。
+                                </p>
+                            </div>
+                        </div>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-7 mb-3">
+                            實戰盲點與偽訊號辨析
+                        </h3>
+                        <ul>
+                            <li><strong>誤判一：把季末機構再平衡或新債發行潮當成違約警報</strong>——大型企業集中發行投資級新債前，承銷商與債券基金常會短暫透過 CDS 對沖利率與利差風險，造成短期小幅跳升；此時若同業 OAS 未同步走闊且初級市場超額認購倍數健康，屬技術性雜訊而非信用惡化。</li>
+                            <li><strong>誤判二：混淆「單一產業事件」與「系統性信用凍結」</strong>——AI 資本開支膨脹若僅推升特定表外舉債主體 CDS，並未擴散至消費、金融與全市場 CDX 指數，代表市場仍在定價個別商業模式風險，而非全面流動性危機。</li>
+                            <li><strong>誤判三：僅看名目殖利率而忽略利差成分</strong>——當美債殖利率上行但 HY OAS 維持低檔時，企業總融資利率雖升高，市場卻未定價違約風險；真正致命的殺傷力來自無風險利率與信用利差「雙雙上移」的戴維斯雙殺。</li>
+                        </ul>
+                    </section>
+
+                    <!-- 區塊 3/FAQ：與 JSON-LD 100% 同步 -->
+                    <section id="faq-section" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80"
+                        aria-labelledby="faq-section-heading">
+                        <h2 id="faq-section-heading" class="indicator-h2 mb-4">
+                            <span class="number-circle">3</span>
+                            <span class="title-main">常見誤區與紅隊檢核</span>
+                        </h2>
+                        <div class="space-y-3">
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors" open>
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">CDS 報價與現貨債券 OAS 利差有何本質差異？為何危機初期要優先看 CDS？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">OAS 利差同時包含違約風險、次級市場流動性貼水與提前贖回選擇權成本，且受單一券種成交稀少影響；CDS 是標準化衍生品合約，無需交付實質本金即可單向買進違約保護。在壓力初期，對沖基金與銀行信用交易台會優先透過流動性較高的 CDS 避險，使其價格發現通常領先現貨債券報價。</div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors">
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">如何分辨單一科技巨頭的 CDS 飆升屬於個別事件還是系統性信用凍結？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">實務上須同時交叉比對「單名 5Y CDS」與「全市場美國 HY OAS、CDX 信用指數」。若僅個別高資本支出或表外 SPV 舉債企業 CDS 突破 300bps，而全市場 HY OAS 仍低於 450bps，屬產業結構分化；唯有當 HY OAS 同步跨越 600bps 且初級債券發行停擺，才構成系統性信用凍結。</div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors">
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">私募信貸基金帳面淨值平穩，是否代表信用風險尚未出現？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">並非如此。私募信貸缺乏連續次級市場撮合，多採模型估值（mark-to-model）按季重估，存在明顯的定價時滯與帳面平滑效應。投資人應以公開市場 CDS 利差與高收益債 OAS 作為領先指標，防範兩者之間的估值剪刀差在贖回潮下一次性爆發為淨值下修。</div>
+                            </details>
+                        </div>
+                    </section>
+
+                    <!-- 區塊 7：站內深度研報與關聯詞條 -->
+                    <section id="hub-spoke-links" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="hub-spoke-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            站內深度研報與關聯詞條
+                        </h2>
+
+                        <div class="grid grid-cols-1 gap-3 mb-5">
+                            <a href="../news/20261206-monday-open-ai-credit-taiwan-fx-qa.html"
+                                class="block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+ 深度研報延伸
+ </span>
+                                <span class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 block">
+                                    週一開盤 4 問答 AI 信用危機、日債拋售與 1.1 兆外資撤離 →
+                                </span>
+                            </a>
+                            <a href="../project/orcl.html"
+                                class="block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+                                    個股深度研報 (Project Spoke)
+                                </span>
+                                <span class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 block">
+                                    [ORCL] 甲骨文深度研報 × Q2 燒 $244 億 FCF、$1,348.5 億債務與 384 bps CDS 重估 →
+                                </span>
+                            </a>
+                            <a href="../news/20261213-ai-cds-mercor-squeeze.html"
+                                class="block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+ 深度研報延伸
+ </span>
+                                <span class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 block">
+                                    軟銀585bps CDS × Google暫停Mercor與推理漲價 →
+                                </span>
+                            </a>
+                        </div>
+
+                        <div class="mb-5">
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                                關聯知識詞條（拓撲鄰居）
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <a href="../knowledge/knl-macro-treasury-yield.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    美國十年期公債殖利率
+                                </a>
+                                <a href="../knowledge/interest-coverage-ratio.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    利息保障倍數 (ICR)
+                                </a>
+                                <a href="../knowledge/ai-credit-contagion.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    AI 信用傳染
+                                </a>
+                                <a href="../knowledge/credit-default.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    信用違約 (Credit Default)
+                                </a>
+                                <a href="../knowledge/private-credit.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    私人信貸 (Private Credit)
+                                </a>
+                                <a href="../knowledge/tech-rerating.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    科技股重估 (Tech Re-rating)
+                                </a>
+                                <a href="../knowledge/soros-reflexivity.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    反身性理論 (Reflexivity)
+                                </a>
+                                <a href="../apps/topic-knowledge/topic-knowledge.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold domain-accent-label hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    返回知識百科總覽 →
+                                </a>
+                            </div>
+                        </div>
+
+                        <div id="related-articles-container" class="lg:hidden mt-4"></div>
+                    </section>
+
+                    <!-- 區塊 8：參考文獻與作者資訊 -->
+                    <section id="citations-author" class="not-prose pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="citations-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            權威文獻出處與作者資訊
+                        </h2>
+
+                        <div class="mb-6">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+ 參考文獻與一手資料來源
+ </h3>
+                            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                                <li>
+                                    St. Louis Fed (FRED) —
+                                    <a href="https://fred.stlouisfed.org/series/BAMLH0A0HYM2" target="_blank" rel="noopener noreferrer"
+                                        class="text-blue-600 dark:text-blue-400 hover:underline">
+                                        ICE BofA US High Yield Index Option-Adjusted Spread (BAMLH0A0HYM2)
+                                    </a>
+                                </li>
+                                <li>
+                                    Wikipedia —
+                                    <a href="https://en.wikipedia.org/wiki/Credit_default_swap" target="_blank" rel="noopener noreferrer"
+                                        class="text-blue-600 dark:text-blue-400 hover:underline">
+                                        Credit default swap &amp; Credit Triangle Pricing
+                                    </a>
+                                </li>
+                                <li>
+                                    Robert C. Merton (1974), <em>On the Pricing of Corporate Debt: The Risk Structure of Interest Rates</em>, Journal of Finance.
+                                </li>
+                            </ol>
+                        </div>
+
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <p class="text-sm font-bold text-slate-900 dark:text-slate-100 m-0">
+                                    作者：<a href="../about.html" class="hover:underline">Mason Yang</a>
+                                </p>
+                                <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 mb-0">
+                                    專注於總體經濟、AI 半導體供應鏈與高壓工作者認知科學研究。
+                                </p>
+                            </div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                                <span>修訂紀錄：</span><time datetime="2026-12-22">2026-12-22</time>
+                            </div>
+                        </div>
+                    </section>
+
+                </article>
+            </div>
+
+            <!-- LEFT STICKY SIDEBAR: Desktop TOC -->
+            <aside class="hidden lg:block w-56 xl:w-60 shrink-0 lg:order-1">
+                <div class="toc-sidebar sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+                    <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 px-1">
+                        目錄導覽
+                    </p>
+                    <div id="toc-desktop-host" class="text-sm"></div>
+                    <button id="back-to-top-sidebar"
+                        class="mt-8 hidden w-full text-left text-xs text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors px-1 py-1 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+                        </svg>
+                        回到頂部
+                    </button>
+                </div>
+            </aside>
+
+            <!-- RIGHT STICKY SIDEBAR -->
+            <aside class="hidden lg:block w-72 xl:w-80 shrink-0 lg:order-3">
+                <div class="sticky top-24 space-y-5">
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+                            <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                                實體資訊卡
+                            </p>
+                        </div>
+                        <dl class="divide-y divide-slate-100 dark:divide-slate-700 text-xs">
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">領域標籤</dt>
+                                <dd class="font-medium text-slate-800 dark:text-slate-200">風險管理 (Risk)</dd>
+                            </div>
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">關鍵閾值</dt>
+                                <dd class="font-mono font-medium text-slate-800 dark:text-slate-200">CDS &gt; 300bps</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-4 space-y-3">
+                        <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                            閱讀母文 CTA
+                        </p>
+                        <a href="../news/20261206-monday-open-ai-credit-taiwan-fx-qa.html"
+                            class="block w-full text-center px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors">
+                            前往深度研報母文 →
+                        </a>
+                        <div id="related-knowledge-sidebar-host" class="pt-2 border-t border-slate-100 dark:border-slate-700"></div>
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Footer Host (Closed Shadow DOM) -->
+    <div id="footer-host"></div>
+
+    <!-- Back to Top Button -->
+    <button id="back-to-top"
+        class="fixed bottom-8 right-8 z-50 bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-full shadow-lg transition-all duration-300 translate-y-20 opacity-0 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+        aria-label="回到頂部">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+        </svg>
+    </button>
+
+    <!-- Scripts (Zero-Build Relative Paths) -->
+    <script src="../assets/js/core/core-header.js"></script>
+    <script src="../assets/js/core/core-footer.js"></script>
+    <script src="../assets/js/core/core-taxonomy.js"></script>
+    <script src="../assets/js/data/core-articles-data.js"></script>
+    <script src="../assets/js/data/core-articles-repository.js"></script>
+    <script src="../assets/js/data/app-knowledge-data.js"></script>
+    <script src="../assets/js/ui/ui-toc-responsive.js"></script>
+    <script src="../assets/js/ui/ui-toc-desktop.js"></script>
+    <script src="../assets/js/widgets/algo-article-recommender.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles-styles.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles.js"></script>
+    <script src="../assets/js/components/smart-math-renderer.js"></script>
+    <script src="../assets/js/widgets/widget-knowledge-tooltip.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            new HeaderComponent().setHomeUrl('../index.html').init();
+            new FooterComponent().init();
+
+            if (typeof ArticleTOC !== 'undefined') { new ArticleTOC().init(); }
+            if (window.ResponsiveTocComponent) { new ResponsiveTocComponent().init(); }
+
+            const progressBar = document.getElementById('scroll-progress-bar');
+            const bttBtn = document.getElementById('back-to-top');
+            const bttSidebarBtn = document.getElementById('back-to-top-sidebar');
+
+            let _scrollRafPending = false;
+            window.addEventListener('scroll', () => {
+                if (_scrollRafPending) return;
+                _scrollRafPending = true;
+                window.requestAnimationFrame(() => {
+                    _scrollRafPending = false;
+                    const winScroll = document.documentElement.scrollTop;
+                    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    if (progressBar) {
+                        progressBar.style.transform = `scaleX(${height > 0 ? Math.min(1, Math.max(0, winScroll / height)) : 0})`;
+                    }
+                    const isScrolled = winScroll > 500;
+                    if (bttBtn) {
+                        bttBtn.classList.toggle('translate-y-20', !isScrolled);
+                        bttBtn.classList.toggle('opacity-0', !isScrolled);
+                        bttBtn.classList.toggle('translate-y-0', isScrolled);
+                        bttBtn.classList.toggle('opacity-100', isScrolled);
+                    }
+                    if (bttSidebarBtn) {
+                        bttSidebarBtn.classList.toggle('hidden', !isScrolled);
+                    }
+                });
+            }, { passive: true });
+
+            [bttBtn, bttSidebarBtn].forEach(btn => {
+                if (btn) btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+            });
+
+            const knowledgeId = document.body.dataset.knowledgeId;
+            if (knowledgeId && window.RelatedArticlesComponent) {
+                const repo = window.CoreKnowledgeRepository;
+                const item = repo ? repo.getById(knowledgeId) : null;
+                const entityName = item ? item.title : '';
+
+                if (entityName) {
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-knowledge-sidebar-host')
+                        .setEntityName(entityName)
+                        .setLayout('list')
+                        .setLimit(5)
+                        .setShowHeader(false)
+                        .init();
+
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-articles-container')
+                        .setEntityName(entityName)
+                        .setLayout('grid')
+                        .setLimit(3)
+                        .setShowHeader(true)
+                        .init();
+                }
+            }
+        });
+    </script>
+
+</body>
+
+</html>

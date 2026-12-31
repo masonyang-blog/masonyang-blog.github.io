@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script>
+        if (window.location.hostname === "masonyang-blog.github.io") {
+            const gtagScript = document.createElement("script");
+            gtagScript.async = true;
+            gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-4RKTYWVLXN";
+            document.head.appendChild(gtagScript);
+
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            gtag("js", new Date());
+            gtag("config", "G-4RKTYWVLXN");
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/brand/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/brand/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+
+    <title>什麼是雙曲折現 (Hyperbolic Discounting)？拖延與偏好反轉</title>
+    <meta property="og:title" content="什麼是雙曲折現 (Hyperbolic Discounting)？拖延與偏好反轉">
+    <meta name="twitter:title" content="什麼是雙曲折現 (Hyperbolic Discounting)？拖延與偏好反轉">
+    <meta name="description" content="雙曲折現 (Hyperbolic Discounting) 透過公式 V = A / (1 + kD) 解釋拖延症、衝動消費與時間不一致性：為何遠看會理性選大獎勵，臨近時卻被眼前誘惑翻盤。解析預先承諾機制、Type I 誤用紅線與例外。">
+    <meta property="og:description" content="雙曲折現 (Hyperbolic Discounting) 透過公式 V = A / (1 + kD) 解釋拖延症、衝動消費與時間不一致性：為何遠看會理性選大獎勵，臨近時卻被眼前誘惑翻盤。解析預先承諾機制、Type I 誤用紅線與例外。">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://masonyang-blog.github.io/knowledge/hyperbolic-discounting.html">
+    <meta name="keywords" content="雙曲折現, Hyperbolic Discounting, 時間不一致性, 偏好反轉, 拖延症, 預先承諾機制, 知識百科">
+    <meta name="category" content="knowledge">
+    <meta name="topic" content="topic-personal">
+    <meta name="tags" content="mental-models, decision-making, behavioral-economics, neurobiology">
+    <link rel="canonical" href="https://masonyang-blog.github.io/knowledge/hyperbolic-discounting.html">
+
+    <!-- Theme Core (Must be first to prevent FOUC) -->
+    <script src="../assets/js/core/core-theme.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#15202e' }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+
+    <!-- Custom Styles (Zero-Build Relative Paths) -->
+    <link rel="stylesheet" href="../assets/css/custom-tokens.css">
+    <link rel="stylesheet" href="../assets/css/custom-typography.css">
+    <link rel="stylesheet" href="../assets/css/custom-layout.css">
+    <link rel="stylesheet" href="../assets/css/custom-components.css">
+    <link rel="stylesheet" href="../assets/css/custom-article.css">
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        html { scroll-behavior: smooth; }
+        h2[id], h3[id], section[id] { scroll-margin-top: 6rem; }
+        .toc-sidebar::-webkit-scrollbar { width: 4px; }
+        .toc-sidebar::-webkit-scrollbar-track { background: transparent; }
+        .toc-sidebar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 2px; }
+
+        body[data-domain="neuro"] {
+            --domain-badge-bg: #ccfbf1;
+            --domain-badge-fg: #0f766e;
+            --domain-card-bg: rgba(240, 253, 250, 0.75);
+            --domain-card-border: rgba(94, 234, 212, 0.85);
+            --domain-accent-text: #0f766e;
+            --domain-ymyl-bg: #f8fafc;
+            --domain-ymyl-border: #e2e8f0;
+            --domain-ymyl-fg: #475569;
+        }
+        html.dark body[data-domain="neuro"] {
+            --domain-badge-bg: rgba(19, 78, 74, 0.5);
+            --domain-badge-fg: #5eead4;
+            --domain-card-bg: rgba(15, 23, 42, 0.7);
+            --domain-card-border: rgba(20, 184, 166, 0.55);
+            --domain-accent-text: #2dd4bf;
+            --domain-ymyl-bg: rgba(15, 23, 42, 0.55);
+            --domain-ymyl-border: #334155;
+            --domain-ymyl-fg: #94a3b8;
+        }
+        .domain-pill { background-color: var(--domain-badge-bg); color: var(--domain-badge-fg); }
+        .bluf-card { background-color: var(--domain-card-bg); border-color: var(--domain-card-border); }
+        .domain-accent-label { color: var(--domain-accent-text); }
+        .ymyl-banner { background-color: var(--domain-ymyl-bg); border-color: var(--domain-ymyl-border); color: var(--domain-ymyl-fg); }
+    </style>
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "TechArticle",
+        "DefinedTerm"
+      ],
+      "@id": "https://masonyang-blog.github.io/knowledge/hyperbolic-discounting.html#article",
+      "isPartOf": {
+        "@id": "https://masonyang-blog.github.io/#website"
+      },
+      "author": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "publisher": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "headline": "雙曲折現 (Hyperbolic Discounting)",
+      "name": "雙曲折現",
+      "alternateName": "Hyperbolic Discounting",
+      "termCode": "hyperbolic-discounting",
+      "description": "雙曲折現 (Hyperbolic Discounting) 透過公式 V = A / (1 + kD) 解釋拖延症、衝動消費與時間不一致性：為何遠看會理性選大獎勵，臨近時卻被眼前誘惑翻盤。解析預先承諾機制、Type I 誤用紅線與例外。",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html#glossary",
+        "name": "Mason Yang Blog 跨領域知識百科",
+        "url": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+      },
+      "datePublished": "2026-12-27",
+      "dateModified": "2026-12-27",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://masonyang-blog.github.io/knowledge/hyperbolic-discounting.html"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Hyperbolic discounting",
+          "sameAs": "https://en.wikipedia.org/wiki/Hyperbolic_discounting"
+        }
+      ],
+      "mentions": [
+        {
+          "@type": "Thing",
+          "name": "Time inconsistency"
+        },
+        {
+          "@type": "Thing",
+          "name": "Precommitment"
+        }
+      ],
+      "citation": [
+        {
+          "@type": "ScholarlyArticle",
+          "name": "Golden Eggs and Hyperbolic Discounting (Laibson, 1997)",
+          "url": "https://doi.org/10.1162/003355397555253"
+        },
+        {
+          "@type": "ScholarlyArticle",
+          "name": "Wikipedia — Hyperbolic Discounting",
+          "url": "https://en.wikipedia.org/wiki/Hyperbolic_discounting"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://masonyang-blog.github.io/knowledge/hyperbolic-discounting.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "雙曲折現與傳統經濟學的「指數折現」有什麼本質差異？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "指數折現 V = A · e^(-rD) 在任何時間視窗的折現率都是常數，因此只要今天覺得 B 比 A 好，30 天後依然偏好 B（時間一致）。雙曲折現 V = A / (1 + kD) 則在延遲 D 接近零時極度陡峭，造成「遠期理性、眼前衝動」的偏好反轉 (Preference Reversal)，精準刻畫真實人類的拖延與儲蓄困境。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "雙曲折現的 Type I 誤用紅線是什麼？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "最常見的錯誤有兩類：一是把時間不一致性誤歸咎於「意志力薄弱」，反覆依賴當下決心對抗 D→0 的陡峭折現，結果屢戰屢敗；二是在金融定價與策略規劃中直接套用恆定折現率，忽略投資人與消費者在短期贖回、追高殺低與分期貸款中展現的當下偏好 (Present Bias)。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "如何對抗甚至善用雙曲折現（Type II 例外與破局法）？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "標準破局法是在「D 還很遠、理性佔優」時部署預先承諾機制 (Pre-commitment)，例如自動扣款儲蓄、封鎖娛樂介面或公開對賭，讓未來違約成本瞬間拉高；此外反向善用當下偏好 (D→0)，透過「誘惑捆綁」為長期學習補上即時微回饋，並注意在生存危機下適當折現遙遠假設反而能避免分析癱瘓。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://masonyang-blog.github.io/#author",
+      "name": "Mason Yang",
+      "url": "https://masonyang-blog.github.io/about.html",
+      "jobTitle": "Independent Researcher",
+      "description": "專注於總體經濟、半導體產業鏈與認知神經科學的跨領域研究者。",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://masonyang-blog.github.io/logo.png"
+      },
+      "sameAs": [
+        "https://x.com/MasonYang16"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://masonyang-blog.github.io/#website",
+      "url": "https://masonyang-blog.github.io",
+      "name": "Mason Yang Blog"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://masonyang-blog.github.io/knowledge/hyperbolic-discounting.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首頁",
+          "item": "https://masonyang-blog.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "知識百科",
+          "item": "https://masonyang-blog.github.io/apps/topic-knowledge/topic-knowledge.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "什麼是雙曲折現 (Hyperbolic Discounting)？拖延與偏好反轉",
+          "item": "https://masonyang-blog.github.io/knowledge/hyperbolic-discounting.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+
+<body class="theme-bg-body text-slate-800 dark:bg-slate-900 dark:text-slate-200"
+    data-knowledge-id="hyperbolic-discounting"
+    data-domain="neuro">
+
+    <!-- Scroll Progress Bar -->
+    <div id="scroll-progress-container" class="fixed top-0 left-0 w-full h-0.5 bg-transparent z-[60]">
+        <div id="scroll-progress-bar"
+            class="h-full bg-teal-500 w-full origin-left scale-x-0 transition-transform duration-150 ease-out"></div>
+    </div>
+
+    <!-- Header Host (Closed Shadow DOM Single Nav) -->
+    <div id="header-host"></div>
+
+    <!-- MAIN: Three-Column Layout -->
+    <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+            <!-- CENTER COLUMN -->
+            <div class="flex-1 min-w-0 lg:order-2">
+
+                <!-- 區塊 1：麵包屑與領域屬性列 -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <nav aria-label="Breadcrumb" class="flex text-sm text-slate-500 dark:text-slate-400 mb-6">
+<ol class="flex items-center space-x-1.5 flex-wrap">
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../index.html">首頁</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../apps/topic-knowledge/topic-knowledge.html">知識百科</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg></li>
+<li aria-current="page" class="font-medium text-slate-900 dark:text-slate-100 truncate max-w-[260px]">什麼是雙曲折現 (Hyperbolic Discounting)？拖延與偏好反轉</li>
+</ol>
+</nav>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="domain-pill px-2.5 py-1 rounded-full text-xs font-bold tracking-wide">
+                            心智模型與決策數學
+                        </span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">
+                            最後更新：<time datetime="2026-12-27">2026-12-27</time>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 區塊 2-4：Hero Header Card + BLUF + YMYL -->
+                <header id="article-hero"
+                    class="theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-10 mb-6">
+                    <h1 class="text-2xl sm:text-3xl xl:text-4xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight leading-tight mb-3 font-noto">
+                        雙曲折現 (Hyperbolic Discounting)
+                    </h1>
+                    <p class="text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                        昨天晚上明明理性決定今天早起專注、戒掉熬夜與追高停損，為什麼鬧鐘響起或盤面跳動的那一瞬間，所有的長期計畫卻全部反轉？
+                    </p>
+
+                <!-- 區塊 3：首屏核心定義卡 -->
+                <section id="key-facts" aria-label="核心定義與量化指標快查卡"
+                    class="bluf-card rounded-2xl border p-5 sm:p-6 mb-4 shadow-sm">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <h2 class="domain-accent-label text-xs font-bold uppercase tracking-widest">
+                            核心定義
+                        </h2>
+                        <span class="text-xs font-mono text-slate-500 dark:text-slate-400">hyperbolic-discounting</span>
+                    </div>
+                    <p class="text-sm sm:text-base text-slate-900 dark:text-slate-100 leading-relaxed font-medium mb-4">
+                        雙曲折現（V = A / (1 + kD)）量化了人類大腦對「立即性」的非線性偏愛：當獎勵延遲 D 接近零時，主觀折現率異常陡峭，導致兩個選項在遠期與眼前的偏好順序徹底對調，這就是拖延症、衝動交易與策略搖擺的底層數學結構。
+                    </p>
+
+                    <!-- 3 關鍵量化/結構錨點 -->
+                    <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                            <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">核心表達式</dt>
+                            <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">V = A / (1 + kD)</dd>
+                        </div>
+                        <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                            <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">核心病理特徵</dt>
+                            <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">偏好反轉 / 時間不一致</dd>
+                        </div>
+                        <div class="rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 p-3">
+                            <dt class="text-slate-500 dark:text-slate-400 font-semibold mb-1">實戰防禦工具</dt>
+                            <dd class="font-mono font-bold text-sm text-slate-900 dark:text-slate-100">預先承諾機制 (Pre-commit)</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <!-- 區塊 4：YMYL 定位與免責提示條 -->
+                <aside id="ymyl-scope-banner" aria-label="研究範疇與免責提示"
+                    class="ymyl-banner rounded-xl border px-4 py-2.5 text-xs leading-relaxed mt-4 mb-0 flex items-start gap-2">
+                    <span class="font-bold shrink-0">研究範疇</span>
+                    <p class="m-0">本文為行為經濟學與認知神經科學心智模型筆記，旨在協助建立結構化防呆與自控系統，非臨床心理治療或個別投資建議。</p>
+                </aside>
+                </header>
+
+                <!-- Mobile TOC -->
+                <details class="lg:hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 px-4 py-3 mb-6">
+                    <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center justify-between select-none">
+                        <span>頁面目錄</span>
+                        <span class="text-slate-400 text-[11px] font-normal">展開 / 收合</span>
+                    </summary>
+                    <div id="toc-mobile-target" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 text-sm"></div>
+                </details>
+
+                <!-- Article Body Card -->
+                <article
+                    class="article-body theme-bg-card dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-9 prose prose-slate dark:prose-invert max-w-none prose-base sm:prose-lg leading-relaxed prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-5 prose-h3:text-lg prose-h3:mt-7 prose-h3:mb-3 prose-a:text-teal-600 dark:prose-a:text-teal-400">
+
+                    <!-- 區塊 5：核心機制拆解與結構化對照表 -->
+                    <section class="mb-10">
+                        <h2 id="mechanism" class="not-prose indicator-h2">
+                            <span class="number-circle">1</span>
+                            <span class="title-main">雙曲折現如何運作？偏好反轉的精確交叉點</span>
+                        </h2>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-6 mb-3">
+                            為何遠期理性會在最後一刻崩盤？
+                        </h3>
+                        <p class="font-mono text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 text-center">V = A / (1 + kD) &nbsp;&nbsp; vs. &nbsp;&nbsp; V<sub>exp</sub> = A &middot; e<sup>-rD</sup></p>
+                        <p>公式中，<code>A</code> 是未來獎勵的客觀價值，<code>D</code> 是必須等待的時間延遲，<code>k</code> 是個人的衝動係數（壓力越大或 <a href="../knowledge/cortisol-prefrontal-dysregulation.html">皮質醇升高劫持前額葉</a> 時 <code>k</code> 會急劇攀升），<code>V</code> 則是當下大腦感受到的主觀價值。經濟學的準雙曲模型（Laibson, 1997）進一步以現期偏誤因子 <code>&beta;</code> 刻畫「現在 vs. 未來」的劇烈折價斷層。</p>
+                        <ol>
+                            <li><strong>步驟一（遠期的冷靜計算）</strong>：假設選項 S 為「早點拿到 <code>100</code>」、選項 L 為「多等 <code>10</code> 天拿到 <code>150</code>」，衝動係數 <code>k = 0.2</code>。在 <code>D = 30</code> 天 vs. <code>40</code> 天的遠期視窗，<code>V(L) = 16.67 &gt; V(S) = 14.29</code>，大腦會毫不猶豫承諾選 L。</li>
+                            <li><strong>步驟二（抵達交叉臨界點）</strong>：隨著時間推進，兩條雙曲曲線在 <code>D = 15</code> 天處精確交叉（此時 <code>V(S) = V(L) = 25.00</code>）。</li>
+                            <li><strong>步驟三（D &rarr; 0 的瞬間翻盤）</strong>：一旦進入 <code>D &lt; 15</code> 天，誘惑主觀價值反超長期目標；當選項 S 來到眼前（<code>D = 0</code> vs. <code>10</code> 天），<code>V(S) = 100.00</code> 直接以兩倍差距輾壓 <code>V(L) = 50.00</code>，決策被 <a href="../knowledge/dual-process-theory.html">雙系統中的系統 1</a> 徹底接管。</li>
+                        </ol>
+
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mt-8 mb-3">
+                            雙曲折現 (k = 0.2) 偏好反轉量化試算表
+                        </h3>
+                        <div class="not-prose overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mt-6">
+                            <table class="w-full min-w-[540px] text-left border-collapse theme-bg-card dark:bg-slate-800 text-sm">
+                                <thead class="bg-slate-50 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-700 text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                                    <tr>
+                                        <th class="py-3.5 px-4 font-bold">距離選項 S 天數 (D)</th>
+                                        <th class="py-3.5 px-4 font-bold">選項 S (100, D 天)</th>
+                                        <th class="py-3.5 px-4 font-bold">選項 L (150, D+10 天)</th>
+                                        <th class="py-3.5 px-4 font-bold">當下偏好勝出方</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-mono font-semibold text-slate-900 dark:text-slate-100">D = 30 天</td>
+                                        <td class="py-3.5 px-4 font-mono text-slate-700 dark:text-slate-300">14.29</td>
+                                        <td class="py-3.5 px-4 font-mono font-bold text-emerald-700 dark:text-emerald-400">16.67</td>
+                                        <td class="py-3.5 px-4 text-emerald-700 dark:text-emerald-400 font-semibold">選項 L（長期理性）</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-mono font-semibold text-amber-700 dark:text-amber-400">D = 15 天 (交叉點)</td>
+                                        <td class="py-3.5 px-4 font-mono text-amber-700 dark:text-amber-400">25.00</td>
+                                        <td class="py-3.5 px-4 font-mono text-amber-700 dark:text-amber-400">25.00</td>
+                                        <td class="py-3.5 px-4 text-amber-700 dark:text-amber-400 font-semibold">無差異臨界線</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-mono font-semibold text-rose-700 dark:text-rose-400">D = 10 天</td>
+                                        <td class="py-3.5 px-4 font-mono font-bold text-rose-700 dark:text-rose-400">33.33</td>
+                                        <td class="py-3.5 px-4 font-mono text-slate-700 dark:text-slate-300">30.00</td>
+                                        <td class="py-3.5 px-4 text-rose-700 dark:text-rose-400 font-semibold">選項 S（發生反轉）</td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-700/40 transition-colors">
+                                        <td class="py-3.5 px-4 font-mono font-semibold text-rose-800 dark:text-rose-300">D = 0 天 (此刻眼前)</td>
+                                        <td class="py-3.5 px-4 font-mono font-bold text-rose-800 dark:text-rose-300">100.00</td>
+                                        <td class="py-3.5 px-4 font-mono text-slate-700 dark:text-slate-300">50.00</td>
+                                        <td class="py-3.5 px-4 text-rose-800 dark:text-rose-300 font-semibold">選項 S（2:1 輾壓）</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 mt-4">註：對照傳統指數折現（如 <code>r = 0.03</code> / 天），選項 L 與選項 S 的主觀價值比值恆定為 <code>1.5 &times; e<sup>-0.3</sup> &approx; 1.11</code>，在任何距離下皆不會翻盤。</p>
+                    </section>
+
+                    <!-- 區塊 6：實戰與決策意義（含 Type I / Type II 雙向濾網） -->
+                    <section class="mb-10">
+                        <h2 id="why-it-matters" class="not-prose indicator-h2">
+                            <span class="number-circle">2</span>
+                            <span class="title-main">實戰濾網：Type I 誤用紅線與 Type II 例外突破</span>
+                        </h2>
+                        <div class="not-prose grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
+                            <div class="rounded-xl border border-rose-200/80 dark:border-rose-900/60 bg-rose-50/50 dark:bg-rose-950/20 p-5">
+                                <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400 block mb-1">TYPE I · 誤用紅線（何時會害死你）</span>
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    迷信意志力對抗生理曲線，或誤套恆定折現率
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    以為「只要下定決心就能克服拖延與凹單」，等於讓理性在 <code>D &rarr; 0</code> 戰場上裸戰 2:1 的神經權重失衡；在財務預測與產品留存模型中，若假設用戶與投資人嚴格遵守指數折現，亦會低估短期暴跌恐慌贖回與分期消費誘惑帶來的劇烈波動。
+                                </p>
+                            </div>
+                            <div class="rounded-xl border border-emerald-200/80 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/20 p-5">
+                                <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 block mb-1">TYPE II · 例外突破（預先承諾與善用當下）</span>
+                                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">
+                                    尤利西斯合約與即時回饋設計
+                                </h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">
+                                    高手的解法是在 <code>D &gt; 15</code> 理性期就鎖死退路（如發薪日自動扣款、交易硬停損單、物理隔離手機），稱為預先承諾機制 (Pre-commitment)；反過來也可為長期任務綁定即時微獎勵以縮短感受延遲 <code>D</code>。另外在急性生存危機中，壓低遠期假設權重、快速止損行動反而是進化保留的優勢。
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 常見誤區與紅隊檢核 -->
+                    <section id="faq-section" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80"
+                        aria-labelledby="faq-section-heading">
+                        <h2 id="faq-section-heading" class="indicator-h2 mb-4">
+                            <span class="number-circle">3</span>
+                            <span class="title-main">常見誤區與紅隊檢核</span>
+                        </h2>
+                        <div class="space-y-3">
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors" open>
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">雙曲折現與傳統經濟學的「指數折現」有什麼本質差異？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    指數折現 V = A · e^(-rD) 在任何時間視窗的折現率都是常數，因此只要今天覺得 B 比 A 好，30 天後依然偏好 B（時間一致）。雙曲折現 V = A / (1 + kD) 則在延遲 D 接近零時極度陡峭，造成「遠期理性、眼前衝動」的偏好反轉 (Preference Reversal)，精準刻畫真實人類的拖延與儲蓄困境。
+                                </div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors">
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">雙曲折現的 Type I 誤用紅線是什麼？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    最常見的錯誤有兩類：一是把時間不一致性誤歸咎於「意志力薄弱」，反覆依賴當下決心對抗 D→0 的陡峭折現，結果屢戰屢敗；二是在金融定價與策略規劃中直接套用恆定折現率，忽略投資人與消費者在短期贖回、追高殺低與分期貸款中展現的當下偏好 (Present Bias)。
+                                </div>
+                            </details>
+                            <details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 transition-colors">
+                                <summary class="flex justify-between items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base list-none select-none [&::-webkit-details-marker]:hidden">
+                                    <span class="faq-question">如何對抗甚至善用雙曲折現（Type II 例外與破局法）？</span>
+                                    <span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    </span>
+                                </summary>
+                                <div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    標準破局法是在「D 還很遠、理性佔優」時部署預先承諾機制 (Pre-commitment)，例如自動扣款儲蓄、封鎖娛樂介面或公開對賭，讓未來違約成本瞬間拉高；此外反向善用當下偏好 (D→0)，透過「誘惑捆綁」為長期學習補上即時微回饋，並注意在生存危機下適當折現遙遠假設反而能避免分析癱瘓。
+                                </div>
+                            </details>
+                        </div>
+                    </section>
+
+                    <!-- 區塊 7：站內知識圖譜與深度閱讀橋樑 -->
+                    <section id="hub-spoke-links" class="not-prose mb-10 pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="hub-spoke-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            站內深度研報與關聯詞條
+                        </h2>
+
+                        <div class="grid grid-cols-1 gap-3 mb-5">
+                            <a href="../post/topic-mental-models.html#model-21"
+                                class="block rounded-xl border border-teal-200 dark:border-teal-800 bg-teal-50/60 dark:bg-teal-950/25 p-4 hover:border-teal-400 dark:hover:border-teal-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+                                    返航專題樞紐錨點 (#model-21)
+                                </span>
+                                <span class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 block">
+                                    返回心智模型與決策認知架構專題：定位 #21 雙曲折現與雙向濾網速查表 →
+                                </span>
+                            </a>
+                            <a href="../post/system1-vs-system2-cognitive-decision-comparison.html"
+                                class="block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 hover:border-teal-400 dark:hover:border-teal-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+                                    雙系統決策對決 (Cognition)
+                                </span>
+                                <span class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 block">
+                                    系統 1 vs. 系統 2 決策架構｜神經基線與交易紀律對決 →
+                                </span>
+                            </a>
+                            <a href="../post/deep-focus-vs-fragmented-input-neuroplasticity.html"
+                                class="block rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 hover:border-teal-400 dark:hover:border-teal-500 transition-colors">
+                                <span class="domain-accent-label text-[11px] font-bold uppercase tracking-wider block mb-1">
+                                    注意力重塑 (Neuroplasticity)
+                                </span>
+                                <span class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 block">
+                                    深度專注 vs. 碎片化輸入｜神經可塑性與髓鞘化認知重塑 →
+                                </span>
+                            </a>
+                        </div>
+
+                        <div class="mb-5">
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                                關聯知識詞條
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <a href="../knowledge/dual-process-theory.html" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">雙系統認知理論 (頻寬限制)</a>
+                                <a href="../knowledge/cortisol-prefrontal-dysregulation.html" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">高壓皮質醇與前額葉失靈</a>
+                                <a href="../knowledge/expected-value.html" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">期望值函數 (不對稱賠率)</a>
+                                <a href="../knowledge/exponential-function.html" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">指數函數 (複利與潛伏期)</a>
+                                <a href="../apps/topic-knowledge/topic-knowledge.html"
+                                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold domain-accent-label hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    返回知識百科總覽 →
+                                </a>
+                            </div>
+                        </div>
+
+                        <div id="related-articles-container" class="lg:hidden mt-4"></div>
+                    </section>
+
+                    <!-- 區塊 8：權威文獻出處與作者 E-E-A-T 卡 -->
+                    <section id="citations-author" class="not-prose pt-6 border-t border-slate-200 dark:border-slate-700/80">
+                        <h2 id="citations-heading" class="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-4">
+                            權威文獻出處與作者資訊
+                        </h2>
+
+                        <div class="mb-6">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+                                參考文獻與一手資料來源
+                            </h3>
+                            <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                                <li><a href="https://doi.org/10.1162/003355397555253" target="_blank" rel="noopener noreferrer" class="text-teal-600 dark:text-teal-400 hover:underline">Laibson, D. (1997) — Golden Eggs and Hyperbolic Discounting (The Quarterly Journal of Economics)</a></li>
+                                <li><a href="https://en.wikipedia.org/wiki/Hyperbolic_discounting" target="_blank" rel="noopener noreferrer" class="text-teal-600 dark:text-teal-400 hover:underline">Wikipedia — Hyperbolic Discounting &amp; Time Inconsistency</a></li>
+                            </ol>
+                        </div>
+
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <p class="text-sm font-bold text-slate-900 dark:text-slate-100 m-0">
+                                    作者：<a href="../about.html" class="hover:underline">Mason Yang</a>
+                                </p>
+                                <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 mb-0">
+                                    專注於總體經濟、AI 半導體供應鏈與高壓工作者認知科學研究。
+                                </p>
+                            </div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                                <span>修訂紀錄：</span><time datetime="2026-12-27">2026-12-27</time>
+                            </div>
+                        </div>
+                    </section>
+
+                </article>
+            </div>
+
+            <!-- LEFT STICKY SIDEBAR: Desktop TOC -->
+            <aside class="hidden lg:block w-56 xl:w-60 shrink-0 lg:order-1">
+                <div class="toc-sidebar sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+                    <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 px-1">
+                        目錄導覽
+                    </p>
+                    <div id="toc-desktop-host" class="text-sm"></div>
+                    <button id="back-to-top-sidebar"
+                        class="mt-8 hidden w-full text-left text-xs text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors px-1 py-1 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+                        </svg>
+                        回到頂部
+                    </button>
+                </div>
+            </aside>
+
+            <!-- RIGHT STICKY SIDEBAR -->
+            <aside class="hidden lg:block w-72 xl:w-80 shrink-0 lg:order-3">
+                <div class="sticky top-24 space-y-5">
+
+                    <!-- 實體資訊卡 -->
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+                            <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                                實體資訊卡
+                            </p>
+                        </div>
+                        <dl class="divide-y divide-slate-100 dark:divide-slate-700 text-xs">
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">所屬維度</dt>
+                                <dd class="font-medium text-slate-800 dark:text-slate-200">瓶頸、人性與博弈 (Vol. 3A)</dd>
+                            </div>
+                            <div class="flex justify-between items-center px-4 py-2.5">
+                                <dt class="text-slate-500 dark:text-slate-400">核心表達式</dt>
+                                <dd class="font-mono font-medium text-slate-800 dark:text-slate-200">V = A / (1 + kD)</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <!-- 閱讀母文 CTA -->
+                    <div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-4 space-y-3">
+                        <p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 m-0">
+                            專題樞紐導覽
+                        </p>
+                        <a href="../post/topic-mental-models.html#model-21"
+                            class="block w-full text-center px-4 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition-colors">
+                            返回心智模型 #21 錨點 →
+                        </a>
+                        <div id="related-knowledge-sidebar-host" class="pt-2 border-t border-slate-100 dark:border-slate-700"></div>
+                    </div>
+
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <div id="footer-host"></div>
+
+    <button id="back-to-top"
+        class="fixed bottom-8 right-8 z-50 bg-teal-600 hover:bg-teal-700 text-white p-3 rounded-full shadow-lg transition-all duration-300 translate-y-20 opacity-0 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
+        aria-label="回到頂部">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+        </svg>
+    </button>
+
+    <!-- Scripts (Zero-Build Relative Paths) -->
+    <script src="../assets/js/core/core-header.js"></script>
+    <script src="../assets/js/core/core-footer.js"></script>
+    <script src="../assets/js/core/core-taxonomy.js"></script>
+    <script src="../assets/js/data/core-articles-data.js"></script>
+    <script src="../assets/js/data/core-articles-repository.js"></script>
+    <script src="../assets/js/data/app-knowledge-data.js"></script>
+    <script src="../assets/js/ui/ui-toc-responsive.js"></script>
+    <script src="../assets/js/ui/ui-toc-desktop.js"></script>
+    <script src="../assets/js/widgets/algo-article-recommender.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles-styles.js"></script>
+    <script src="../assets/js/widgets/widget-related-articles.js"></script>
+    <script src="../assets/js/components/smart-math-renderer.js"></script>
+    <script src="../assets/js/widgets/widget-knowledge-tooltip.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            new HeaderComponent().setHomeUrl('../index.html').init();
+            new FooterComponent().init();
+
+            if (typeof ArticleTOC !== 'undefined') { new ArticleTOC().init(); }
+            if (window.ResponsiveTocComponent) { new ResponsiveTocComponent().init(); }
+
+            const progressBar = document.getElementById('scroll-progress-bar');
+            const bttBtn = document.getElementById('back-to-top');
+            const bttSidebarBtn = document.getElementById('back-to-top-sidebar');
+
+            let _scrollRafPending = false;
+            window.addEventListener('scroll', () => {
+                if (_scrollRafPending) return;
+                _scrollRafPending = true;
+                window.requestAnimationFrame(() => {
+                    _scrollRafPending = false;
+                    const winScroll = document.documentElement.scrollTop;
+                    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    if (progressBar) {
+                        progressBar.style.transform = `scaleX(${height > 0 ? Math.min(1, Math.max(0, winScroll / height)) : 0})`;
+                    }
+                    const isScrolled = winScroll > 500;
+                    if (bttBtn) {
+                        bttBtn.classList.toggle('translate-y-20', !isScrolled);
+                        bttBtn.classList.toggle('opacity-0', !isScrolled);
+                        bttBtn.classList.toggle('translate-y-0', isScrolled);
+                        bttBtn.classList.toggle('opacity-100', isScrolled);
+                    }
+                    if (bttSidebarBtn) {
+                        bttSidebarBtn.classList.toggle('hidden', !isScrolled);
+                    }
+                });
+            }, { passive: true });
+
+            [bttBtn, bttSidebarBtn].forEach(btn => {
+                if (btn) btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+            });
+
+            const knowledgeId = document.body.dataset.knowledgeId;
+            if (knowledgeId && window.RelatedArticlesComponent) {
+                const repo = window.CoreKnowledgeRepository;
+                const item = repo ? repo.getById(knowledgeId) : null;
+                const entityName = item ? item.title : '';
+
+                if (entityName) {
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-knowledge-sidebar-host')
+                        .setEntityName(entityName)
+                        .setLayout('list')
+                        .setLimit(5)
+                        .setShowHeader(false)
+                        .init();
+
+                    new RelatedArticlesComponent()
+                        .setContainerId('related-articles-container')
+                        .setEntityName(entityName)
+                        .setLayout('grid')
+                        .setLimit(3)
+                        .setShowHeader(true)
+                        .init();
+                }
+            }
+        });
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hant">
+<head>
+<!-- Google tag (gtag.js) -->
+<script>
+        if (window.location.hostname === "masonyang-blog.github.io") {
+            const gtagScript = document.createElement("script");
+            gtagScript.async = true;
+            gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-4RKTYWVLXN";
+            document.head.appendChild(gtagScript);
+
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            gtag("js", new Date());
+            gtag("config", "G-4RKTYWVLXN");
+        }
+    </script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="max-image-preview:large" name="robots"/>
+<link href="../favicon.ico" rel="icon" sizes="any"/>
+<link href="../assets/images/brand/favicon-32x32.webp" rel="icon" sizes="32x32" type="image/png"/>
+<link href="../assets/images/brand/favicon-16x16.webp" rel="icon" sizes="16x16" type="image/png"/>
+<link href="../apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+
+
+<title>SpaceX 22 萬卡 vs Google TPU 8｜算力對決</title>
+<meta content="SpaceX 22萬卡 vs Google TPU 8｜算力對決" property="og:title"/>
+<meta content="SpaceX 22萬卡 vs Google TPU 8｜算力對決" name="twitter:title"/>
+<meta content="2026 年底算力租賃撕裂出近兩倍同代價差，B300 與 GB300 合約價 11 月首度月減 10%。本文以第一性原理驗算 SpaceX 22 萬顆 GB300「半年變 20 天」之 26.3% MFU 真相，對比 Google TPU 8 四機分工與 TorchTPU 如何免繳輝達毛利與信貸雙稅。" name="description"/>
+<meta content="AI算力基建, SpaceX, xAI, Google (GOOGL), TPU 8, GB300, MFU, CUDA護城河, TorchTPU, TPU Sync, 推論經濟學, 算力租賃價差" name="keywords"/>
+<meta content="sector-thesis" name="category"/>
+<meta content="topic-ai" name="topic"/>
+<meta content="compute-infra, spacex, valuation-risk" name="tags"/>
+<link href="https://masonyang-blog.github.io/news/20261227-spacex-vs-google-tpu8-compute-architecture.html" rel="canonical"/>
+<!-- Theme Core (Must be first to prevent FOUC) -->
+<script src="../assets/js/core/core-theme.js"></script>
+<!-- Tailwind CSS -->
+<script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#15202e' }
+                    }
+                }
+            }
+        }
+    </script>
+<script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+<!-- Custom Styles -->
+<link href="../assets/css/custom-tokens.css" rel="stylesheet"/>
+<link href="../assets/css/custom-typography.css" rel="stylesheet"/>
+<link href="../assets/css/custom-layout.css" rel="stylesheet"/>
+<link href="../assets/css/custom-components.css" rel="stylesheet"/>
+<link href="../assets/css/custom-article.css" rel="stylesheet"/>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+TC:wght@400;500;700&amp;family=Roboto+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        h2[id],
+        h3[id],
+        section[id] {
+            scroll-margin-top: 6rem;
+        }
+    </style>
+
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "AnalysisNewsArticle",
+      "@id": "https://masonyang-blog.github.io/news/20261227-spacex-vs-google-tpu8-compute-architecture.html#article",
+      "isPartOf": {
+        "@id": "https://masonyang-blog.github.io/#website"
+      },
+      "author": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "publisher": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      },
+      "headline": "SpaceX 軟體壓榨 vs. Google TPU 8 分工｜兩倍算力價差與 26.3% MFU 審計",
+      "description": "2026 年底算力租賃撕裂出近兩倍同代價差，B300 與 GB300 合約價 11 月首度月減 10%。本文以第一性原理驗算 SpaceX 22 萬顆 GB300「半年變 20 天」之 26.3% MFU 真相，對比 Google TPU 8 四機分工與 TorchTPU 如何免繳輝達毛利與信貸雙稅。",
+      "datePublished": "2026-12-27",
+      "dateModified": "2026-12-27",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://masonyang-blog.github.io/news/20261227-spacex-vs-google-tpu8-compute-architecture.html"
+      },
+      "articleSection": "sector-thesis",
+      "keywords": "AI算力基建, SpaceX, xAI, Google (GOOGL), TPU 8, GB300, MFU, CUDA護城河, TorchTPU, TPU Sync, 推論經濟學, 算力租賃價差"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://masonyang-blog.github.io/news/20261227-spacex-vs-google-tpu8-compute-architecture.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首頁",
+          "item": "https://masonyang-blog.github.io/index.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "sector-thesis",
+          "item": "https://masonyang-blog.github.io/apps/archive/index.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "SpaceX 22萬卡 vs Google TPU 8｜算力對決",
+          "item": "https://masonyang-blog.github.io/news/20261227-spacex-vs-google-tpu8-compute-architecture.html"
+        }
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://masonyang-blog.github.io/#author",
+      "name": "Mason Yang",
+      "url": "https://masonyang-blog.github.io",
+      "jobTitle": "Investment Researcher",
+      "description": "專注於總體經濟、股市分析與 Web3 領域的研究者。",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://masonyang-blog.github.io/logo.png"
+      },
+      "sameAs": [
+        "https://x.com/MasonYang16"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://masonyang-blog.github.io/#website",
+      "url": "https://masonyang-blog.github.io",
+      "name": "Mason Yang Blog",
+      "publisher": {
+        "@id": "https://masonyang-blog.github.io/#author"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://masonyang-blog.github.io/news/20261227-spacex-vs-google-tpu8-compute-architecture.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "為什麼同樣是輝達 B300 或 B200 GPU，市場租賃價差會接近兩倍？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "2026 年 11 月五年期長約壟斷鬆動後，短期報價揭開了互連品質與調度軟體的差異。CoreWeave B300 隨選時價達 18.80 美元/小時，相對 Nebius 的 9.50 美元接近 2.0 倍價差，B200 亦呈 1.62 至 1.69 倍差距；高速互連大叢集持續享有溢價，散裝算力則淪為商品化折價。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "SpaceX 宣稱 22 萬顆 GB300 將訓練時間從半年壓縮至 20 天，在物理上合理嗎？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "算術上具備合理性，但須拆解硬體堆量與軟體效率。總提速 9.10 倍中，GPU 由 4.5 萬顆增至 22 萬顆貢獻了 4.89 倍，自研 C/C++ 與網路層實質單卡增益約 1.86 倍，隱含 BF16 MFU 由 14.1% 升至 26.3%。不過這也顯示純 BF16 下仍有逾 73% 理論峰值算力閒置，且尚屬 Tier 2 待獨立評測驗證。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Google TPU 8 四機分工與 TorchTPU 如何免繳「兩道剛性稅」？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Google 以 TPU 8t（訓練）、8i（低延遲推論）、8i Max（高密長脈絡）與 8tx（機密運算）專機專用，搭配 TPU Sync 消除代理等待浪費及與 Meta 開源的 TorchTPU（外部客戶逼近 100 家）拆除 CUDA 壁壘，在每部署一美元算力時同步豁免了逾 70% 的輝達晶片毛利稅與 8.28% 的華爾街私募信貸稅。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "判斷 SpaceX 與 Google 這場算力路線對決的下一個關鍵驗證節點是什麼？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "最直接的試金石為 2027 年 1 月中旬 3.6T 教師模型與 Grok 4.8 能否如期發布並取得獨立基準成績（對比內部宣稱 56.8 分與正式版 Grok 4.7 的 34.4 分），同時追蹤 B300/GB300 短期合約價跌幅、3.6T Looped 模型的推論延遲控制，以及 TorchTPU 實際企業遷移放量速度。"
+          }
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body class="theme-bg-body text-slate-800 dark:bg-slate-900 dark:text-slate-200" data-article-id="spacex-vs-google-tpu8-compute-architecture">
+<!-- Scroll Progress Bar & Back to Top 由 core-footer.js ensureArticleShell() 漸進掛載 -->
+<!-- Header Host -->
+<div id="header-host"></div>
+<!-- =========================================================
+         MAIN: Three-Column Layout
+         lg+  : [Left TOC] [Article] [Right Sidebar]
+         <lg  : Single column
+    ========================================================= -->
+<main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+<div class="flex flex-col lg:flex-row gap-8">
+<!-- ─────────────────────────────────────────
+                 LEFT SIDEBAR: Desktop TOC
+            ───────────────────────────────────────── -->
+<aside class="hidden lg:block w-56 xl:w-60 shrink-0">
+<div class="toc-sidebar sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+<p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 px-1">
+                        目錄導覽
+                    </p>
+<!-- ArticleTOC renders here -->
+<div data-managed="auto" id="toc-desktop-host">
+    <!-- static_toc_start -->
+    <nav class="static-toc-container" aria-label="Table of Contents">
+      <ul class="static-toc">
+        <li class="static-toc-item static-toc-h2"><a href="#chapter-0" class="static-toc-link">0 執行摘要 核心事件的 5W1H 認知架構</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#一-算力價格的雙軌撕裂-同款晶片為何價差高達兩倍" class="static-toc-link">1一、算力價格的雙軌撕裂同款晶片為何價差高達兩倍？</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#二-spacex-路線審計-用第一性原理驗算-半年變-20-天" class="static-toc-link">2二、SpaceX 路線審計用第一性原理驗算「半年變 20 天」</a></li>
+        <li class="static-toc-item static-toc-h3"><a href="#2-1-三項高管貼文宣稱-tier-2-截至-2026-12-27-尚無獨立基準驗證" class="static-toc-link">2.1 三項高管貼文宣稱【Tier 2：截至 2026/12/27 尚無獨立基準驗證】</a></li>
+        <li class="static-toc-item static-toc-h3"><a href="#2-2-四道物理與算術驗算-真相介於-突破-與-過度包裝-之間" class="static-toc-link">2.2 四道物理與算術驗算：真相介於「突破」與「過度包裝」之間</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#三-google-路線解剖-tpu-8-四機分工如何免繳-兩道稅" class="static-toc-link">3三、Google 路線解剖TPU 8 四機分工如何免繳「兩道稅」？</a></li>
+        <li class="static-toc-item static-toc-h3"><a href="#表-2-1-google-第八代-tpu-四機分工架構-vs-通用-gpu-系統哲學對照" class="static-toc-link">表 2-1：Google 第八代 TPU 四機分工架構 vs. 通用 GPU 系統哲學對照</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#四-核心量化分解對照-提速拆解與架構邊界矩陣" class="static-toc-link">4四、核心量化分解對照提速拆解與架構邊界矩陣</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#五-章末戰略意涵與後續伏筆" class="static-toc-link">5五、章末戰略意涵與後續伏筆</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#article-analysis-header" class="static-toc-link">文章分析</a></li>
+        <li class="static-toc-item static-toc-h3"><a href="#article-inference-logic" class="static-toc-link">01 文章推論邏輯分析</a></li>
+        <li class="static-toc-item static-toc-h4"><a href="#從同代價差撕裂到-雙稅豁免-的算力架構傳導鏈" class="static-toc-link">從同代價差撕裂到「雙稅豁免」的算力架構傳導鏈</a></li>
+        <li class="static-toc-item static-toc-h3"><a href="#logic-blindspots" class="static-toc-link">02 敘事邊界與關鍵變數補充</a></li>
+        <li class="static-toc-item static-toc-h3"><a href="#mason-yang-observation" class="static-toc-link">03 Mason Yang 的觀察</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#參考資料" class="static-toc-link">參考資料</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#faq-section-heading" class="static-toc-link">常見問題解答</a></li>
+      </ul>
+    </nav>
+    <!-- static_toc_end -->
+</div>
+<!-- Back to top (sidebar) -->
+<button class="mt-8 hidden w-full text-left text-xs text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors px-1 py-1 flex items-center gap-1.5" id="back-to-top-sidebar">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M5 10l7-7m0 0l7 7m-7-7v18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+                        回到頂部
+                    </button>
+</div>
+</aside>
+<!-- ─────────────────────────────────────────
+                 CENTER: Article Content
+            ───────────────────────────────────────── -->
+<div class="flex-1 min-w-0">
+<!-- Breadcrumb -->
+<nav aria-label="Breadcrumb" class="flex text-sm text-slate-500 dark:text-slate-400 mb-6">
+<ol class="flex items-center space-x-1.5 flex-wrap">
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../index.html">首頁</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewbox="0 0 20 20">
+<path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path>
+</svg></li>
+<li><a class="hover:text-slate-900 dark:hover:text-slate-100 transition-colors" href="../apps/archive/index.html">sector-thesis</a></li>
+<li><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewbox="0 0 20 20">
+<path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path>
+</svg></li>
+<li aria-current="page" class="font-medium text-slate-900 dark:text-slate-100 truncate max-w-[180px]">SpaceX 22 萬卡 vs Google TPU 8｜算力對決</li>
+</ol>
+</nav>
+<!-- ── Hero Header ── -->
+<header class="theme-bg-card dark:bg-slate-900/40 backdrop-blur-sm rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 md:p-10 mb-6 font-sans relative" id="article-hero">
+<!-- Category + Date + Executive Badge -->
+<div class="flex flex-wrap items-center gap-3 mb-5">
+<span class="px-2.5 py-1 bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 rounded-full text-xs font-bold uppercase tracking-wide">
+                            sector-thesis
+                        </span>
+<span class="px-2.5 py-1 bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 rounded-full text-xs font-bold uppercase tracking-wide">
+                            執行摘要
+                        </span>
+<span class="text-sm text-slate-500 dark:text-slate-400">
+<time datetime="2026-12-27">2026-12-27</time>
+</span>
+<span class="text-xs text-slate-400 dark:text-slate-500 ml-auto">約 8 分鐘閱讀</span>
+</div>
+<!-- H1 -->
+<h1 class="text-2xl md:text-3xl xl:text-4xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight leading-tight mb-4 font-noto">SpaceX 軟體壓榨 vs. Google TPU 8 分工｜兩倍算力價差與 26.3% MFU 審計</h1>
+<!-- Subtitle / Hook (純段落文字) -->
+<!-- Above-the-Fold 50字統攝性解答 (Core UI 語意類 .above-fold-summary) -->
+<p class="above-fold-summary">算力租賃撕裂出近兩倍同代價差，B300 合約價 11 月首度月減 10%。驗算顯示 SpaceX 22 萬顆 GB300 壓縮至 20 天隱含 26.3% MFU，仍逾七成峰值閒置；Google TPU 8 則靠四機分工與開源軟體豁免雙稅。</p>
+</header>
+<!-- ── Mobile TOC Target (行動版) ── -->
+<div class="lg:hidden mb-6" data-managed="auto" id="toc-mobile-target">
+    <!-- static_toc_start -->
+    <nav class="static-toc-container" aria-label="Table of Contents">
+      <ul class="static-toc">
+        <li class="static-toc-item static-toc-h2"><a href="#chapter-0" class="static-toc-link">0 執行摘要 核心事件的 5W1H 認知架構</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#一-算力價格的雙軌撕裂-同款晶片為何價差高達兩倍" class="static-toc-link">1一、算力價格的雙軌撕裂同款晶片為何價差高達兩倍？</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#二-spacex-路線審計-用第一性原理驗算-半年變-20-天" class="static-toc-link">2二、SpaceX 路線審計用第一性原理驗算「半年變 20 天」</a></li>
+        <li class="static-toc-item static-toc-h3"><a href="#2-1-三項高管貼文宣稱-tier-2-截至-2026-12-27-尚無獨立基準驗證" class="static-toc-link">2.1 三項高管貼文宣稱【Tier 2：截至 2026/12/27 尚無獨立基準驗證】</a></li>
+        <li class="static-toc-item static-toc-h3"><a href="#2-2-四道物理與算術驗算-真相介於-突破-與-過度包裝-之間" class="static-toc-link">2.2 四道物理與算術驗算：真相介於「突破」與「過度包裝」之間</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#三-google-路線解剖-tpu-8-四機分工如何免繳-兩道稅" class="static-toc-link">3三、Google 路線解剖TPU 8 四機分工如何免繳「兩道稅」？</a></li>
+        <li class="static-toc-item static-toc-h3"><a href="#表-2-1-google-第八代-tpu-四機分工架構-vs-通用-gpu-系統哲學對照" class="static-toc-link">表 2-1：Google 第八代 TPU 四機分工架構 vs. 通用 GPU 系統哲學對照</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#四-核心量化分解對照-提速拆解與架構邊界矩陣" class="static-toc-link">4四、核心量化分解對照提速拆解與架構邊界矩陣</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#五-章末戰略意涵與後續伏筆" class="static-toc-link">5五、章末戰略意涵與後續伏筆</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#article-analysis-header" class="static-toc-link">文章分析</a></li>
+        <li class="static-toc-item static-toc-h3"><a href="#article-inference-logic" class="static-toc-link">01 文章推論邏輯分析</a></li>
+        <li class="static-toc-item static-toc-h4"><a href="#從同代價差撕裂到-雙稅豁免-的算力架構傳導鏈" class="static-toc-link">從同代價差撕裂到「雙稅豁免」的算力架構傳導鏈</a></li>
+        <li class="static-toc-item static-toc-h3"><a href="#logic-blindspots" class="static-toc-link">02 敘事邊界與關鍵變數補充</a></li>
+        <li class="static-toc-item static-toc-h3"><a href="#mason-yang-observation" class="static-toc-link">03 Mason Yang 的觀察</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#參考資料" class="static-toc-link">參考資料</a></li>
+        <li class="static-toc-item static-toc-h2"><a href="#faq-section-heading" class="static-toc-link">常見問題解答</a></li>
+      </ul>
+    </nav>
+    <!-- static_toc_end -->
+</div>
+<!-- ── Article Body ── -->
+<article class="article-body article-body-content bg-transparent border-0 p-0 shadow-none prose prose-slate dark:prose-invert max-w-none prose-lg leading-relaxed prose-headings:font-bold prose-h2:text-3xl prose-h3:text-xl prose-h3:mt-12 prose-h3:mb-6 prose-a:text-blue-600 dark:prose-a:text-blue-400 prose-blockquote:border-blue-500 prose-blockquote:bg-blue-50 dark:prose-blockquote:bg-blue-900/20 prose-blockquote:rounded-r-lg prose-blockquote:not-italic">
+<div data-managed="auto" id="main-content-area">
+<!-- ── 5W1H 核心架構與 SEO 提問解析 (首屏前置佈局) ── -->
+<!-- CHAPTER 0 (TOC Hierarchy Anchor) -->
+<h2 class="not-prose indicator-h2" id="chapter-0">
+<span class="number-circle">0</span>
+<span class="title-main">執行摘要</span>
+<span class="title-sub">核心事件的 5W1H 認知架構</span>
+</h2>
+<div class="not-prose my-12" id="content-chapter-0">
+<!-- 5W1H Premium Dashboard -->
+<div class="relative p-1 bg-gradient-to-br from-amber-500/20 via-slate-200/50 to-orange-500/20 dark:from-amber-500/30 dark:via-slate-800 dark:to-orange-500/30 rounded-3xl overflow-hidden shadow-2xl border border-white/20 dark:border-slate-700/50 backdrop-blur-xl">
+<div class="relative bg-white/80 dark:bg-slate-900/90 rounded-[1.4rem] p-6 md:p-10">
+<!-- Header Section -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-6 border-b border-slate-100 dark:border-slate-800 pb-5">
+<div>
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 text-xs font-bold tracking-widest uppercase mb-4">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+</span>
+                                            Market Analysis Framework
+                                        </div>
+<div class="text-2xl md:text-3xl font-black text-slate-900 dark:text-white leading-tight font-noto" data-managed="append-only" id="section-5w1h-core">
+                                            5W1H 深度邏輯總結
+                                        </div>
+</div>
+<p class="text-slate-400 dark:text-slate-500 font-mono text-sm">Case Study: SpaceX 軟體壓榨 vs. <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="hyperscaler-custom-asic" href="../knowledge/hyperscaler-custom-asic.html" title="什麼是超大規模自研 AI ASIC (Hyperscaler Custom ASIC)？TPU 與推論成本解析">Google TPU</a> 8 分工｜兩倍算力價差與 26.3% MFU 審計</p>
+</div>
+<!-- Vertical Rows Layout -->
+<div class="w5h1-list grid grid-cols-1 gap-3">
+<!-- WHO -->
+<div class="w5h1-row group p-6 rounded-2xl theme-bg-body dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 hover:border-amber-500/50 transition-all duration-300">
+<div class="flex items-center gap-3 mb-4">
+<div class="w-10 h-10 flex items-center justify-center rounded-xl bg-amber-500 text-white shadow-lg shadow-amber-500/20 transition-transform group-hover:scale-110">
+<span class="font-bold text-lg">W</span>
+</div>
+<span class="text-xs font-bold text-slate-400 uppercase tracking-tighter">Who / 參與主體</span>
+</div>
+<p class="text-slate-700 dark:text-slate-200 leading-relaxed text-sm">SpaceX（xAI）、Google Cloud（TPU 團隊與 Meta 合作）、NVIDIA、CoreWeave、Nebius、Lambda 與 Anthropic 等外部客戶</p>
+</div>
+<!-- WHAT -->
+<div class="w5h1-row group p-6 rounded-2xl theme-bg-body dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 hover:border-amber-500/50 transition-all duration-300">
+<div class="flex items-center gap-3 mb-4">
+<div class="w-10 h-10 flex items-center justify-center rounded-xl bg-orange-500 text-white shadow-lg shadow-orange-500/20 transition-transform group-hover:scale-110">
+<span class="font-bold text-lg">W</span>
+</div>
+<span class="text-xs font-bold text-slate-400 uppercase tracking-tighter">What / 核心事件</span>
+</div>
+<p class="text-slate-700 dark:text-slate-200 leading-relaxed text-sm">同代 GPU 租賃出現近兩倍價差，SpaceX 以自研堆疊壓榨 22 萬顆 GB300 與 Google 推出 TPU 8 四機分工形成兩大算力路線對決</p>
+</div>
+<!-- WHEN -->
+<div class="w5h1-row group p-6 rounded-2xl theme-bg-body dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 hover:border-amber-500/50 transition-all duration-300">
+<div class="flex items-center gap-3 mb-4">
+<div class="w-10 h-10 flex items-center justify-center rounded-xl bg-yellow-500 text-white shadow-lg shadow-yellow-500/20 transition-transform group-hover:scale-110">
+<span class="font-bold text-lg">W</span>
+</div>
+<span class="text-xs font-bold text-slate-400 uppercase tracking-tighter">When / 關鍵時點</span>
+</div>
+<p class="text-slate-700 dark:text-slate-200 leading-relaxed text-sm">2026 年 11 月至 12 月下旬（以 2027 年 1 月中旬 Grok 4.8 獨立評測為驗證節點）</p>
+</div>
+<!-- WHERE -->
+<div class="w5h1-row group p-6 rounded-2xl theme-bg-body dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 hover:border-amber-500/50 transition-all duration-300">
+<div class="flex items-center gap-3 mb-4">
+<div class="w-10 h-10 flex items-center justify-center rounded-xl bg-red-500 text-white shadow-lg shadow-red-500/20 transition-transform group-hover:scale-110">
+<span class="font-bold text-lg">W</span>
+</div>
+<span class="text-xs font-bold text-slate-400 uppercase tracking-tighter">Where / 影響範圍</span>
+</div>
+<p class="text-slate-700 dark:text-slate-200 leading-relaxed text-sm">北美超大規模資料中心（Colossus 2）與全球雲端 AI 基礎設施市場</p>
+</div>
+<!-- WHY -->
+<div class="w5h1-row group p-6 rounded-2xl theme-bg-body dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 hover:border-amber-500/50 transition-all duration-300">
+<div class="flex items-center gap-3 mb-4">
+<div class="w-10 h-10 flex items-center justify-center rounded-xl bg-zinc-500 text-white shadow-lg shadow-zinc-500/20 transition-transform group-hover:scale-110">
+<span class="font-bold text-lg">W</span>
+</div>
+<span class="text-xs font-bold text-slate-400 uppercase tracking-tighter">Why / 驅動動機</span>
+</div>
+<p class="text-slate-700 dark:text-slate-200 leading-relaxed text-sm">AI 工作負載自問答轉向代理行動，推論延遲、記憶體牆與資本成本取代單純訓練算力成為毛利勝負關鍵</p>
+</div>
+<!-- HOW -->
+<div class="w5h1-row group p-6 rounded-2xl theme-bg-body dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 hover:border-amber-500/50 transition-all duration-300">
+<div class="flex items-center gap-3 mb-4">
+<div class="w-10 h-10 flex items-center justify-center rounded-xl bg-emerald-500 text-white shadow-lg shadow-emerald-500/20 transition-transform group-hover:scale-110">
+<span class="font-bold text-lg">H</span>
+</div>
+<span class="text-xs font-bold text-slate-400 uppercase tracking-tighter">How / 策略應對</span>
+</div>
+<p class="text-slate-700 dark:text-slate-200 leading-relaxed text-sm">SpaceX 以 Starlink 級 C/C++ 重寫堆疊拉升機櫃稼動率；Google 以四機硬體分工、TPU Sync 與 TorchTPU 繞開晶片毛利與信貸雙稅</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<blockquote><p><strong>本章核心結論</strong>：算力市場在 2026 年底已分裂成「商品化散裝 GPU（租金下跌）」與「高速互連大叢集（溢價攀升）」兩個平行宇宙。SpaceX 宣稱以自研 C/C++ 調度 22 萬顆 GB300 將訓練時間從半年壓縮至約 20 天<strong>【Tier 2】</strong>，經第一性原理物理驗算後確認具備合理性（單卡實質增益約 1.86×、隱含 BF16 MFU 約 26.3%），但也暴露了超過七成算力閒置與 Looped 架構的推論兩難；相對地，Google 憑藉 <strong>TPU 8 四機分工</strong>與開源軟體層（TPU Sync／TorchTPU）<strong>【Tier 1】</strong>，正以結構性優勢收割代理時代的推論毛利。</p></blockquote>
+<blockquote><p><strong>系列脈絡</strong>：承接第一章之輝達生態循環槓桿與 513 億美元 GPU 融資租賃剖析；後續將於第三章丈量矽晶斜率鈍化與實體電力高牆。</p></blockquote>
+<h2 class="not-prose indicator-h2 my-12" id="一-算力價格的雙軌撕裂-同款晶片為何價差高達兩倍"><span class="number-circle">1</span><span class="title-main">一、算力價格的雙軌撕裂</span><span class="title-sub">同款晶片為何價差高達兩倍？</span></h2>
+<p class="dsr-direct-answer dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">算力市場已正式撕裂為「散裝商品化折價」與「高速互連大叢集溢價」兩個定價宇宙。2026 年 12 月 5 日，社群平台 X 上出現了一則極具指標意義的貼文：手握全球最大單一訓練叢集之一、前一週才敲定 513 億美元 Vera Rubin 融資租賃的 Elon Musk，公開急徵外部<strong>「已經上線、即插即用」的 GB300 算力</strong>承接 Grok 推論，好讓自家 Colossus 2 全數專注於模型訓練。</p>
+<p class="dsr-support-details dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">前一天（12 月 4 日），SemiAnalysis 剛發布一組令多頭警鈴大作的定價數據<strong>【Tier 1：市場追蹤與公開雲端報價】</strong>：輝達 <strong>B300 與 GB300 租賃合約價在 11 月出現了月減 10%</strong>，成為許多合約首度錄得單月下滑的紀錄。表面上市場解讀為需求降溫；攤開合約結構，實際的價格催化劑在於維持多年的「五年期長約壟斷」開始鬆動，市場上首度出現「2027 年 2 月起租、規模 20,000 顆 GB300」的短期報價，讓久違的價格發現機制重新運作。</p>
+<p class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">一旦短期定價浮現，<strong>互連品質與軟體生態造成的雙軌價差立刻曝光</strong>：</p>
+<div class="responsive-table-wrapper my-8 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm"><table class="not-prose w-full text-sm text-left text-slate-700 dark:text-slate-200">
+<thead><tr>
+<th>晶片型號</th>
+<th>CoreWeave 隨選時價（高互連溢價）</th>
+<th>Nebius / Lambda 公開報價</th>
+<th>同代價差幅度</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>B300 單卡</strong></td>
+<td>$18.80/hr（八卡 $150.40/hr）</td>
+<td>Nebius $9.50/hr</td>
+<td>接近 <strong>2.0×</strong></td>
+</tr>
+<tr>
+<td><strong>B200 單卡</strong></td>
+<td>$14.38/hr</td>
+<td>Nebius $8.50/hr / Lambda 預留 $8.87/hr</td>
+<td><strong>1.62× 至 1.69×</strong></td>
+</tr>
+<tr>
+<td><strong>H100 SXM5 vs. H200</strong></td>
+<td>Spheron 均值 H100 約 $2.96/hr</td>
+<td>H200 約 $5.22/hr</td>
+<td>前代快速折價約 <strong>43%</strong></td>
+</tr>
+</tbody></table></div>
+<p class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">Musk 在 12 月 5 日至 6 日的補充說明，精準劃出這道定價分水嶺：規模低於 <strong>5,000 顆</strong>、互連頻寬平庸的小型 GPU 叢集租金正在下跌；反之，具備超低延遲高速互連、能協作執行超大訓練任務的大規模叢集，市場報價依舊高到「令人眼角泛淚」。這項價差結構揭示 2027 年的硬核現實：<strong>純粹堆砌 FLOPs 已無護城河，互連拓撲與系統效率才是毛利的唯一來源</strong>。</p>
+<h2 class="not-prose indicator-h2 my-12" id="二-spacex-路線審計-用第一性原理驗算-半年變-20-天"><span class="number-circle">2</span><span class="title-main">二、SpaceX 路線審計</span><span class="title-sub">用第一性原理驗算「半年變 20 天」</span></h2>
+<p class="dsr-direct-answer dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">SpaceX 冒險重寫底層訓練堆疊，本質上是一場背負虧損壓力與模型追趕焦慮的工程豪賭。要理解 SpaceX 為何在 2026 年中放棄 Google JAX 與 SGLang 工具鏈、從零重寫底層，必須先拆解其財務與產品基本面。<strong>【Tier 1：招股書與公開評測基準】</strong> 2026 年 2 月 SpaceX 以 1.78 兆美元估值上市前併入 xAI；攤開 2025 年三部門營業損益表，Starlink 貢獻營業利益 <strong>44 億美元</strong>（營收 114 億）、火箭業務小虧 <strong>7 億美元</strong>，而涵蓋 xAI 與 X 的 AI 部門卻巨虧 <strong>64 億美元</strong>。即便 2026 年 Q3 SI 部門靠算力出租實現年化逾 300 億美元營收，在公開模型戰場上，正式版 <strong>Grok 4.7</strong> 於 Artificial Analysis（AA）智慧指數仍僅得 <strong>34.4 分</strong>（47 款模型排名第 26），遠遠落後 Claude Opus 5.6（<strong>65.2 分</strong>）與 Gemini 4 Neon（<strong>59.4 分</strong>）。</p>
+<h3 class="not-prose text-xl font-bold text-slate-900 dark:text-slate-100 mt-10 mb-4 font-noto border-l-4 border-amber-500 pl-3" id="2-1-三項高管貼文宣稱-tier-2-截至-2026-12-27-尚無獨立基準驗證">2.1 三項高管貼文宣稱【Tier 2：截至 2026/12/27 尚無獨立基準驗證】</h3>
+<p class="dsr-support-details dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">12 月 24 日至 27 日，Musk 連續在 X 上拋出三項密集技術揭露。首先是 <strong>Grok 4.8 臨陣換將</strong>，團隊改由 <strong>1.8T Looped（循環）模型</strong>取代原訂 1.7T 非循環版，進入強化學習（RL）階段；27 日貼出的內部版 AA v5.1.1 圖表宣稱其得分暴衝 +22.4 分至 <strong>56.8 分（暫列第 6）</strong>，其中 RL 後訓練貢獻了約 18 至 19 分的躍升，與 Opus 5.6 差距縮至 8.4 分、距 Gemini 4 Neon 僅差 2.6 分。</p>
+<p class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">其次是 <strong>啟動 3.6T 教師模型</strong>：12 月 25 日啟動 <strong>3.6T Looped 模型（循環次數 <em>k</em> = 2）</strong>，訓練資料量約 <strong>130T Tokens</strong>、總運算量約 <strong>2.5 × 10<sup>26</sup> FLOPs</strong>，目標 <strong>2027 年 1 月中旬</strong>（約 <strong>20 天</strong>）完成，定位為教師模型與 RL 裁判（體積過大，不直接對外推論）。壓軸則是 <strong>C/C++ 堆疊重寫成效</strong>：團隊導入 Starlink 衛星通訊的封包排程與抗抖動程式碼重寫訓練堆疊，將調度上限由舊 JAX 架構的 <strong>~45,000 顆</strong>拉升至 <strong>220,000 顆 GB300</strong>，宣稱訓練時間從 <strong>超過 6 個月</strong> 壓縮至 <strong>約 20 天</strong>。</p>
+<h3 class="not-prose text-xl font-bold text-slate-900 dark:text-slate-100 mt-10 mb-4 font-noto border-l-4 border-amber-500 pl-3" id="2-2-四道物理與算術驗算-真相介於-突破-與-過度包裝-之間">2.2 四道物理與算術驗算：真相介於「突破」與「過度包裝」之間</h3>
+<p class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">對待 Tier 2 高管宣稱，既無須輕信也無須盲目否定；直接用基礎物理與算術檢驗內部自洽性，即可剝離敘事水分。</p>
+<p class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">第一道檢驗是<strong>拆解「9.1× 提速」的真實比例</strong>：以 182 天（半年）除以 20 天，整體時間壓縮倍率為 <strong>9.10×</strong>；但 GPU 數量同步由 45,000 顆增至 220,000 顆，硬體規模單獨貢獻了 <strong>4.89×</strong>。因此，真正歸功於 C/C++ 與網路最佳化的單卡有效產出增益為：</p>
+<div class="my-6 overflow-x-auto text-center font-mono text-base dark:text-slate-200 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg py-3 px-4">單卡有效產出增益 = (182 / 20) ÷ (220,000 / 45,000) ≈ 9.10 / 4.89 ≈ <strong>1.86×</strong></div>
+<p class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">這組數字完全落在熱力學合理區間內；它反而高度吻合 Musk 12 月 26 日貼出的機櫃功耗數據：Colossus 2 額定 136 kW 機櫃的中位數功耗，已由 10 月訓練 1.6T 時的 <strong>91 kW（稼動率 66.9%）</strong>拉升至本次 3.6T 任務的 <strong>124 kW（稼動率 91.2%）</strong>，躍升 <strong>+36.3%</strong>，顯示 Starlink 網路層程式碼很可能實質削減了跨機等待氣泡。</p>
+<p class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">第二道檢驗是<strong>隱含 MFU（模型運算利用率）審計</strong>：220,000 顆 GB300 連續運轉 20 天（每日 86,400 秒），總投入算力時間為 3.8016 × 10<sup>11</sup> GPU-s。對照宣稱的 2.5 × 10<sup>26</sup> FLOPs：</p>
+<div class="my-6 overflow-x-auto text-center font-mono text-base dark:text-slate-200 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg py-3 px-4">單卡持續有效吞吐 = (2.5 × 10<sup>26</sup>) ÷ (3.8016 × 10<sup>11</sup>) ≈ <strong>657.6 TFLOPS/GPU</strong></div>
+<p class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">因 Musk 註明本次僅採用 <strong>BF16 作為最低計算精度</strong>，對比 GB300 官方稠密（Dense）BF16 峰值 <strong>2.5 PFLOPS（2,500 TFLOPS）</strong>，隱含集群有效利用率為：</p>
+<div class="my-6 overflow-x-auto text-center font-mono text-base dark:text-slate-200 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg py-3 px-4">MFU<sub>new</sub> = 657.6 ÷ 2,500 ≈ <strong>26.3%</strong>（對比舊 4.5 萬卡 182 天約 353.3 TFLOPS ≈ 14.1%）</div>
+<p class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">這是一把雙面刃：<strong>好消息在於 26.3% 在 22 萬卡跨叢集尺度上完全合理且具真實突破性</strong>（未來若成功切入稠密峰值達 15 PFLOPS 的 NVFP4，理論上還有 6× 上行空間）；<strong>壞消息則反證 SpaceX 目前在純 BF16 下仍將每顆昂貴矽晶片逾 73% 的理論算力閒置於機櫃之中。</strong></p>
+<p class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">第三道檢驗指向<strong>極度稀疏 MoE 與 Looped 的推論兩難</strong>：若 <em>k</em> = 2 循環加上 130T Tokens 總計耗費 2.5 × 10<sup>26</sup> FLOPs（按 <em>C</em> ≈ 12 <em>N</em><sub>active</sub> <em>D</em> 估算），隱含活躍參數僅約：</p>
+<div class="my-6 overflow-x-auto text-center font-mono text-base dark:text-slate-200 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg py-3 px-4"><em>N</em><sub>active</sub> ≈ (2.5 × 10<sup>26</sup>) ÷ (12 × 1.3 × 10<sup>14</sup>) ≈ <strong>160.3B</strong>（僅佔總參數 3.6T 約 4.45%）</div>
+<p class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">若未重複計算循環倍率，則活躍參數約 320.5B、佔 8.9%。權重重用（Looping）能用計算量換取模型有效深度，推升智慧評分；但代價是<strong>推論端極不友善</strong>：3.6T 總權重就算量化至 FP8 仍佔用 <strong>3.6 TB 以上顯存</strong>，跨機櫃裝載且每次生成 Token 都必須走完兩輪權重讀取與跨卡 All-to-All 通訊，延遲與頻寬耗損直接翻倍。這解釋了為何 3.6T 只能充當離線教師，且 Musk 必須向外急徵已上線 GB300 來承接 Grok 的線上推論流量。</p>
+<p class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">第四道檢驗則是<strong>時間表驗證風險</strong>：在缺乏獨立基準報告下，<strong>「2027 年 1 月中旬完成訓練並交出 Grok 4.8 獨立榜單成績」</strong>成為檢驗這套敘事是否兌現的唯一試金石；如果屆時延遲發布或真實成績遠低於內部截圖的 56.8 分，C/C++ 逃生梯的預期折價將立刻反映在估值上。</p>
+<h2 class="not-prose indicator-h2 my-12" id="三-google-路線解剖-tpu-8-四機分工如何免繳-兩道稅"><span class="number-circle">3</span><span class="title-main">三、Google 路線解剖</span><span class="title-sub">TPU 8 四機分工如何免繳「兩道稅」？</span></h2>
+<p class="dsr-direct-answer dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">Google 透過自研 TPU 8 四機分工與全棧開源軟體，在硬體與融資兩端同時繞開輝達毛利稅與華爾街<a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="spv-off-balance-sheet-financing" href="../knowledge/spv-off-balance-sheet-financing.html" title="什麼是 SPV 表外融資 (SPV Financing)？資產隔離與隱藏槓桿拆解">私募信貸</a>稅。<strong>【Tier 1：Google Cloud 官方規格、技術長 Amin Vahdat 部落格與副總裁 Mark Lohmeyer 說明】</strong> 相較於 SpaceX 拿通用 GPU 極限壓榨訓練速度，Google 在 2026 年交出了截然相反的答案：<strong>終結單晶片打天下，以系統分工與全棧開源直接重寫推論毛利結構。</strong></p>
+<p class="dsr-support-details dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">2026 年，Google 首度將 TPU 的系統迭代節奏從「兩年一款」加速至「<strong>單年四款系統</strong>」（4 月推出 8t/8i，11 月補齊 8tx/8i Max），精準對應 AI 從「人類問答」轉向「代理行動（Agent Scale，單一請求衍生百次工具呼叫）」的記憶體高牆：</p>
+<h3 class="not-prose text-xl font-bold text-slate-900 dark:text-slate-100 mt-10 mb-4 font-noto border-l-4 border-amber-500 pl-3" id="表-2-1-google-第八代-tpu-四機分工架構-vs-通用-gpu-系統哲學對照">表 2-1：Google 第八代 TPU 四機分工架構 vs. 通用 GPU 系統哲學對照</h3>
+<div class="responsive-table-wrapper my-8 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm"><table class="not-prose w-full text-sm text-left text-slate-700 dark:text-slate-200">
+<thead><tr>
+<th>評估維度</th>
+<th>TPU 8t（訓練主力）</th>
+<th>TPU 8i（低延遲推論）</th>
+<th>TPU 8i Max（雙裸晶高密推論）</th>
+<th>TPU 8tx（機密安全運算）</th>
+<th>SpaceX 路線（22 萬顆 GB300）</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>核心架構與拓撲</strong></td>
+<td>單 Pod 逾 9,000 顆，Virgo 後端串聯最高百萬顆規模</td>
+<td>低延遲 Boardfly 拓撲，主攻線上即時推論</td>
+<td><strong>雙 8i 裸晶整合單一封裝</strong>，同機櫃空間算力翻倍</td>
+<td><strong>沿用 8t 矽晶片</strong>＋Boardfly 拓撲＋全鏈路硬體加密</td>
+<td>同質化超大規模 GB300 NVL72 叢集</td>
+</tr>
+<tr>
+<td><strong>算力與記憶體規格</strong></td>
+<td>專注高吞吐分散式預訓練</td>
+<td>基準 FP4 推論算力、384 MB SRAM、8.6 TB/s 頻寬、約 288 GB HBM</td>
+<td><strong>20.1 PFLOPS FP4</strong>、<strong>768 MB SRAM</strong>、<strong>17.2 TB/s 頻寬</strong>、<strong>384 GB HBM3e</strong></td>
+<td>網路直徑縮逾 50%，推論延遲較 8t 減半</td>
+<td>BF16 稠密 2.5 PFLOPS；FP4 峰值 15 PFLOPS</td>
+</tr>
+<tr>
+<td><strong>共同互連標準</strong></td>
+<td>均共享 <strong>2.4 TB/s</strong> 雙向外部晶片互連（6 埠 ICI）與 400G RDMA</td>
+<td>同左</td>
+<td>同左</td>
+<td>主機端搭配 AMD x86 CPU，防實體維運員窺探</td>
+<td>NVLink＋InfiniBand / 導入 Starlink 網路最佳化層</td>
+</tr>
+<tr>
+<td><strong>關鍵商業價值</strong></td>
+<td>規模化訓練底座，與外部客戶（Anthropic、Apple 等）共享</td>
+<td>低成本接管常態推論，免用昂貴訓練晶片浪費頻寬</td>
+<td>突破百萬級上下文 KV 快取高牆，提升每瓦每平方呎密度</td>
+<td><strong>直擊金融／醫療／國防合規</strong>，甚至可部署於客戶本地機房</td>
+<td>訓練極端集中，推論端被迫外包急徵散裝／在網 GB300</td>
+</tr>
+</tbody></table></div>
+<p class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">矽晶片參數只是表層優勢；Google 真正的結構護城河，在於圍繞「消除閒置廢耗」與「拆除 CUDA 高牆」部署的三套軟體殺手鐧。第一套是開源模型狀態層 <strong>TPU Sync</strong>：代理工作負載的最大成本浪費在於「瞬間衝刺後長時間等待工具／API／人類確認」，TPU Sync 將 HBM、主機 DRAM、共享儲存與網路整合為單一記憶體階層，在代理休眠瞬間於毫秒級卸載 KV 快取、騰出昂貴 TPU 算力服務他人，並將首個 Token 延遲（TTFT）縮減<strong>超過 90%</strong>；同時該架構向下相容 Trillium（v6）、Ironwood（v7）乃至 v5 舊硬體，直接拉長自家資產經濟壽命。</p>
+<p class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">第二套則是 <strong>Agent <a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="time-to-power" href="../knowledge/time-to-power.html" title="什麼是算力電力瓶頸與併網時序 (Time-to-Power)？電網排隊、變壓器交期與算力資產重估">Compute</a> Engine 與光路交換動態切片（OCS）</strong>，透過 GKE 動態切片與 Cloud Pathways 將邏輯切片與實體機櫃解耦，任務啟動提速 <strong>5×</strong>、故障復原快 <strong>4.5×</strong>；企業甚至能設定混合調度策略，當 GPU 滿載時自動無縫溢出至 TPU 8i。第三套壓軸武器是 <strong>TorchTPU 與產品線分工</strong>：Google 與 Meta 攜手開源並全面可用化 <strong>TorchTPU</strong>，原生支援 PyTorch、vLLM 與 SGLang，讓客戶僅需修改一兩行設定即可遷移，正面拆除 CUDA 護城河。截至 2026 年底，TPU 外部客戶已逼近 <strong>100 家</strong>（涵蓋 Anthropic、Apple、Citadel 與 Oracle Cloud）。在模型層，Google 亦順勢以 <strong>Gemini Helium</strong> 針對高量編碼任務再降逾兩成成本、提速最高 2×（淘汰僅存活一個月的 Hydrogen），把單位 Token 成本領先直接兌現為<a class="knowledge-link text-orange-600 dark:text-orange-400 underline decoration-dashed underline-offset-4 hover:text-orange-700 dark:hover:text-orange-300 transition-colors" data-knowledge-id="dcf-valuation-model" href="../knowledge/dcf-valuation-model.html" title="什麼是貼現現金流模型 (DCF)？自由現金流折現與內在價值估值法">自由現金流</a>。</p>
+<p class="dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">從第一性原理總結：當對手每部署一美元算力就必須先繳納逾 70% 的「輝達毛利稅」與 8.28% 的「華爾街私募信貸稅」時，<strong>Google 憑藉 TPU 8 分工與 TPU Sync 的雙稅豁免架構同時省下了這兩道剛性抽成</strong>。即便雙方模型跑分互有勝負，Google 在「每瓦有效產出（Goodput）」與推論毛利率的長期防禦力上，已拉開對高槓桿 GPU 買家的結構差距。</p>
+<h2 class="not-prose indicator-h2 my-12" id="四-核心量化分解對照-提速拆解與架構邊界矩陣"><span class="number-circle">4</span><span class="title-main">四、核心量化分解對照</span><span class="title-sub">提速拆解與架構邊界矩陣</span></h2>
+<p class="dsr-direct-answer dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">在進行算力資本配置前，必須將兩套路線的「帳面宣稱」與「已驗證工程邊界」攤在同一張量化坐標系中審視。下表彙整 SpaceX 20 天訓練紀錄的提速拆解瀑布（對應 <strong>圖 2-A：SpaceX 20 天紀錄提速與 MFU 分解</strong>）以及 TPU 8 四機分工對照同質化 GB300 叢集的證據等級邊界（對應 <strong>圖 2-B：TPU 8 四機分工 vs. 同質化 GB300 架構矩陣</strong>）：</p>
+<div class="responsive-table-wrapper my-8 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm"><table class="not-prose w-full text-sm text-left text-slate-700 dark:text-slate-200">
+<thead><tr>
+<th>對照圖組</th>
+<th>核心分解維度</th>
+<th>量化指標與對比數據</th>
+<th>證據邊界標註</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>圖 2-A 瀑布拆解</strong></td>
+<td>總提速倍率分解</td>
+<td>整體 <strong>9.10×</strong> 提速 ＝ <strong>4.89×</strong> 硬體堆量 × <strong>1.86×</strong> C/C++ 及網路層實質增益</td>
+<td><strong>Tier 2</strong> 未經獨立審計邊界</td>
+</tr>
+<tr>
+<td><strong>圖 2-A 算力利用</strong></td>
+<td>理論峰值 vs. 實際吞吐</td>
+<td>GB300 BF16 理論峰值 <strong>2,500 TFLOPS</strong> vs. 隱含持續吞吐 <strong>657.6 TFLOPS</strong>（<strong>26.3% MFU</strong>）</td>
+<td><strong>Tier 2</strong> 反推算術驗算</td>
+</tr>
+<tr>
+<td><strong>圖 2-B 架構矩陣</strong></td>
+<td>SpaceX 同質化路線</td>
+<td>單一 GB300 叢集兼顧訓練與急徵推論；虛線外框標記其軟體壓榨宣稱</td>
+<td><strong>Tier 2</strong> 待 2027/01 驗證</td>
+</tr>
+<tr>
+<td><strong>圖 2-B 架構矩陣</strong></td>
+<td>Google 系統分工路線</td>
+<td><strong>TPU 8</strong> 拆分為「訓練／低延遲／超長脈絡／機密運算」四機，放大每瓦毛利</td>
+<td><strong>Tier 1</strong> 實線官方規格</td>
+</tr>
+</tbody></table></div>
+<p class="dsr-support-details dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">將這兩組結構並排對照即可看出關鍵差異：SpaceX 的軟體突圍建立在尚未獲獨立基準證實的單一叢集壓榨上，而 Google 的毛利放大效應則建立在官方已出貨之四機硬體分工與開源軟體層之上。</p>
+<h2 class="not-prose indicator-h2 my-12" id="五-章末戰略意涵與後續伏筆"><span class="number-circle">5</span><span class="title-main">五、章末戰略意涵與後續伏筆</span></h2>
+<p class="dsr-support-details dsr-direct-answer dark:text-slate-200 leading-relaxed text-slate-700 mb-6 text-base">無論是 SpaceX 在軟體層的暴力突圍，還是 Google 在系統架構上的精密分工，都逃不過同一個更冰冷的物理仲裁者：<strong>晶圓廠真的能準時交出這麼多雙裸晶封裝與 HBM 嗎？電網真的能在兩年內供上動輒數百兆瓦乃至吉瓦（GW）的電力嗎？</strong> 緊接於本系列後續第三章（見 <a href="20261227-semiconductor-slope-power-nimby-wall.html">Ch3：2027 半導體斜率與實體電力鄰避牆</a>），我們將深入丈量矽晶斜率鈍化背後的實體封裝缺口與電力鄰避高牆；兩大主體的完整基本面與估值座標，請參閱 <a href="../project/spacex.html">SpaceX 深度研報</a>、<a href="../project/googl.html">GOOGL 深度研報</a> 與 <a href="../post/topic-ai-economy.html">AI 大經濟專題中樞</a>。</p>
+<blockquote><p><strong>免責與方法論聲明</strong>：本文引用之公開財務數據、官方硬體規格與市場報價標記為 Tier 1，社群貼文與內部跑分宣稱標記為 Tier 2（截至 2026 年 12 月 27 日尚無獨立基準驗證）。文中內容僅供系統架構與投資研究框架參考，不構成任何證券買賣建議；分析聚焦於公開數據與物理成本邊界，無特定標的利益衝突。</p></blockquote>
+<!-- Part 2: 文章分析 (Article Analysis) -->
+<div class="not-prose mt-16 border-t-2 border-slate-100 dark:border-slate-700 pt-10">
+<h2 class="text-2xl font-bold text-slate-900 dark:text-slate-100 mb-8 border-b-2 border-blue-600/40 pl-4 font-noto" data-managed="human" id="article-analysis-header">
+                            文章分析
+                        </h2>
+<div class="giveaway-summary mb-10">
+<p class="text-base text-slate-700 dark:text-slate-300 leading-relaxed">
+                                以下從同代算力租賃價差撕裂切入，以第一性原理驗算 SpaceX 26.3% MFU 宣稱與 Looped 架構推論瓶頸，並對比 Google TPU 8 四機分工的雙稅豁免優勢。
+                            </p>
+</div>
+<!-- ── 決策推導三部曲 (Triad Intelligence Pipeline) ── -->
+<!-- Step 1: 原文推論邏輯分析 (Inference Logic) -->
+<div class="mt-8 mb-10" data-managed="human">
+<h3 class="text-xl font-bold text-slate-900 dark:text-slate-100 mb-6 font-noto flex items-center gap-2.5" id="article-inference-logic">
+<span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-mono font-bold border border-slate-200 dark:border-slate-700">01</span>
+<span>文章推論邏輯分析</span>
+</h3>
+<div class="p-6 theme-bg-body dark:bg-slate-900/40 rounded-xl border border-slate-200 dark:border-slate-700/80 space-y-6">
+<div>
+<h4 class="text-lg font-bold text-slate-800 dark:text-slate-200 mb-3" id="從同代價差撕裂到-雙稅豁免-的算力架構傳導鏈">從同代價差撕裂到「雙稅豁免」的算力架構傳導鏈</h4>
+<p class="text-slate-700 dark:text-slate-300 leading-relaxed text-sm md:text-base">
+                                        五年長約鬆動引發算力價格發現，迫使雲端與模型商將競爭重心從搶卡擴張轉向每瓦有效產出與資本結構優化。
+                                    </p>
+</div>
+<div class="space-y-6 pl-4 border-l-2 border-blue-500/40 dark:border-blue-400/30">
+<div>
+<h5 class="font-bold text-slate-800 dark:text-slate-200 mb-2 text-sm md:text-base">長約鬆動至散裝與叢集定價撕裂</h5>
+<ul class="space-y-2 text-sm text-slate-700 dark:text-slate-300 list-disc pl-5">
+<li><strong>觀測數據與現象前提</strong>：2026 年 11 月 B300 與 GB300 租賃合約價首度月減 10%，且市場出現短期 2 萬卡報價；CoreWeave B300 隨選達 18.80 美元/小時，相對 Nebius 的 9.50 美元拉開近 2.0× 價差，H100 較 H200 亦折價約 43%。</li>
+<li class="mt-1.5 text-blue-700 dark:text-blue-400 font-medium whitespace-pre-line">↳ <strong>推導必然性邏輯結論</strong>：算力市場正式分化為商品化散裝折價與高速互連大叢集溢價兩個宇宙，缺乏互連品質與軟體調度的通用 GPU 加速折舊。</li>
+</ul>
+</div>
+<div>
+<h5 class="font-bold text-slate-800 dark:text-slate-200 mb-2 text-sm md:text-base">AI 部門虧損壓力至 SpaceX 底層 C/C++ 豪賭</h5>
+<ul class="space-y-2 text-sm text-slate-700 dark:text-slate-300 list-disc pl-5">
+<li><strong>觀測數據與現象前提</strong>：2025 年 SpaceX AI 部門虧損 64 億美元、Grok 4.7 於 AA 指數僅 34.4 分（遠低於 Claude Opus 5.6 的 65.2 分），促使團隊放棄 JAX/SGLang 改以 C/C++ 壓榨 22 萬顆 GB300。</li>
+<li class="mt-1.5 text-blue-700 dark:text-blue-400 font-medium whitespace-pre-line">↳ <strong>推導必然性邏輯結論</strong>：「182 天壓至 20 天」的 9.10× 總提速中，4.89× 來自硬體堆量、1.86× 來自軟體與網路增益，隱含 BF16 MFU 由 14.1% 升至 26.3%。</li>
+</ul>
+</div>
+<div>
+<h5 class="font-bold text-slate-800 dark:text-slate-200 mb-2 text-sm md:text-base">3.6T Looped 設計至訓練省時與推論顯存牆的兩難</h5>
+<ul class="space-y-2 text-sm text-slate-700 dark:text-slate-300 list-disc pl-5">
+<li><strong>觀測數據與現象前提</strong>：宣稱之 3.6T 循環模型（k=2、130T Tokens、2.5×10^26 FLOPs）反推活躍參數僅約 160.3B（佔 4.45%），但總權重即使量化至 FP8 仍逾 3.6 TB 顯存，且每次生成皆需執行兩輪跨卡通訊。</li>
+<li class="mt-1.5 text-blue-700 dark:text-blue-400 font-medium whitespace-pre-line">↳ <strong>推導必然性邏輯結論</strong>：權重重用拉升訓練智慧得分，卻大幅惡化推論延遲與單位成本，解釋了 Musk 在簽下 513 億美元租約後仍急徵外部在網 GB300 承接推論的矛盾。</li>
+</ul>
+</div>
+<div>
+<h5 class="font-bold text-slate-800 dark:text-slate-200 mb-2 text-sm md:text-base">Google TPU 8 四機分工至毛利稅與信貸稅雙重豁免</h5>
+<ul class="space-y-2 text-sm text-slate-700 dark:text-slate-300 list-disc pl-5">
+<li><strong>觀測數據與現象前提</strong>：Google 以 TPU 8t/8i/8i Max/8tx 切分訓練、低延遲推論、高密上下文與機密運算，搭配 TPU Sync 消除代理等待浪費、OCS 動態切片將啟動提速 5×，並與 Meta 開源 TorchTPU（外部客戶逼近 100 家）。</li>
+<li class="mt-1.5 text-blue-700 dark:text-blue-400 font-medium whitespace-pre-line">↳ <strong>推導必然性邏輯結論</strong>：當對手每部署一美元算力須先承擔逾 70% 輝達毛利稅與 8.28% 私募信貸稅時，Google 以垂直系統分工直接鎖定代理時代的推論毛利優勢。</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<!-- Step 2: 敘事邊界與關鍵變數補充 (Logic Blindspots) -->
+<div class="my-10" data-managed="human">
+<h3 class="text-xl font-bold text-slate-900 dark:text-slate-100 mb-6 font-noto flex items-center gap-2.5" id="logic-blindspots">
+<span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400 text-xs font-mono font-bold border border-amber-200/80 dark:border-amber-700/60">02</span>
+<span>敘事邊界與關鍵變數補充</span>
+</h3>
+<div class="p-6 theme-bg-body dark:bg-slate-900/30 rounded-xl border border-dashed border-amber-300/80 dark:border-amber-700/60 bg-amber-50/20 dark:bg-amber-950/10 space-y-4">
+<div class="flex items-center gap-2 text-amber-700 dark:text-amber-400 text-sm font-bold uppercase tracking-wider">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+</path>
+</svg>
+<span>批判性盲點與邊界預警</span>
+</div>
+<ul class="space-y-4 text-sm text-slate-700 dark:text-slate-300">
+<li class="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-2">
+<span class="font-bold text-slate-900 dark:text-slate-100 sm:shrink-0 sm:max-w-[42%]">Tier 2 跑分與交付時程驗證風險：</span>
+<span>SpaceX 宣稱的 20 天紀錄與內部 Grok 4.8 暴衝至 56.8 分皆缺乏獨立基準審計；若 2027 年 1 月中旬評測延遲或顯著失準，C/C++ 自研敘事將迅速面臨估值折價。</span>
+</li>
+<li class="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-2">
+<span class="font-bold text-slate-900 dark:text-slate-100 sm:shrink-0 sm:max-w-[42%]">NVFP4 精度切換與七成算力閒置上限：</span>
+<span>26.3% BF16 MFU 意味逾 73% 峰值算力仍閒置於機櫃，雖預留切入 NVFP4（稠密峰值 15 PFLOPS）的理論上行空間，但低精度訓練在 3.6T 超大循環模型上的收斂穩定度仍具工程風險。</span>
+</li>
+<li class="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-2">
+<span class="font-bold text-slate-900 dark:text-slate-100 sm:shrink-0 sm:max-w-[42%]">自研 ASIC 的實體封裝與電網硬約束：</span>
+<span>Google TPU 8 雖在單位毛利與雙稅豁免具備結構優勢，但雙裸晶封裝（TPU 8i Max）、HBM 產能配額與數百兆瓦至吉瓦級電力併網時程，仍是壓制外部客戶放量兌現的物理天花板。</span>
+</li>
+</ul>
+</div>
+</div>
+<!-- Step 3: Mason Yang 的觀察 (Actionable Intelligence - 壓軸旗艦洞察) -->
+
+<div class="mt-12 pt-8 border-t border-slate-200 dark:border-slate-700" data-managed="human">
+<h3 class="text-xl font-bold text-slate-900 dark:text-slate-100 mb-6 font-noto flex items-center gap-2.5" id="mason-yang-observation">
+<span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-400 text-xs font-mono font-bold border border-blue-200/80 dark:border-blue-700/60">03</span>
+<svg class="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span>Mason Yang 的觀察</span>
+</h3>
+<div class="p-6 md:p-8 theme-bg-body dark:bg-slate-900/50 border-2 border-blue-500/20 dark:border-blue-500/30 rounded-2xl shadow-sm space-y-6">
+<div>
+<strong class="text-slate-900 dark:text-slate-100 block mb-2 font-noto flex items-center gap-2">
+<span class="w-1.5 h-4 bg-blue-600 rounded-full"></span>
+                                        1. 核心命題
+                                    </strong>
+<p class="text-slate-800 dark:text-slate-200 leading-relaxed font-bold text-base md:text-lg">
+                                        AI 算力競爭的計分板已從「誰買到最多 GPU」轉向「誰免除雙稅並壓低每瓦推論成本」。
+                                    </p>
+</div>
+<div>
+<strong class="text-slate-900 dark:text-slate-100 block mb-2 font-noto flex items-center gap-2">
+<span class="w-1.5 h-4 bg-blue-600 rounded-full"></span>
+                                        2. 激勵錨點
+                                    </strong>
+<p class="text-slate-700 dark:text-slate-300 leading-relaxed text-sm md:text-base">
+                                        高槓桿 GPU 買家受制於逾 70% 輝達毛利稅與 8.28% 私募信貸稅，必須靠極限軟體壓榨與高稼動率搶救投資回收期；垂直雲端巨頭則透過專用晶片分工與開源生態（TorchTPU）拆除 CUDA 遷徙壁壘以收割推論長尾。
+                                    </p>
+</div>
+<div>
+<strong class="text-slate-900 dark:text-slate-100 block mb-2 font-noto flex items-center gap-2">
+<span class="w-1.5 h-4 bg-blue-600 rounded-full"></span>
+                                        3. 引爆/反轉因子
+                                    </strong>
+<p class="text-slate-700 dark:text-slate-300 leading-relaxed text-sm md:text-base">
+                                        2027 年 1 月中旬 Grok 4.8 獨立評測成績與交付準時度、B300/GB300 短期租賃報價續跌幅度，以及 TorchTPU 在企業生產環境的實際遷移率。
+                                    </p>
+</div>
+<div>
+<strong class="text-slate-900 dark:text-slate-100 block mb-2 font-noto flex items-center gap-2">
+<span class="w-1.5 h-4 bg-blue-600 rounded-full"></span>
+                                        4. 演化劇本
+                                    </strong>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+<div class="p-4 bg-white/60 dark:bg-slate-800/60 rounded-xl border border-slate-100 dark:border-slate-700">
+<span class="block font-bold text-slate-800 dark:text-slate-200 mb-1.5 text-sm">情境一：Grok 4.8 獨立評測兌現並切入低精度訓練</span>
+<p class="text-xs text-slate-500 leading-relaxed">若 20 天訓練與 56.8 分獲第三方驗證，SpaceX 憑藉軟體壓榨與 Starlink 現金流穩住第一梯隊，但仍需補足推論架構效率以化解 3.6 TB 權重負擔。</p>
+</div>
+<div class="p-4 bg-white/60 dark:bg-slate-800/60 rounded-xl border border-slate-100 dark:border-slate-700">
+<span class="block font-bold text-slate-800 dark:text-slate-200 mb-1.5 text-sm">情境二：Grok 4.8 延遲或失準，雙軌價差擴大</span>
+<p class="text-xs text-slate-500 leading-relaxed">通用算力商品化折價加劇，負債購買高價 GPU 的二線雲端商利差受壓；具備雙稅豁免優勢的 Google TPU 8 生態與外部客戶簽約動能進一步加速。</p>
+</div>
+</div>
+</div>
+<div>
+<strong class="text-slate-900 dark:text-slate-100 block mb-2 font-noto flex items-center gap-2">
+<span class="w-1.5 h-4 bg-blue-600 rounded-full"></span>
+                                        5. 行動策略
+                                    </strong>
+<p class="text-slate-800 dark:text-slate-200 leading-relaxed font-bold text-sm md:text-base">
+                                        評估算力標的時切開「訓練堆量敘事」與「推論每瓦毛利」，優先檢驗互連品質、合約久期與資金成本；針對依賴社群截圖之 Tier 2 宣稱嚴格等待獨立基準驗證後再調整曝險。
+                                    </p>
+</div>
+</div>
+</div>
+</div>
+<!-- Visible FAQ Section (與 <head> FAQPage JSON-LD 100% 雙向同步，嚴控 2-4 題高意圖長尾問句) -->
+<!-- References -->
+<div class="not-prose mt-8 pt-6 border-t border-slate-100 dark:border-slate-700 text-xs text-slate-400 dark:text-slate-500">
+<details class="group">
+<summary class="flex justify-between items-center gap-3 cursor-pointer list-none select-none [&amp;::-webkit-details-marker]:hidden py-1 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 transition-colors">
+<h2 class="font-bold text-slate-700 dark:text-slate-300 text-xs m-0 p-0 border-none min-w-0" id="參考資料">參考資料</h2>
+<span aria-hidden="true" class="text-slate-400 dark:text-slate-500 transition-transform duration-200 group-open:rotate-180 shrink-0">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</span>
+</summary>
+<div class="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-700/60">
+<ol class="list-decimal pl-4 space-y-1 mb-0" data-managed="auto" id="content-references">
+<li>SemiAnalysis（2026-12-04）：B300／GB300 短期租賃合約價追蹤與雲端公開報價（CoreWeave、Nebius、Lambda、Spheron）</li>
+<li>SpaceX 招股書與 2025 年部門營業損益揭露（Starlink、火箭業務與 AI 部門財務數據）</li>
+<li>Google Cloud 官方規格、技術長 Amin Vahdat 部落格與副總裁 Mark Lohmeyer 技術說明：TPU 8 四機分工、TPU Sync、Agent Compute Engine 與 TorchTPU</li>
+<li>Artificial Analysis（AA）公開智慧指數基準評測（Grok 4.7、Claude Opus 5.6、Gemini 4 Neon）</li>
+<li>Elon Musk 於社群平台 X 之公開技術貼文（2026-12-05 至 2026-12-27）：外部 GB300 急徵、Colossus 2 機櫃功耗、Grok 4.8 內部 AA v5.1.1 截圖與 3.6T 教師模型宣稱（Tier 2，尚無獨立基準驗證）</li>
+</ol>
+</div>
+</details>
+</div>
+<!-- Footer Disclaimer -->
+<section aria-labelledby="faq-section-heading" class="not-prose my-12 pt-8 border-t border-slate-200 dark:border-slate-700/80 scroll-mt-24" id="faq-section">
+<div class="flex items-center gap-3 mb-6">
+<span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400 shrink-0">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</span>
+<div>
+<h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 font-noto m-0" id="faq-section-heading">常見問題解答 (FAQ)</h2>
+<p class="text-xs text-slate-500 dark:text-slate-400 m-0 mt-0.5">聚焦核心決策與長尾檢索意圖（與 FAQPage Schema 同步）</p>
+</div>
+</div>
+<div class="space-y-3">
+<details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 sm:p-5 transition-all duration-200 hover:border-orange-500/40 dark:hover:border-orange-400/40 open:border-orange-500/50 dark:open:border-orange-400/50" open="">
+<summary class="flex justify-between items-start sm:items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base leading-snug list-none select-none [&amp;::-webkit-details-marker]:hidden">
+<span class="flex items-start sm:items-center gap-2.5 min-w-0">
+<span class="text-orange-600 dark:text-orange-400 font-mono text-xs font-semibold px-2 py-0.5 rounded bg-orange-500/10 shrink-0 mt-0.5 sm:mt-0">Q1</span>
+<span class="faq-question">為什麼同樣是輝達 B300 或 B200 GPU，市場租賃價差會接近兩倍？</span>
+</span>
+<span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0 mt-0.5 sm:mt-0">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</span>
+</summary>
+<div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                2026 年 11 月五年期長約壟斷鬆動後，短期報價揭開了互連品質與調度軟體的差異。CoreWeave B300 隨選時價達 18.80 美元/小時，相對 Nebius 的 9.50 美元接近 2.0 倍價差，B200 亦呈 1.62 至 1.69 倍差距；高速互連大叢集持續享有溢價，散裝算力則淪為商品化折價。
+            </div>
+</details>
+<details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 sm:p-5 transition-all duration-200 hover:border-orange-500/40 dark:hover:border-orange-400/40 open:border-orange-500/50 dark:open:border-orange-400/50">
+<summary class="flex justify-between items-start sm:items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base leading-snug list-none select-none [&amp;::-webkit-details-marker]:hidden">
+<span class="flex items-start sm:items-center gap-2.5 min-w-0">
+<span class="text-orange-600 dark:text-orange-400 font-mono text-xs font-semibold px-2 py-0.5 rounded bg-orange-500/10 shrink-0 mt-0.5 sm:mt-0">Q2</span>
+<span class="faq-question">SpaceX 宣稱 22 萬顆 GB300 將訓練時間從半年壓縮至 20 天，在物理上合理嗎？</span>
+</span>
+<span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0 mt-0.5 sm:mt-0">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</span>
+</summary>
+<div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                算術上具備合理性，但須拆解硬體堆量與軟體效率。總提速 9.10 倍中，GPU 由 4.5 萬顆增至 22 萬顆貢獻了 4.89 倍，自研 C/C++ 與網路層實質單卡增益約 1.86 倍，隱含 BF16 MFU 由 14.1% 升至 26.3%。不過這也顯示純 BF16 下仍有逾 73% 理論峰值算力閒置，且尚屬 Tier 2 待獨立評測驗證。
+            </div>
+</details>
+<details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 sm:p-5 transition-all duration-200 hover:border-orange-500/40 dark:hover:border-orange-400/40 open:border-orange-500/50 dark:open:border-orange-400/50">
+<summary class="flex justify-between items-start sm:items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base leading-snug list-none select-none [&amp;::-webkit-details-marker]:hidden">
+<span class="flex items-start sm:items-center gap-2.5 min-w-0">
+<span class="text-orange-600 dark:text-orange-400 font-mono text-xs font-semibold px-2 py-0.5 rounded bg-orange-500/10 shrink-0 mt-0.5 sm:mt-0">Q3</span>
+<span class="faq-question">Google TPU 8 四機分工與 TorchTPU 如何免繳「兩道剛性稅」？</span>
+</span>
+<span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0 mt-0.5 sm:mt-0">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</span>
+</summary>
+<div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Google 以 TPU 8t（訓練）、8i（低延遲推論）、8i Max（高密長脈絡）與 8tx（機密運算）專機專用，搭配 TPU Sync 消除代理等待浪費及與 Meta 開源的 TorchTPU（外部客戶逼近 100 家）拆除 CUDA 壁壘，在每部署一美元算力時同步豁免了逾 70% 的輝達晶片毛利稅與 8.28% 的華爾街私募信貸稅。
+            </div>
+</details>
+<details class="faq-item group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/60 p-4 sm:p-5 transition-all duration-200 hover:border-orange-500/40 dark:hover:border-orange-400/40 open:border-orange-500/50 dark:open:border-orange-400/50">
+<summary class="flex justify-between items-start sm:items-center gap-3 cursor-pointer font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base leading-snug list-none select-none [&amp;::-webkit-details-marker]:hidden">
+<span class="flex items-start sm:items-center gap-2.5 min-w-0">
+<span class="text-orange-600 dark:text-orange-400 font-mono text-xs font-semibold px-2 py-0.5 rounded bg-orange-500/10 shrink-0 mt-0.5 sm:mt-0">Q4</span>
+<span class="faq-question">判斷 SpaceX 與 Google 這場算力路線對決的下一個關鍵驗證節點是什麼？</span>
+</span>
+<span class="text-slate-400 transition-transform duration-200 group-open:rotate-180 shrink-0 mt-0.5 sm:mt-0">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</span>
+</summary>
+<div class="faq-answer mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                最直接的試金石為 2027 年 1 月中旬 3.6T 教師模型與 Grok 4.8 能否如期發布並取得獨立基準成績（對比內部宣稱 56.8 分與正式版 Grok 4.7 的 34.4 分），同時追蹤 B300/GB300 短期合約價跌幅、3.6T Looped 模型的推論延遲控制，以及 TorchTPU 實際企業遷移放量速度。
+            </div>
+</details>
+</div>
+</section><div class="not-prose mt-12 pt-8 border-t border-slate-100 dark:border-slate-700 text-xs text-slate-400 dark:text-slate-500">
+<p class="font-bold text-slate-700 dark:text-slate-300 mb-1">免責聲明</p>
+<p>本頁面資訊僅供教育與研究參考用途，不構成任何財務或投資建議。金融與加密資產具高度波動性，請審慎評估自身風險承受度。</p>
+</div>
+<!-- ========================================================================== -->
+<!-- [WARNING] CRITICAL BOUNDARY: END OF ARTICLE CONTENT -->
+<!-- 任何內文修改絕不可越過或刪除以下閉合標籤，否則將導致右側邊欄佈局崩塌 -->
+<!-- ========================================================================== -->
+</div> <!-- /END main-content-area -->
+</article>
+<!-- Related Articles (Mobile bottom) -->
+<div class="mt-8 lg:hidden" data-managed="append-only" id="related-articles-container"></div>
+</div>
+<!-- /END Center Column -->
+<!-- ─────────────────────────────────────────
+                 RIGHT SIDEBAR: Article Info Panel
+            ───────────────────────────────────────── -->
+<aside class="hidden lg:block w-56 xl:w-60 shrink-0">
+<div class="sticky top-24 space-y-6 sidebar-scroll">
+<!-- A. Article Info Card -->
+<div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+<div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+<p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                            文章資訊</p>
+</div>
+<dl class="divide-y divide-slate-100 dark:divide-slate-700">
+<div class="flex justify-between items-center px-4 py-2.5">
+<dt class="text-xs text-slate-500 dark:text-slate-400">發布日期</dt>
+<dd class="text-xs font-medium text-slate-800 dark:text-slate-200">2026-12-27</dd>
+</div>
+<!-- 若達實質翻新門檻推進 dateModified，須補齊更新日期 (data-visible-modified) 與可見精簡修訂註記 (data-visible-update-note) -->
+<div class="flex justify-between items-center px-4 py-2.5">
+<dt class="text-xs text-slate-500 dark:text-slate-400">分類</dt>
+<dd class="text-xs font-medium text-slate-800 dark:text-slate-200">sector-thesis
+                            </dd>
+</div>
+<div class="flex justify-between items-center px-4 py-2.5">
+<dt class="text-xs text-slate-500 dark:text-slate-400">本文字數</dt>
+<dd class="text-xs font-medium text-slate-800 dark:text-slate-200" data-meta="word-count">約 4,100 字</dd>
+</div>
+<div class="flex justify-between items-center px-4 py-2.5">
+<dt class="text-xs text-slate-500 dark:text-slate-400">閱讀時間</dt>
+<dd class="text-xs font-medium text-slate-800 dark:text-slate-200" data-meta="reading-time">約 8 分鐘</dd>
+</div>
+</dl>
+</div>
+<!-- B. Key Findings Card -->
+<div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+<div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+<p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                            核心結論</p>
+</div>
+<ul class="divide-y divide-slate-50 dark:divide-slate-700/50"><li class="px-4 py-3 flex items-start gap-2"><span class="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 shrink-0"></span><p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">輝達 B300/GB300 短期報價鬆動暴露近兩倍同代價差，算力定價由純堆砌 FLOPs 轉向互連拓撲與系統稼動率。</p></li><li class="px-4 py-3 flex items-start gap-2"><span class="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 shrink-0"></span><p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">SpaceX 宣稱 20 天訓練折合 1.86× 單卡增益與 26.3% BF16 MFU，算術合理但仍逾 73% 峰值算力閒置於機櫃。</p></li><li class="px-4 py-3 flex items-start gap-2"><span class="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 shrink-0"></span><p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">Google 憑藉 TPU 8 四機分工、TPU Sync 與 TorchTPU，同步豁免逾 70% 輝達毛利稅與 8.28% 私募信貸稅。</p></li></ul>
+</div>
+<!-- C. Keywords -->
+<div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+<div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+<p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                            關鍵字</p>
+</div>
+<div class="px-4 py-3 flex flex-wrap gap-1.5"><span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs">AI 算力基建</span><span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs">SpaceX</span><span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs">xAI</span><span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs">Google (GOOGL)</span><span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs">TPU 8</span><span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs">GB300</span><span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs">MFU</span><span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs">CUDA 護城河</span><span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs">TorchTPU</span><span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs">TPU Sync</span><span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs">推論經濟學</span><span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs">算力租賃價差</span></div>
+</div>
+<!-- D. Related Articles (Desktop sidebar) -->
+<div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+<div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+<p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                            延伸閱讀</p>
+</div>
+<div data-managed="append-only" id="related-articles-sidebar"></div>
+</div>
+<!-- E. Topic Track Series Navigator (Desktop sidebar) -->
+<div class="theme-bg-card dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+<div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between">
+<p class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                            專題賽道</p>
+<span class="text-[10px] font-bold text-blue-500 bg-blue-50 dark:bg-blue-900/40 px-1.5 py-0.5 rounded">連載中</span>
+</div>
+<div data-managed="append-only" id="track-navigator-container"></div>
+</div>
+</div>
+</aside>
+<!-- /END Right Sidebar -->
+</div>
+</main>
+<!-- Footer Host (init() 自動漸進掛載 #scroll-progress-bar、#back-to-top 與捲動監聽) -->
+<div id="footer-host"></div>
+<!-- Scripts -->
+<script src="../assets/js/core/core-taxonomy.js"></script>
+<script src="../assets/js/data/core-articles-data.js"></script>
+<script src="../assets/js/data/core-articles-repository.js"></script>
+<script src="../assets/js/core/core-header.js"></script>
+<!-- Footer Component (自動感知並載入 ResponsiveTocComponent) -->
+<script src="../assets/js/core/core-footer.js"></script>
+<!-- Responsive TOC Component (若 Footer 未自動注入，此處顯式載入作為備援) -->
+<script src="../assets/js/ui/ui-toc-responsive.js"></script>
+<script src="../assets/js/ui/ui-toc-desktop.js"></script>
+<script src="../assets/js/widgets/widget-track-navigator.js"></script>
+<script src="../assets/js/widgets/algo-article-recommender.js"></script>
+<script src="../assets/js/widgets/widget-related-articles-styles.js"></script>
+<script src="../assets/js/widgets/widget-related-articles.js"></script>
+<script src="../assets/js/ui/ui-section-wrapper.js"></script>
+<!-- Smart Math Renderer Component (智慧按需數學公式渲染) -->
+<script src="../assets/js/components/smart-math-renderer.js"></script>
+<!-- Knowledge Tooltip Flywheel (知識庫詞條自動懸浮卡片) -->
+<script src="../assets/js/data/app-knowledge-data.js"></script>
+<script src="../assets/js/widgets/widget-knowledge-tooltip.js"></script>
+<script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            // ── 1. Layout Shell ───────────────────────────────────
+            const header = new HeaderComponent();
+            header.setHomeUrl('../index.html');
+            header.init();
+            new FooterComponent().init();
+
+            // ── 2. Desktop TOC (Left Sidebar) ─────────────────────
+            if (typeof ArticleTOC !== 'undefined') {
+                new ArticleTOC().init();
+            }
+
+            // ── 3. Mobile TOC ──────────────────────────────────────
+            if (window.ResponsiveTocComponent) {
+                new ResponsiveTocComponent().init();
+            }
+
+            // ── 4. Topic Track Navigator ───────────────────────────
+            if (window.TrackNavigatorComponent) {
+                new TrackNavigatorComponent().init();
+            }
+
+            // ── Related Articles (Common) ──────────────────────────
+            if (window.RelatedArticlesComponent) {
+                // Related Articles - Bottom
+                new RelatedArticlesComponent()
+                    .setContainerId('related-articles-container')
+                    .setLimit(3)
+                    .init();
+
+                // Related Articles - Sidebar
+                new RelatedArticlesComponent()
+                    .setContainerId('related-articles-sidebar')
+                    .setLayout('list')
+                    .setShowHeader(false)
+                    .setLimit(5)
+                    .init();
+            }
+
+            // ── 4. Scroll Events: 由 FooterComponent.ensureArticleShell() 漸進掛載 ──
+
+        });
+    </script>
+</body>
+</html>
